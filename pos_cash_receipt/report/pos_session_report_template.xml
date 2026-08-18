@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!--
+            EXACT copy of pos_session_sales_details from source,
+            with ONLY these additions:
+            1. Language switching (nl/en) on all headings
+            2. Cash In/Out badge + reason in Session Control cash_moves rows
+            All variable names are identical to original Python output.
+        -->
+        <template id="pos_session_sales_details"
+                  inherit_id="point_of_sale.pos_session_sales_details"
+                  primary="True">
+            <xpath expr="." position="replace">
+
+                <div class="page">
+                    <t t-set="u_lang" t-value="env.user.lang or 'en_US'"/>
+
+                    <!-- HEADER: same as original, title translated -->
+                    <div class="bg-secondary p-3" id="header">
+                        <div class="row">
+                            <div class="col-3 d-flex flex-column justify-content-center">
+                                <br/><br/>
+                                <div class="text-start" style="font-size:0.85rem;">
+                                    <span t-esc="company.name"/>
+                                    <address class="mb-0 text-muted"
+                                             t-field="env.company.partner_id"
+                                             t-options='{"widget": "contact", "fields": ["address"], "no_marker": True}'/>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <h2 t-if="state == 'closed' or state == 'opened'" id="daily_report_title">
+                                    <t t-if="u_lang.startswith('nl')">Dagelijks verkooprapport</t>
+                                    <t t-else="">Daily Sales Report</t>
+                                    <t t-if="state == 'closed'">Z</t>
+                                    <t t-else="">X</t>
+                                </h2>
+                                <t t-if="session_name">
+                                    <t t-if="u_lang.startswith('nl')">Sessie ID:</t>
+                                    <t t-else="">Session ID:</t>
+                                    <span t-out="session_name"/>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12 text-end mt-2">
+                            <span class="badge bg-light text-dark border border-dark p-2">
+                                <strong>As of <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%m/%d/%Y')"/></strong>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="text-center" style="break-inside: avoid;">
+                        <t t-if="state == 'multiple'">
+                            <h2>
+                                <t t-if="u_lang.startswith('nl')">Verkoopdetails</t>
+                                <t t-else="">Sales Details</t>
+                            </h2>
+                            <div class="oe_structure"/>
+                            <t t-if="config_names">
+                                <strong>Config names</strong>
+                                <t t-foreach="config_names" t-as="name">
+                                    <span t-out="name"/>,
+                                </t>
+                            </t>
+                        </t>
+                        <t t-if="date_start and date_stop">
+                            <span t-out="date_start" t-options="{'widget': 'datetime'}"/> -
+                            <span t-out="date_stop" t-options="{'widget': 'datetime'}"/>
+                        </t>
+                    </div>
+                    <br/><br/>
+                    <div class="oe_structure"/>
+
+                    <!-- SALES -->
+                    <div t-if="products" id="sales">
+                        <h6 class="bg-secondary p-1 fw-bold">
+                            <t t-if="u_lang.startswith('nl')">Verkoop</t>
+                            <t t-else="">Sales</t>
+                        </h6>
+                        <div class="oe_structure"/>
+                        <table class="table table-sm table-borderless">
+                            <tbody>
+                                <tr t-foreach="products" t-as="category" class="border-bottom border-secondary">
+                                    <td class="ps-2 fw-bold"><span t-out="category['name']"/></td>
+                                    <td class="fw-bold"/>
+                                    <td class="text-end fw-bold"><span t-out="category['qty']"/></td>
+                                    <td class="text-end fw-bold">
+                                        <t t-if="currency['position']">
+                                            <span t-out="category['total']" t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/>
+                                        </t>
+                                        <t t-else="">
+                                            <span t-out='currency["symbol"]'/><span t-out="category['total']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                        </t>
+                                    </td>
+                                    <tr t-foreach="category['products']" t-as="line" class="border-bottom border-secondary">
+                                        <t t-set="internal_reference" t-value="line['code'] and '[%s] ' % line['code'] or ''"/>
+                                        <td class="ps-5"><span t-out="internal_reference"/><span t-out="line['product_name']"/></td>
+                                        <td/>
+                                        <td class="text-end">
+                                            <span t-out="line['quantity']"/>
+                                            <t t-if='line["uom"] != "Units"'><span t-out='line["uom"]'/></t>
+                                        </td>
+                                        <td class="text-end">
+                                            <t t-if="currency['position']">
+                                                <span t-out='line["base_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/>
+                                            </t>
+                                            <t t-else="">
+                                                <span t-out='currency["symbol"]'/><span t-out='line["base_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                            </t>
+                                            <t t-if='line["discount"] != 0'>
+                                                Disc: <span t-out='line["discount"]'/>%
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </tr>
+                                <tr>
+                                    <td><strong>
+                                        <t t-if="u_lang.startswith('nl')">Totaal</t>
+                                        <t t-else="">Total</t>
+                                    </strong></td>
+                                    <td/>
+                                    <td class="text-end"><strong><span t-out="products_info['qty']"/></strong></td>
+                                    <td class="text-end">
+                                        <t t-if="currency['position']">
+                                            <strong><span t-out='products_info["total"]' t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/></strong>
+                                        </t>
+                                        <t t-else="">
+                                            <strong><span t-out='currency["symbol"]'/><span t-out='products_info["total"]' t-options="{'widget': 'float', 'precision': currency['precision']}"/></strong>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="oe_structure"/>
+
+                    <!-- TAXES ON SALES -->
+                    <div t-if="taxes" id="taxe_sales" style="page-break-inside: avoid;">
+                        <h6 class="bg-secondary p-1 fw-bold w-50 ms-auto">
+                            <t t-if="u_lang.startswith('nl')">BTW op verkopen</t>
+                            <t t-else="">Taxes on sales</t>
+                        </h6>
+                        <table class="table table-sm table-borderless w-50 ms-auto">
+                            <tbody>
+                                <tr t-foreach="taxes" t-as="tax" class="border-bottom border-secondary">
+                                    <td class="ps-2 fw-bold"><span t-out="tax['name']"/></td>
+                                    <td class="text-end">
+                                        <t t-if="currency['position']">
+                                            <span t-out="tax['tax_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/>
+                                        </t>
+                                        <t t-else="">
+                                            <span t-out='currency["symbol"]'/><span t-out="tax['tax_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                        </t>
+                                    </td>
+                                    <td class="text-end">
+                                        <t t-if="currency['position']">
+                                            <span t-out="tax['base_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/>
+                                        </t>
+                                        <t t-else="">
+                                            <span t-out='currency["symbol"]'/><span t-out="tax['base_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>
+                                        <t t-if="u_lang.startswith('nl')">Totaal</t>
+                                        <t t-else="">Total</t>
+                                    </strong></td>
+                                    <td class="text-end">
+                                        <t t-if="currency['position']">
+                                            <strong><span t-out='taxes_info["tax_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/></strong>
+                                        </t>
+                                        <t t-else="">
+                                            <strong><span t-out='currency["symbol"]'/><span t-out='taxes_info["tax_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}"/></strong>
+                                        </t>
+                                    </td>
+                                    <td class="text-end">
+                                        <t t-if="currency['position']">
+                                            <strong><span t-out='taxes_info["base_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/></strong>
+                                        </t>
+                                        <t t-else="">
+                                            <strong><span t-out='currency["symbol"]'/><span t-out='taxes_info["base_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}"/></strong>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="oe_structure"/>
+                    </div>
+
+                    <!-- PAYMENTS -->
+                    <div t-if="payments" id="payments" style="page-break-inside: avoid;">
+                        <t t-if="payments" id="other_payments">
+                            <h6 class="bg-secondary p-1 fw-bold w-50 ms-auto">
+                                <t t-if="u_lang.startswith('nl')">Betalingen</t>
+                                <t t-else="">Payments</t>
+                            </h6>
+                            <table class="table table-sm table-borderless w-50 ms-auto">
+                                <tbody>
+                                    <tr t-foreach="payments" t-as="payment">
+                                        <td class="ps-2 fw-bold"><span t-out="payment['name']"/></td>
+                                        <td class="text-end">
+                                            <t t-if="currency['position']">
+                                                <span t-out="payment['total']" t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/>
+                                            </t>
+                                            <t t-else="">
+                                                <span t-out='currency["symbol"]'/><span t-out="payment['total']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="oe_structure"/>
+                        </t>
+                    </div>
+
+                    <!-- DISCOUNTS -->
+                    <div id="discounts" style="break-inside: avoid; page-break-inside: avoid;">
+                        <h6 class="bg-secondary p-1 fw-bold">
+                            <t t-if="u_lang.startswith('nl')">Kortingen</t>
+                            <t t-else="">Discounts</t>
+                        </h6>
+                        <div class="row">
+                            <div class="col-12">
+                                <strong>
+                                    <t t-if="u_lang.startswith('nl')">Aantal kortingen</t>
+                                    <t t-else="">Number of discounts</t>
+                                </strong>: <span t-out="discount_number"/>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <strong>
+                                    <t t-if="u_lang.startswith('nl')">Bedrag kortingen</t>
+                                    <t t-else="">Amount of discounts</t>
+                                </strong>:
+                                <t t-if="currency['position']">
+                                    <span t-out="discount_amount" t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/>
+                                </t>
+                                <t t-else="">
+                                    <span t-out='currency["symbol"]'/><span t-out="discount_amount" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </t>
+                            </div>
+                        </div>
+                        <br/>
+                    </div>
+                    <div class="oe_structure"/>
+
+                    <!-- SESSION CONTROL + CASH IN/OUT WITH REASON -->
+                    <t id="closing_session">
+                        <h6 class="bg-secondary p-1 fw-bold">
+                            <t t-if="u_lang.startswith('nl')">Sessie controle</t>
+                            <t t-else="">Session Control</t>
+                        </h6>
+                        <div class="oe_structure"/>
+                        <div style="break-inside: avoid;">
+                            <strong>
+                                <t t-if="u_lang.startswith('nl')">Totaal:</t>
+                                <t t-else="">Total:</t>
+                                <t t-if="currency['position']">
+                                    <span t-out='currency["total_paid"]' t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/>
+                                </t>
+                                <t t-else="">
+                                    <span t-out='currency["symbol"]'/><span t-out='currency["total_paid"]' t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </t>
+                            </strong>
+                            <br/>
+                            <strong>
+                                <t t-if="u_lang.startswith('nl')">Aantal transacties:</t>
+                                <t t-else="">Number of transactions:</t>
+                                <span t-out="nbr_orders"/>
+                            </strong>
+                        </div>
+                        <br/>
+                        <div class="oe_structure"/>
+                        <table class="table table-sm table-borderless">
+                            <thead>
+                                <tr>
+                                    <th class="text-start">
+                                        <t t-if="u_lang.startswith('nl')">Naam</t>
+                                        <t t-else="">Name</t>
+                                    </th>
+                                    <th/>
+                                    <th class="text-end">
+                                        <t t-if="u_lang.startswith('nl')">Verwacht</t>
+                                        <t t-else="">Expected</t>
+                                    </th>
+                                    <th t-if="(state == 'closed' or state == 'multiple') and payments" class="text-end">
+                                        <t t-if="u_lang.startswith('nl')">Geteld</t>
+                                        <t t-else="">Counted</t>
+                                    </th>
+                                    <th t-if="(state == 'closed' or state == 'multiple') and payments" class="text-end">
+                                        <t t-if="u_lang.startswith('nl')">Verschil</t>
+                                        <t t-else="">Difference</t>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="payments" t-as="method">
+                                    <t t-if="method['count']">
+                                        <tr>
+                                            <td><strong><span t-out="method['name']"/></strong></td>
+                                            <td/>
+                                            <td class="text-end">
+                                                <t t-if="currency['position']">
+                                                    <span t-out="method['final_count']" t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/>
+                                                </t>
+                                                <t t-else="">
+                                                    <span t-out='currency["symbol"]'/><span t-out="method['final_count']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                                </t>
+                                            </td>
+                                            <td t-if="(state == 'closed' or state == 'multiple') and payments" class="text-end">
+                                                <t t-if="currency['position']">
+                                                    <span t-out="method['money_counted']" t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/>
+                                                </t>
+                                                <t t-else="">
+                                                    <span t-out='currency["symbol"]'/><span t-out="method['money_counted']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                                </t>
+                                            </td>
+                                            <td t-if="(state == 'closed' or state == 'multiple') and payments" class="text-end">
+                                                <t t-if="currency['position']">
+                                                    <span t-out="method['money_difference']" t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/>
+                                                </t>
+                                                <t t-else="">
+                                                    <span t-out='currency["symbol"]'/><span t-out="method['money_difference']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                        <!--
+                                            CASH IN/OUT WITH REASON:
+                                            move['name'] = payment_ref (the reason entered in wizard)
+                                            move['amount'] = positive = cash in, negative = cash out
+                                        -->
+                                        <tr t-if="(state == 'closed' or state == 'multiple') and payments"
+                                            t-foreach="method['cash_moves']" t-as="move">
+                                            <td/>
+                                            <td>
+                                                <t t-if="move['amount'] &gt; 0">
+                                                    <span class="badge text-bg-success me-1">
+                                                        <t t-if="u_lang.startswith('nl')">Cash In</t>
+                                                        <t t-else="">Cash In</t>
+                                                    </span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="badge text-bg-danger me-1">
+                                                        <t t-if="u_lang.startswith('nl')">Cash Out</t>
+                                                        <t t-else="">Cash Out</t>
+                                                    </span>
+                                                </t>
+                                                <span t-out="move['name']"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-if="currency['position']">
+                                                    <span t-out="move['amount']" t-options="{'widget': 'float', 'precision': currency['precision']}"/><span t-out='currency["symbol"]'/>
+                                                </t>
+                                                <t t-else="">
+                                                    <span t-out='currency["symbol"]'/><span t-out="move['amount']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                                </t>
+                                            </td>
+                                            <td/>
+                                            <td/>
+                                        </tr>
+                                    </t>
+                                </t>
+                            </tbody>
+                        </table>
+                        <div class="oe_structure"/>
+
+                        <!-- OPENING / CLOSING NOTES -->
+                        <div t-if="opening_note or closing_note" style="break-inside: avoid;">
+                            <br/><br/>
+                            <span t-if="opening_note" id="opening_note">
+                                <strong>
+                                    <t t-if="u_lang.startswith('nl')">Notitie bij openen:</t>
+                                    <t t-else="">Opening of session note:</t>
+                                </strong>
+                                <span t-out="opening_note" t-options="{'widget': 'text'}"/>
+                            </span>
+                            <br/>
+                            <span t-if="closing_note" id="closing_note">
+                                <strong>
+                                    <t t-if="u_lang.startswith('nl')">Notitie bij afsluiten:</t>
+                                    <t t-else="">End of session note:</t>
+                                </strong>
+                                <span t-out="closing_note" t-options="{'widget': 'text'}"/>
+                            </span>
+                        </div>
+                    </t>
+
+                    <div id="end_report" style="page-break-after: always;"/>
+                </div>
+
+            </xpath>
+        </template>
+    </data>
+</odoo>

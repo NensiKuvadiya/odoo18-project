@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      <!-- ============================================================ -->
+      <!--  Marketplace Order Views                                     -->
+      <!-- ============================================================ -->
+
+      <!-- Form View -->
+      <record id="marketplace_order_view_form" model="ir.ui.view">
+            <field name="name">marketplace.order.form</field>
+            <field name="model">marketplace.order</field>
+            <field name="arch" type="xml">
+                  <form string="Marketplace Order" create="0">
+                        <header>
+                              <button name="action_create_sale_order" type="object"
+                                    string="Create Sale Order" class="btn-primary"
+                                    invisible="sale_order_id" />
+                              <button name="action_push_tracking" type="object"
+                                    string="Push Tracking" class="btn-secondary"
+                                    invisible="not sale_order_id" />
+                              <field name="sync_state" widget="statusbar"
+                                    statusbar_visible="pending,processing,done" />
+                        </header>
+                        <sheet>
+                              <div class="oe_button_box" name="button_box">
+                                    <button type="object" name="action_open_sale_order"
+                                          class="oe_stat_button" icon="fa-file-text-o"
+                                          invisible="not sale_order_id">
+                                          <field name="sale_order_id" widget="statinfo"
+                                                string="Sale Order" />
+                                    </button>
+                              </div>
+                              <div class="oe_title">
+                                    <h1>
+                                          <field name="marketplace_order_id" />
+                                    </h1>
+                              </div>
+                              <group>
+                                    <group string="Marketplace Info">
+                                          <field name="account_id" />
+                                          <field name="marketplace_order_date" />
+                                          <field name="marketplace_status" />
+                                          <field name="marketplace_payment_status" />
+                                    </group>
+                                    <group string="Customer">
+                                          <field name="customer_name" />
+                                          <field name="customer_email" />
+                                          <field name="customer_phone" />
+                                          <field name="partner_id" />
+                                    </group>
+                              </group>
+                              <group>
+                                    <group string="Financials">
+                                          <field name="marketplace_total" />
+                                          <field name="marketplace_shipping_charge" />
+                                          <field name="marketplace_tax" />
+                                          <field name="marketplace_discount" />
+                                          <field name="marketplace_commission" />
+                                          <field name="marketplace_currency" />
+                                    </group>
+                                    <group string="Shipping">
+                                          <field name="marketplace_shipping_method" />
+                                          <field name="marketplace_tracking_number" />
+                                          <field name="shipping_address" />
+                                    </group>
+                              </group>
+                              <notebook>
+                                    <page string="Odoo Links" name="odoo_links">
+                                          <group>
+                                                <field name="sale_order_id" />
+                                                <field name="invoice_id" />
+                                                <field name="picking_id" />
+                                          </group>
+                                    </page>
+                                    <page string="Order Lines" name="lines">
+                                          <field name="order_lines_json" widget="ace"
+                                                options="{'mode':'json'}" readonly="1" />
+                                    </page>
+                                    <page string="Raw Data" name="raw">
+                                          <field name="raw_data" widget="ace"
+                                                options="{'mode':'json'}" readonly="1" />
+                                    </page>
+                              </notebook>
+                        </sheet>
+                        <chatter />
+                  </form>
+            </field>
+      </record>
+
+      <!-- List View -->
+      <record id="marketplace_order_view_list" model="ir.ui.view">
+            <field name="name">marketplace.order.list</field>
+            <field name="model">marketplace.order</field>
+            <field name="arch" type="xml">
+                  <list string="Marketplace Orders" create="0"
+                        decoration-danger="sync_state == 'error'"
+                        decoration-muted="sync_state in ('cancelled','returned')"
+                        decoration-success="sync_state == 'done'">
+                        <field name="marketplace_order_id" />
+                        <field name="account_id" />
+                        <field name="marketplace_order_date" />
+                        <field name="customer_name" />
+                        <field name="marketplace_total" sum="Total" />
+                        <field name="marketplace_currency" optional="hide" />
+                        <field name="marketplace_status" />
+                        <field name="sale_order_id" optional="show" />
+                        <field name="sync_state" widget="badge"
+                              decoration-success="sync_state == 'done'"
+                              decoration-warning="sync_state == 'processing'"
+                              decoration-info="sync_state == 'pending'"
+                              decoration-danger="sync_state == 'error'" />
+                  </list>
+            </field>
+      </record>
+
+      <!-- Search View -->
+      <record id="marketplace_order_view_search" model="ir.ui.view">
+            <field name="name">marketplace.order.search</field>
+            <field name="model">marketplace.order</field>
+            <field name="arch" type="xml">
+                  <search string="Marketplace Orders">
+                        <field name="marketplace_order_id" />
+                        <field name="customer_name" />
+                        <field name="customer_email" />
+                        <field name="account_id" />
+                      
+                  </search>
+            </field>
+      </record>
+
+      <!-- Action -->
+      <record id="marketplace_order_action" model="ir.actions.act_window">
+            <field name="name">Marketplace Orders</field>
+            <field name="res_model">marketplace.order</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="marketplace_order_view_search" />
+            <field name="context">{'search_default_pending': 1}</field>
+            <field name="help" type="html">
+                  <p class="o_view_nocontent_smiling_face">
+                        No marketplace orders yet
+                  </p>
+                  <p>
+                        Orders will appear here once synced from your connected
+                        marketplace accounts.
+                  </p>
+            </field>
+      </record>
+</odoo>

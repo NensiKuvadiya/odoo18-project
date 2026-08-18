@@ -1,0 +1,97 @@
+/* Vacation Rental Kanban Styles */
+
+/* House and Camping Cards */
+.o_vacation_house_card,
+.o_vacation_camping_card {
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    min-height: 200px;
+}
+
+.o_vacation_house_card:hover,
+.o_vacation_camping_card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+}
+
+.o_vacation_rental_kanban .o_kanban_record {
+    margin: 8px;
+    padding: 0;
+}
+
+/* Card Header */
+.o_kanban_card_header {
+    padding: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 6px 6px 0 0;
+}
+
+.o_kanban_card_header_title .o_primary {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.o_kanban_card_header_title .text-muted {
+    color: rgba(255, 255, 255, 0.8) !important;
+    font-size: 12px;
+}
+
+/* Card Content */
+.o_kanban_card_content {
+    padding: 12px;
+}
+
+/* Status Alerts */
+.o_vacation_house_card .alert,
+.o_vacation_camping_card .alert {
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.o_vacation_house_card .alert-success,
+.o_vacation_camping_card .alert-success {
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+    color: #155724;
+}
+
+.o_vacation_house_card .alert-warning,
+.o_vacation_camping_card .alert-warning {
+    background-color: #fff3cd;
+    border-color: #ffeaa7;
+    color: #856404;
+}
+
+/* Reservation Kanban */
+.o_vacation_reservation_kanban .oe_kanban_card {
+    border-left: 4px solid #667eea;
+}
+
+.o_vacation_reservation_kanban .oe_kanban_card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Status-based card coloring */
+.o_kanban_record[data-state="paid"] {
+    border-left-color: #28a745 !important;
+}
+
+.o_kanban_record[data-state="deposit_paid"] {
+    border-left-color: #ffc107 !important;
+}
+
+.o_kanban_record[data-state="reserved"] {
+    border-left-color: #17a2b8 !important;
+}
+
+.o_kanban_record[data-state="cancelled"] {
+    border-left-color: #dc3545 !important;
+    opacity: 0.6;
+}
+
+/* Kanban Bottom Section */
+.o_kanban_record_bottom {
+    display

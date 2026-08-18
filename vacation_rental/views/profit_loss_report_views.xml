@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!--  Profit & Loss Report Form View  -->
+    <record id="view_profit_loss_report_form" model="ir.ui.view">
+        <field name="name">vacation.profit.loss.report.form</field>
+        <field name="model">vacation.profit.loss.report</field>
+        <field name="arch" type="xml">
+            <form string="Profit &amp; Loss Report">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Profit &amp; Loss Report</h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="daily_report_ids" widget="many2many_tags" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <!--  Revenue Summary  -->
+                    <group string="Revenue" class="mt-4">
+                        <group>
+                            <field name="gross_revenue" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   string="Gross Revenue (Payments Collected)"/>
+                            <field name="total_refunds" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}" string="(-) Refunds Paid"
+                                   invisible="total_refunds == 0"/>
+                            <field name="total_revenue" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}" string="Net Revenue (after Refunds)"
+                                   class="oe_subtotal_footer_separator" style="font-weight: bold; color: #27ae60;"/>
+                            <field name="total_change_given" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   string="(-) Change Given to Customers"
+                                   invisible="total_change_given == 0"/>
+
+                        </group>
+                        <group>
+                            <field name="total_expenses" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}" string="(-) Total Expenses"
+                                   style="font-weight: bold; color: #e74c3c;"/>
+                        </group>
+                    </group>
+                    <!--  Net Profit/Loss  -->
+                    <group>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="net_profit" readonly="1" widget="monetary"
+                               options="{'currency_field': 'currency_id'}" class="oe_subtotal_footer_separator"
+                               style="font-size: 20px; font-weight: bold;" decoration-success="net_profit > 0"
+                               decoration-danger="net_profit &lt; 0"/>
+                        <field name="profit_status" readonly="1" invisible="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Expenses by Category" name="expenses">
+                            <field name="expense_by_category_ids" readonly="1">
+                                <list>
+                                    <field name="category_name"/>
+                                    <field name="amount" sum="Total" widget="monetary"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Reservations" name="reservations">
+                            <field name="reservation_ids" readonly="1">
+                                <list decoration-success="state == 'paid'" decoration-warning="state == 'deposit_paid'">
+                                    <field name="name"/>
+                                    <field name="guest_name"/>
+                                    <field name="booking_type" widget="badge"/>
+                                    <field name="property_name" string="Property"/>
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                    <field name="total_amount" sum="Total Amount"/>
+                                    <field name="amount_paid" sum="Total Paid"/>
+                                    <field name="amount_residual" sum="Total Due"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <footer>
+                    <button string="Print PDF" name="action_print_report" type="object" class="btn-secondary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <!--  Action to open P&L Report Wizard  -->
+    <record id="action_profit_loss_report" model="ir.actions.act_window">
+        <field name="name">Profit &amp; Loss Report</field>
+        <field name="res_model">vacation.profit.loss.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="paperformat_pl_report_custom" model="report.paperformat">
+        <field name="name">Daily report A4</field>
+        <field name="default">False</field>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line">False</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!--  PDF Report Action  -->
+    <record id="action_report_profit_loss" model="ir.actions.report">
+        <field name="name">Profit &amp; Loss Report</field>
+        <field name="model">vacation.profit.loss.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">vacation_rental.report_profit_loss_template</field>
+        <field name="report_file">vacation_rental.report_profit_loss_template</field>
+        <field name="print_report_name">'P&amp;L Report - %s' % (object.profit_status)</field>
+        <field name="paperformat_id" ref="paperformat_pl_report_custom"/>
+    </record>
+    <!--  PDF Template  -->
+<template id="report_profit_loss_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <!-- Determine user language -->
+                <t t-set="is_dutch" t-value="request.env.user.lang == 'nl_NL'"/>
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <div class="col-6 text-right">
+                            <div style="margin-bottom: 20px;">
+                                <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)"
+                                     style="max-height: 120px; max-width: 220px;" alt="Company Logo"/>
+                            </div>
+                            <div>
+                                <strong><span t-field="o.company_id.name"/></strong>
+                                <br/>
+                                <span t-field="o.company_id.street"/>
+                                <br/>
+                                <span t-field="o.company_id.city"/>,
+                                <span t-field="o.company_id.zip"/>
+                                <br/>
+                                <span t-field="o.company_id.phone"/>
+                            </div>
+                        </div>
+
+                        <h2 class="text-center mb-4">
+                            <t t-if="is_dutch">Winst- en verliesrekening</t>
+                            <t t-else="">Profit &amp; Loss Statement</t>
+                        </h2>
+
+                        <t t-if="o.daily_report_ids">
+                            <h5 class="text-center text-muted mb-4">
+                                <t t-if="is_dutch">Gebaseerd op </t>
+                                <t t-else="">Based on </t>
+                                <span t-esc="len(o.daily_report_ids)"/>
+                                <t t-if="is_dutch"> dagelijkse rapporten</t>
+                                <t t-else=""> Daily Reports</t>
+                            </h5>
+                            <div class="text-center mb-4">
+                                <small class="text-muted">
+                                    <t t-if="is_dutch">Rapportdatums:</t>
+                                    <t t-else="">Report Dates:</t>
+                                    <t t-foreach="o.daily_report_ids" t-as="dr">
+                                        <span t-esc="dr.report_date.strftime('%d/%m/%Y') if dr.report_date else ''"/>
+                                        <t t-if="not dr_last">,</t>
+                                    </t>
+                                </small>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <h4 class="text-center text-muted mb-4">
+                                <span t-esc="o.date_from.strftime('%d/%m/%Y') if o.date_from else ''"/>
+                                <t t-if="is_dutch"> tot </t><t t-else=""> to </t>
+                                <span t-esc="o.date_to.strftime('%d/%m/%Y') if o.date_to else ''"/>
+                            </h4>
+                        </t>
+
+                        <!--  Profit/Loss Status Banner  -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div t-att-style="'text-align:center;padding:20px;border-radius:10px;background-color:%s;' % ('#d4edda' if o.net_profit &gt; 0 else ('#f8d7da' if o.net_profit &lt; 0 else '#fff3cd'))">
+                                    <h3 t-att-style="'margin:0;font-weight:bold;color:%s;' % ('#155724' if o.net_profit &gt; 0 else ('#721c24' if o.net_profit &lt; 0 else '#856404'))">
+                                        <t t-if="o.net_profit > 0">
+                                            <t t-if="is_dutch">WINST:</t><t t-else="">PROFIT:</t>
+                                            <span t-esc="'%.2f' % o.net_profit"/>
+                                        </t>
+                                        <t t-elif="o.net_profit &lt; 0">
+                                            <t t-if="is_dutch">VERLIES:</t><t t-else="">LOSS:</t>
+                                            <span t-esc="'%.2f' % o.net_profit"/>
+                                        </t>
+                                        <t t-else="">
+                                            <t t-if="is_dutch">BREAK-EVEN</t><t t-else="">BREAK EVEN</t>
+                                        </t>
+                                    </h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--  P&L Table  -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <table class="table table-bordered">
+                                    <thead style="background-color:#2c3e50;color:white;">
+                                        <tr>
+                                            <th style="width:70%;padding:10px; color: white;">
+                                                <t t-if="is_dutch">Omschrijving</t><t t-else="">Description</t>
+                                            </th>
+                                            <th style="width:30%;padding:10px; color: white;" class="text-right">
+                                                <t t-if="is_dutch">Bedrag</t><t t-else="">Amount</t>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!--  REVENUE section  -->
+                                        <tr style="background-color:#e8f8f5;">
+                                            <td style="padding:10px;">
+                                                <strong>
+                                                    <t t-if="is_dutch">OMZET</t><t t-else="">REVENUE</t>
+                                                </strong>
+                                            </td>
+                                            <td/>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding-left:30px;">
+                                                <t t-if="is_dutch">Bruto-omzet (ontvangen betalingen)</t>
+                                                <t t-else="">Gross Revenue (Payments Collected)</t>
+                                            </td>
+                                            <td class="text-right" style="padding:10px;">
+                                                <span t-esc="'%.2f' % o.gross_revenue"/>
+                                            </td>
+                                        </tr>
+                                        <t t-if="o.total_refunds > 0">
+                                            <tr style="color:#c0392b;">
+                                                <td style="padding-left:30px;">
+                                                    <t t-if="is_dutch">(-) Terugbetalingen aan klanten</t>
+                                                    <t t-else="">(-) Refunds Paid to Customers</t>
+                                                </td>
+                                                <td class="text-right" style="padding:10px;">
+                                                    - <span t-esc="'%.2f' % o.total_refunds"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <t t-if="o.total_change_given > 0">
+                                            <tr style="color:#e67e22;">
+                                                <td style="padding-left:30px;">
+                                                    <t t-if="is_dutch">(-) Wisselgeld teruggegeven aan klanten</t>
+                                                    <t t-else="">(-) Change Given to Customers</t>
+                                                </td>
+                                                <td class="text-right" style="padding:10px;">
+                                                    - <span t-esc="'%.2f' % o.total_change_given"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <tr style="background-color:#f0fff4;font-weight:bold;">
+                                            <td style="padding-left:30px;color:#27ae60;">
+                                                <t t-if="is_dutch">Netto-omzet (na terugbetalingen)</t>
+                                                <t t-else="">Net Revenue (after Refunds)</t>
+                                            </td>
+                                            <td class="text-right" style="padding:10px;color:#27ae60;">
+                                                <span t-esc="'%.2f' % o.total_revenue"/>
+                                            </td>
+                                        </tr>
+
+                                        <!--  EXPENSES section  -->
+                                        <tr style="background-color:#fef5e7;">
+                                            <td style="padding:10px;">
+                                                <strong>
+                                                    <t t-if="is_dutch">UITGAVEN</t><t t-else="">EXPENSES</t>
+                                                </strong>
+                                            </td>
+                                            <td/>
+                                        </tr>
+                                        <t t-foreach="o.expense_by_category_ids" t-as="line">
+                                            <tr>
+                                                <td style="padding-left:30px;">
+                                                    <span t-field="line.category_name"/>
+                                                </td>
+                                                <td class="text-right" style="padding:10px;">
+                                                    <span t-esc="'%.2f' % line.amount"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <tr style="background-color:#f8f9fa;font-weight:bold;">
+                                            <td style="padding-left:30px;">
+                                                <t t-if="is_dutch">Totale uitgaven</t><t t-else="">Total Expenses</t>
+                                            </td>
+                                            <td class="text-right" style="padding:10px;color:#e74c3c;">
+                                                <span t-esc="'%.2f' % o.total_expenses"/>
+                                            </td>
+                                        </tr>
+
+                                        <!--  NET PROFIT/LOSS  -->
+                                        <tr t-att-style="'font-size:18px;font-weight:bold;background-color:%s;color:%s;' % (('#d4edda','#155724') if o.net_profit &gt; 0 else (('#f8d7da','#721c24') if o.net_profit &lt; 0 else ('#fff3cd','#856404')))">
+                                            <td style="padding:10px;">
+                                                <t t-if="o.net_profit &gt; 0">
+                                                    <t t-if="is_dutch">NETTOWINST</t><t t-else="">NET PROFIT</t>
+                                                </t>
+                                                <t t-elif="o.net_profit &lt; 0">
+                                                    <t t-if="is_dutch">NETTOVERLIES</t><t t-else="">NET LOSS</t>
+                                                </t>
+                                                <t t-else="">
+                                                    <t t-if="is_dutch">NETTORESULTAAT</t><t t-else="">NET RESULT</t>
+                                                </t>
+                                            </td>
+                                            <td class="text-right" style="padding:10px;">
+                                                <span t-esc="'%.2f' % o.net_profit"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!--  Summary Note  -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div style="background-color:#e8f4f8;padding:15px;border-radius:5px;">
+                                    <p style="margin:0;font-size:13px;">
+                                        <strong>
+                                            <t t-if="is_dutch">Samenvatting:</t><t t-else="">Summary:</t>
+                                        </strong>
+                                        <t t-if="is_dutch">Bruto-omzet:</t><t t-else="">Gross Revenue:</t>
+                                        <strong><span t-esc="'%.2f' % o.gross_revenue"/></strong>
+                                        <t t-if="o.total_refunds > 0">
+                                            |
+                                            <t t-if="is_dutch">Terugbetalingen:</t><t t-else="">Refunds:</t>
+                                            <strong style="color:#e74c3c;">
+                                                - <span t-esc="'%.2f' % o.total_refunds"/>
+                                            </strong>
+                                            |
+                                            <t t-if="is_dutch">Netto-omzet:</t><t t-else="">Net Revenue:</t>
+                                            <strong><span t-esc="'%.2f' % o.total_revenue"/></strong>
+                                        </t>
+                                        |
+                                        <t t-if="is_dutch">Uitgaven:</t><t t-else="">Expenses:</t>
+                                        <strong style="color:#e74c3c;">
+                                            <span t-esc="'%.2f' % o.total_expenses"/>
+                                        </strong>
+                                        <t t-if="o.total_change_given > 0">
+                                            |
+                                            <t t-if="is_dutch">Wisselgeld:</t><t t-else="">Change Given:</t>
+                                            <strong style="color:#e67e22;">
+                                                - <span t-esc="'%.2f' % o.total_change_given"/>
+                                            </strong>
+                                        </t>
+                                        |
+                                        <t t-if="o.net_profit > 0">
+                                            <t t-if="is_dutch">Winst:</t><t t-else="">Profit:</t>
+                                            <strong style="color:#27ae60;">
+                                                <span t-esc="'%.2f' % o.net_profit"/>
+                                            </strong>
+                                        </t>
+                                        <t t-elif="o.net_profit &lt; 0">
+                                            <t t-if="is_dutch">Verlies:</t><t t-else="">Loss:</t>
+                                            <strong style="color:#e74c3c;">
+                                                <span t-esc="'%.2f' % abs(o.net_profit)"/>
+                                            </strong>
+                                        </t>
+                                        <t t-else="">
+                                            <strong>
+                                                <t t-if="is_dutch">Break-even</t><t t-else="">Break Even</t>
+                                            </strong>
+                                        </t>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

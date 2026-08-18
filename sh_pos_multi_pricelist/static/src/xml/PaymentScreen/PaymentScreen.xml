@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-extend="PaymentScreen" t-inherit="point_of_sale.PaymentScreen" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('payment-controls')]" position="inside">
+            <t t-if="env.pos.config.sh_enable_payment_in_pricelist">
+                <div class="sh_payment_currency_div">
+                    <t t-if="env.pos.config.currency_id and env.pos.config.currency_id[0] and env.pos.db.currency_by_id[env.pos.config.currency_id[0]] and env.pos.get_order().pricelist.currency_id and env.pos.get_order().pricelist.currency_id[0] and env.pos.db.currency_by_id[env.pos.get_order().pricelist.currency_id[0]]">
+                        1 <t t-esc="env.pos.db.currency_by_id[env.pos.config.currency_id[0]].name"/> = <t t-esc="(env.pos.convert_currency(env.pos.db.currency_by_id[env.pos.config.currency_id[0]],env.pos.db.currency_by_id[env.pos.get_order().pricelist.currency_id[0]],1 )).toFixed(2)"/> <t t-esc="env.pos.db.currency_by_id[env.pos.get_order().pricelist.currency_id[0]].name"/>
+                    </t>
+                </div>
+            </t>
+<!--            <t t-if="env.pos.config.sh_enable_payment_in_pricelist and env.pos.config.sh_allow_to_change_currency_rate and env.pos.config.currency_id[0] != env.pos.get_order().pricelist.currency_id[0]">-->
+<!--                <div class="sh_update_rate_btn_div">-->
+<!--                    <button class="sh_update_rate_btn" t-on-click="updateRate">-->
+<!--                        Update Rate-->
+<!--                    </button>-->
+<!--                </div>-->
+<!--            </t>-->
+        </xpath>
+<!--        Remove click on the custimer button on payment screen-->
+        <xpath expr="//div[@class='partner-button']/div[@class='button']" position="attributes">
+            <!-- Remove the click event -->
+            <attribute name="t-on-click"></attribute>
+            <!-- Add a disabled class -->
+            <attribute name="class">button disabled</attribute>
+            <attribute name="style">pointer-events: none; opacity: 0.5;</attribute>
+        </xpath>
+    </t>
+</templates>

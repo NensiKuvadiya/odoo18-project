@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Ship Packages Wizard Form View -->
+    <record id="view_ship_packages_wizard_form" model="ir.ui.view">
+        <field name="name">ship.packages.wizard.form</field>
+        <field name="model">ship.packages.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Ship Packages">
+                <sheet>
+                    <group>
+                        <group string="Shipment Details">
+                            <field name="carrier_type" readonly="1"/>
+                            <field name="create_new_shipment" invisible="1"/>
+                            <field name="shipment_id"
+                                   invisible="create_new_shipment"
+                                   options="{'no_create': True}"/>
+                            <field name="pallet_numbers" placeholder="Pallet #4"/>
+                            <field name="shipper" placeholder="Enter shipper name" required="1"/>
+                            <field name="supplier_id" placeholder="Enter supplier name"/>
+                            <field name="transit_time" placeholder="Enter Transit Time"/>
+                        </group>
+                        <group string="Package Statistics">
+                            <field name="package_count" readonly="1"/>
+                            <field name="total_weight" readonly="1"/>
+                            <field name="total_volume" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Packages to Ship">
+                        <field name="package_ids" nolabel="1" readonly="1" mode="list">
+                            <list>
+                                <field name="warehouse_receipt_number"/>
+                                <field name="consignee"/>
+                                <field name="description"/>
+                                <field name="weight"/>
+                                <field name="volume"/>
+                            </list>
+                        </field>
+                    </group>
+
+                    <group string="Notes">
+                        <field name="notes" nolabel="1" placeholder="Add any shipment notes..."/>
+                    </group>
+                </sheet>
+
+                <footer>
+                    <button string="Submit"
+                            name="action_submit"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel"
+                            name="action_cancel"
+                            type="object"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

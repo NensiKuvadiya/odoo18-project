@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_vacation_rental_root"
+              name="Vacation Rental"
+              sequence="10"
+              web_icon="vacation_rental,static/description/icon.png"/>
+
+    <!-- Dashboard Menu -->
+    <menuitem id="menu_vacation_property_dashboard"
+              name="Dashboard"
+              parent="menu_vacation_rental_root"
+              action="action_vacation_house_dashboard"
+              sequence="5"/>
+
+    <!-- Operations Menu -->
+    <menuitem id="menu_vacation_rental_operations"
+              name="Operations"
+              parent="menu_vacation_rental_root"
+              sequence="10"/>
+
+    <menuitem id="menu_vacation_reservation"
+              name="Reservations"
+              parent="menu_vacation_rental_operations"
+              action="action_vacation_reservation"
+              sequence="10"/>
+
+    <menuitem id="menu_vacation_daily_report"
+              name="Daily Reports"
+              parent="menu_vacation_rental_operations"
+              action="action_vacation_daily_report"
+              sequence="20"/>
+
+    <!-- Reports Menu (NEW) -->
+    <menuitem id="menu_vacation_rental_reports"
+              name="Reports"
+              parent="menu_vacation_rental_root"
+              sequence="50"/>
+
+    <menuitem id="menu_expense_category_report"
+              name="Expenses by Category"
+              parent="menu_vacation_rental_reports"
+              action="action_expense_category_report"
+              sequence="10"/>
+
+    <menuitem id="menu_profit_loss_report"
+              name="Profit &amp; Loss"
+              parent="menu_vacation_rental_reports"
+              action="action_profit_loss_report"
+              sequence="20"/>
+
+    <menuitem id="menu_property_revenue_report"
+              name="Revenue by Property"
+              parent="menu_vacation_rental_reports"
+              action="action_property_revenue_report"
+              sequence="30"/>
+
+    <!-- Configuration Menu -->
+    <menuitem id="menu_vacation_rental_configuration"
+              name="Configuration"
+              parent="menu_vacation_rental_root"
+              sequence="90"/>
+
+    <menuitem id="menu_vacation_property"
+              name="Properties"
+              parent="menu_vacation_rental_configuration"
+              action="action_vacation_house"
+              sequence="5"/>
+
+    <menuitem id="menu_expense_category"
+              name="Expense Categories"
+              parent="menu_vacation_rental_configuration"
+              action="action_expense_category"
+              sequence="15"/>
+
+    <menuitem id="menu_vacation_pricing_master"
+              name="Guest Pricing"
+              parent="menu_vacation_rental_configuration"
+              action="action_vacation_pricing_master"
+              sequence="20"/>
+
+    <menuitem id="menu_vacation_services_master"
+              name="Parking Services"
+              parent="menu_vacation_rental_configuration"
+              action="action_vacation_services_master"
+              sequence="30"/>
+
+    <menuitem id="menu_vacation_rental_service"
+              name="Rental Services"
+              parent="menu_vacation_rental_configuration"
+              action="action_vacation_rental_master"
+              sequence="40"/>
+
+</odoo>

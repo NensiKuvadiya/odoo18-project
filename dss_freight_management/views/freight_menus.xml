@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Main Menu -->
+        <menuitem id="menu_freight_root"
+                  name="Freight Management"
+                  sequence="10"
+                  web_icon="dss_freight_management,static/description/icon.png"/>
+
+        <!-- Dashboard Menu -->
+<!--        <menuitem id="menu_freight_dashboard"-->
+<!--                  name="Dashboard"-->
+<!--                  parent="menu_freight_root"-->
+<!--                  action="action_freight_dashboard"-->
+<!--                  sequence="1"/>-->
+
+        <!-- Air Freight Menu -->
+        <menuitem id="menu_air_freight"
+                  name="Air Freight"
+                  parent="menu_freight_root"
+                  sequence="10"/>
+
+        <menuitem id="menu_air_warehouse"
+                  name="Air Warehouse"
+                  parent="menu_air_freight"
+                  action="action_air_freight_package_warehouse"
+                  sequence="1"/>
+
+        <menuitem id="menu_air_shipped"
+                  name="Air Shipped"
+                  parent="menu_air_freight"
+                  action="action_air_freight_package_shipped"
+                  sequence="2"/>
+
+        <!-- Ocean Freight Menu -->
+        <menuitem id="menu_ocean_freight"
+                  name="Ocean Freight"
+                  parent="menu_freight_root"
+                  sequence="20"/>
+
+        <menuitem id="menu_ocean_warehouse"
+                  name="Ocean Warehouse"
+                  parent="menu_ocean_freight"
+                  action="action_ocean_freight_package_warehouse"
+                  sequence="1"/>
+
+        <menuitem id="menu_ocean_shipped"
+                  name="Ocean Shipped"
+                  parent="menu_ocean_freight"
+                  action="action_ocean_freight_package_shipped"
+                  sequence="2"/>
+
+        <!-- On Hold Menu -->
+        <menuitem id="menu_on_hold"
+                  name="On Hold"
+                  parent="menu_freight_root"
+                  action="action_freight_package_on_hold"
+                  sequence="30"/>
+
+        <!-- Register Package Menu -->
+        <menuitem id="menu_register_package"
+                  name="Register Package"
+                  parent="menu_freight_root"
+                  action="action_freight_package"
+                  sequence="40"/>
+
+        <!-- Shipment Manifest Menu -->
+        <menuitem id="menu_shipment_manifest"
+                  name="Shipment Manifest"
+                  parent="menu_freight_root"
+                  action="action_freight_shipment"
+                  sequence="50"/>
+
+        <!-- Package Status Menu (submenu for better organization) -->
+        <menuitem id="menu_package_status"
+                  name="Package Status"
+                  parent="menu_freight_root"
+                  sequence="60"/>
+
+        <menuitem id="menu_all_packages"
+                  name="All Packages"
+                  parent="menu_package_status"
+                  action="action_freight_package"
+                  sequence="1"/>
+
+    </data>
+</odoo>

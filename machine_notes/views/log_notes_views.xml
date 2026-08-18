@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_log_notes_tree" model="ir.ui.view">
+        <field name="name">log.notes.tree</field>
+        <field name="model">machine.log.notes</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date"/>
+                <field name="label"/>
+                <field name="houtsoort_id"/>
+                <field name="gem"/>
+                <field name="m3"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_log_notes_form" model="ir.ui.view">
+        <field name="name">log.notes.form</field>
+        <field name="model">machine.log.notes</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Basic Information">
+                            <field name="date"/>
+                            <field name="label"/>
+                            <field name="houtsoort_id"/>
+                        </group>
+                        <group string="Measurements">
+                            <field name="v1"/>
+                            <field name="v2"/>
+                            <field name="t1"/>
+                            <field name="t2"/>
+                            <field name="l"/>
+                        </group>
+                        <group string="Result">
+                            <field name="gem" readonly="1"/>
+                            <field name="m3" readonly="1"/>
+                        </group>
+                        <group string="Kalipasmeting">
+                            <field name="lengte"/>
+                            <field name="dikte"/>
+                            <field name="kali_m3"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Enhanced Search View -->
+    <record id="view_log_notes_search" model="ir.ui.view">
+        <field name="name">log.notes.search</field>
+        <field name="model">machine.log.notes</field>
+        <field name="arch" type="xml">
+            <search string="Search Log Notes">
+                <!-- Quick Search Fields -->
+                <field name="houtsoort_id" string="Houtsoort"/>
+                <field name="date" string="Date"/>
+                <field name="label" string="Label"/>
+
+                <!-- Filters -->
+                <filter string="Today" name="today"
+                        domain="[('date', '=', context_today())]"/>
+
+                <filter string="This Week" name="this_week"
+                        domain="[('date', '&gt;=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+
+                <filter string="This Month" name="this_month"
+                        domain="[('date', '&gt;=', (context_today().strftime('%Y-%m-01')))]"/>
+
+                <filter string="Last Month" name="last_month"
+                        domain="[('date', '&gt;=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-01')),
+                                ('date', '&lt;', context_today().strftime('%Y-%m-01'))]"/>
+
+                <separator/>
+
+                <!-- Group By -->
+                <group expand="0" string="Group By">
+                    <filter string="Houtsoort" name="group_houtsoort"
+                            context="{'group_by': 'houtsoort_id'}"/>
+
+                    <filter string="Date" name="group_date"
+                            context="{'group_by': 'date'}"/>
+
+                    <filter string="Date (Day)" name="group_date_day"
+                            context="{'group_by': 'date:day'}"/>
+
+                    <filter string="Date (Week)" name="group_date_week"
+                            context="{'group_by': 'date:week'}"/>
+
+                    <filter string="Date (Month)" name="group_date_month"
+                            context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_log_notes" model="ir.actions.act_window">
+        <field name="name">Log Notes</field>
+        <field name="res_model">machine.log.notes</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_log_notes_search"/>
+    </record>
+
+    <!-- Server Action for Excel Export -->
+    <record id="action_log_notes_excel" model="ir.actions.server">
+        <field name="name">Print Excel</field>
+        <field name="model_id" ref="model_machine_log_notes"/>
+        <field name="binding_model_id" ref="model_machine_log_notes"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+            action = {
+            'type': 'ir.actions.act_url',
+            'url': '/log_notes/excel_report?ids=%s' % ','.join(map(str, records.ids)),
+            'target': 'self',
+            }
+        </field>
+    </record>
+
+    <menuitem id="menu_log_notes"
+              name="Log Notes"
+              parent="menu_machine_notes_root"
+              action="action_log_notes"/>
+</odoo>

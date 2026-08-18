@@ -1,0 +1,20 @@
+{
+    'name': 'Machine Notes',
+    'version': '1.0',
+    'summary': 'Machine Notes with RAM pages',
+    'category': 'Tools',
+    'author': 'Nensi Kuvadiya',
+    'depends': ['base'],
+    'data': [
+        'security/ir.model.access.csv',
+        'views/machine_notes.xml',
+        'views/log_notes_views.xml',
+        'views/houtsoort_views.xml',
+        'views/timber_measurements.xml',
+        'report/log_notes_report.xml',
+        'report/timber_measurements.xml',
+        'report/machine_notes.xml',
+    ],
+    'installable': True,
+    'application': True,
+}

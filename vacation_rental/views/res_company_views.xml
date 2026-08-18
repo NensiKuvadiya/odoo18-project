@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_vacation_terms" model="ir.ui.view">
+        <field name="name">res.company.form.vacation.terms</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[last()]" position="after">
+
+                <!-- Invoice & Receipt Terms & Conditions - Single Page -->
+                <page string="Booking T&amp;C" name="booking_terms">
+                    <group string="Invoice Predefined Note" name="invoice_predefined_note_group">
+                        <field name="invoice_predefined_note" nolabel="1"/>
+                    </group>
+                    <!-- Invoice Terms -->
+                    <group string="Invoice Terms &amp; Conditions">
+                        <group string="House Booking - Invoice">
+                            <field name="invoice_terms_house" widget="html" nolabel="1"
+                                   placeholder="Terms &amp; Conditions for House bookings (Invoice)..."/>
+                        </group>
+                        <group string="Camping Booking - Invoice">
+                            <field name="invoice_terms_camping" widget="html" nolabel="1"
+                                   placeholder="Terms &amp; Conditions for Camping bookings (Invoice)..."/>
+                        </group>
+                        <group string="Walk-in Booking - Invoice">
+                            <field name="invoice_terms_walk_in" widget="html" nolabel="1"
+                                   placeholder="Terms &amp; Conditions for Walk-in bookings (Invoice)..."/>
+                        </group>
+                    </group>
+
+                    <!-- Receipt Terms -->
+                    <group string="Receipt Terms &amp; Conditions">
+                        <group string="House Booking - Receipt">
+                            <field name="receipt_terms_house" widget="html" nolabel="1"
+                                   placeholder="Terms &amp; Conditions for House bookings (Receipt)..."/>
+                        </group>
+                        <group string="Camping Booking - Receipt">
+                            <field name="receipt_terms_camping" widget="html" nolabel="1"
+                                   placeholder="Terms &amp; Conditions for Camping bookings (Receipt)..."/>
+                        </group>
+                        <group string="Walk-in Booking - Receipt">
+                            <field name="receipt_terms_walk_in" widget="html" nolabel="1"
+                                   placeholder="Terms &amp; Conditions for Walk-in bookings (Receipt)..."/>
+                        </group>
+                    </group>
+
+                </page>
+
+            </xpath>
+        </field>
+    </record>
+</odoo>

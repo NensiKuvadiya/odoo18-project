@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!--View configuration manager list view-->
+    <record id="manager_configuration_view_list" model="ir.ui.view">
+        <field name="name">manager.configuration.view.list</field>
+        <field name="model">manager.configuration</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="instance"/>
+                <field name="token"/>
+                <field name="ip_address"/>
+                <field name="port"/>
+            </list>
+        </field>
+    </record>
+    <!--View configuration manager form view-->
+    <record id="manager_configuration_view_form" model="ir.ui.view">
+        <field name="name">manager.configuration.view.form</field>
+        <field name="model">manager.configuration</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+
+                            <field name="instance"/>
+                            <field name="token"/>
+                            <field name="ip_address"/>
+                            <field name="port"/>
+
+                            <button name="action_authenticate" type="object"
+                                    class="oe_highlight" string="Authenticate"/>
+
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_manager_configuration" model="ir.actions.act_window">
+        <field name="name">Configuration Manager</field>
+        <field name="res_model">manager.configuration</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_whatsapp_root"
+          name="Whatsapp"
+          groups="base.group_user"/>
+
+    <menuitem id="menu_config_manager"
+              name="Whatsapp Configuration"
+              parent="menu_whatsapp_root"
+              sequence="10"
+              action="action_manager_configuration"/>
+</odoo>

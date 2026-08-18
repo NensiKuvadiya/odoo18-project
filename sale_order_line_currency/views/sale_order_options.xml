@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Inherit Sale Order Form View for Optional Products -->
+    <record id="view_order_form_inherit_optional_currency" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.optional.currency</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Add custom fields in optional products tree view -->
+            <xpath expr="//field[@name='sale_order_option_ids']/list/field[@name='quantity']" position="after">
+                <field name="x_currency_id"
+                       string="Line Curr"
+                       optional="show"
+                       widget="many2one"/>
+                <field name="x_price_unit"
+                       string="Line Price"
+                       optional="show"
+                       widget="monetary"
+                       options="{'currency_field': 'x_currency_id'}"/>
+                <field name="x_price_subtotal"
+                       string="Line Subtotal"
+                       optional="show"
+                       widget="monetary"
+                       options="{'currency_field': 'x_currency_id'}"/>
+            </xpath>
+
+            <!-- Make standard price_unit readonly and relabel for optional products -->
+            <xpath expr="//field[@name='sale_order_option_ids']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="string">Unit Price</attribute>
+                <attribute name="readonly">1</attribute>
+                <attribute name="optional">hide</attribute>
+            </xpath>
+
+            <!-- Update form view for optional product line items if exists -->
+            <xpath expr="//field[@name='sale_order_option_ids']/form//field[@name='product_id']" position="after">
+                <field name="x_currency_id"
+                       options="{'no_create': True, 'no_open': True}"/>
+            </xpath>
+
+            <xpath expr="//field[@name='sale_order_option_ids']/form//field[@name='price_unit']" position="before">
+                <field name="x_price_unit"
+                       widget="monetary"
+                       options="{'currency_field': 'x_currency_id'}"/>
+                <field name="x_price_subtotal"
+                       widget="monetary"
+                       options="{'currency_field': 'x_currency_id'}"/>
+            </xpath>
+
+            <xpath expr="//field[@name='sale_order_option_ids']/form//field[@name='price_unit']" position="attributes">
+                <attribute name="string">Unit Price</attribute>
+                <attribute name="readonly">1</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

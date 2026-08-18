@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_beta_group_sale_order_report" model="ir.actions.report">
+        <field name="name">Voor Controle</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">beta_group_sale_order_report.beta_sale_order</field>
+        <field name="report_file">beta_group_sale_order_report.beta_sale_order</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_beta_group_proforma_report" model="ir.actions.report">
+        <field name="name">Proforma Factuur</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">beta_group_sale_order_report.proforma_factuur</field>
+        <field name="report_file">beta_group_sale_order_report.proforma_factuur</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_beta_group_material_list_report" model="ir.actions.report">
+        <field name="name">Material List</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">beta_group_sale_order_report.material_list</field>
+        <field name="report_file">beta_group_sale_order_report.material_list</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_beta_group_estimate_quote_report" model="ir.actions.report">
+        <field name="name">Offerte</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">beta_group_sale_order_report.estimate_quote</field>
+        <field name="report_file">beta_group_sale_order_report.estimate_quote</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_beta_invoice_report" model="ir.actions.report">
+        <field name="name">factuur</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">beta_group_sale_order_report.beta_invoice_template</field>
+        <field name="report_file">beta_group_sale_order_report.beta_invoice_template</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_beta_invoice_voor_controle_report" model="ir.actions.report">
+        <field name="name">Voor Controle</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">beta_group_sale_order_report.beta_invoice_voor_controle_template</field>
+        <field name="report_file">beta_group_sale_order_report.beta_invoice_voor_controle_template</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_beta_invoice_ses_report" model="ir.actions.report">
+        <field name="name">Invoice Ses</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">beta_group_sale_order_report.beta_invoice_ses_template</field>
+        <field name="report_file">beta_group_sale_order_report.beta_invoice_ses_template</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

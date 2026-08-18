@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      <!-- ============================================================ -->
+      <!--  Marketplace Connector – Menu Structure                      -->
+      <!-- ============================================================ -->
+
+      <!-- Root menu -->
+      <menuitem id="marketplace_menu_root"
+            name="Marketplace"
+            web_icon="odoo_marketplace_connector,static/description/icon.png"
+            sequence="65" />
+
+      <!-- Dashboard -->
+      <menuitem id="marketplace_menu_dashboard"
+            name="Dashboard"
+            parent="marketplace_menu_root"
+            action="marketplace_dashboard_action"
+            sequence="1" />
+
+      <!-- Operations -->
+      <menuitem id="marketplace_menu_operations"
+            name="Operations"
+            parent="marketplace_menu_root"
+            sequence="10" />
+
+      <menuitem id="marketplace_menu_orders"
+            name="Orders"
+            parent="marketplace_menu_operations"
+            action="marketplace_order_action"
+            sequence="1" />
+
+      <menuitem id="marketplace_menu_products"
+            name="Product Mappings"
+            parent="marketplace_menu_operations"
+            action="marketplace_product_action"
+            sequence="2" />
+
+      <menuitem id="marketplace_menu_stock_sync"
+            name="Stock Sync History"
+            parent="marketplace_menu_operations"
+            action="stock_sync_action"
+            sequence="3" />
+
+      <!-- Configuration -->
+      <menuitem id="marketplace_menu_config"
+            name="Configuration"
+            parent="marketplace_menu_root"
+            sequence="20" />
+
+      <menuitem id="marketplace_menu_accounts"
+            name="Accounts"
+            parent="marketplace_menu_config"
+            action="marketplace_account_action"
+            sequence="1" />
+
+      <menuitem id="marketplace_menu_price_rules"
+            name="Price Rules"
+            parent="marketplace_menu_config"
+            action="price_rule_action"
+            sequence="2" />
+
+      <menuitem id="marketplace_menu_logs"
+            name="Sync Logs"
+            parent="marketplace_menu_config"
+            action="marketplace_log_action"
+            sequence="3" />
+</odoo>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      <!-- ============================================================ -->
+      <!--  Default Data for Marketplace Connector                      -->
+      <!-- ============================================================ -->
+
+      <!-- Default Marketplace Accounts -->
+      <record id="marketplace_account_amazon_default" model="marketplace.account">
+            <field name="name">Amazon Default Account</field>
+            <field name="marketplace_type">amazon</field>
+            <field name="active" eval="True" />
+      </record>
+
+      <record id="marketplace_account_flipkart_default" model="marketplace.account">
+            <field name="name">Flipkart Default Account</field>
+            <field name="marketplace_type">flipkart</field>
+            <field name="active" eval="True" />
+      </record>
+
+      <record id="marketplace_account_meesho_default" model="marketplace.account">
+            <field name="name">Meesho Default Account</field>
+            <field name="marketplace_type">meesho</field>
+            <field name="active" eval="True" />
+      </record>
+
+      <record id="marketplace_account_etsy_default" model="marketplace.account">
+            <field name="name">Etsy Default Account</field>
+            <field name="marketplace_type">etsy</field>
+            <field name="active" eval="True" />
+      </record>
+
+      <record id="marketplace_account_ebay_default" model="marketplace.account">
+            <field name="name">eBay Default Account</field>
+            <field name="marketplace_type">ebay</field>
+            <field name="active" eval="True" />
+      </record>
+
+      <!-- Default Price Rules – one per marketplace type -->
+      <record id="price_rule_amazon_default" model="marketplace.price.rule">
+            <field name="name">Amazon 15% Markup</field>
+            <field name="account_id" ref="marketplace_account_amazon_default" />
+            <field name="rule_type">percentage_markup</field>
+            <field name="percentage">15.0</field>
+            <field name="round_to">0.99</field>
+            <field name="sequence">10</field>
+            <field name="active" eval="True" />
+      </record>
+
+      <record id="price_rule_flipkart_default" model="marketplace.price.rule">
+            <field name="name">Flipkart 12% Markup</field>
+            <field name="account_id" ref="marketplace_account_flipkart_default" />
+            <field name="rule_type">percentage_markup</field>
+            <field name="percentage">12.0</field>
+            <field name="round_to">0.00</field>
+            <field name="sequence">10</field>
+            <field name="active" eval="True" />
+      </record>
+
+      <record id="price_rule_meesho_default" model="marketplace.price.rule">
+            <field name="name">Meesho 10% Markup</field>
+            <field name="account_id" ref="marketplace_account_meesho_default" />
+            <field name="rule_type">percentage_markup</field>
+            <field name="percentage">10.0</field>
+            <field name="round_to">0.00</field>
+            <field name="sequence">10</field>
+            <field name="active" eval="True" />
+      </record>
+
+      <record id="price_rule_etsy_default" model="marketplace.price.rule">
+            <field name="name">Etsy 20% Markup</field>
+            <field name="account_id" ref="marketplace_account_etsy_default" />
+            <field name="rule_type">percentage_markup</field>
+            <field name="percentage">20.0</field>
+            <field name="round_to">0.99</field>
+            <field name="sequence">10</field>
+            <field name="active" eval="True" />
+      </record>
+
+      <record id="price_rule_ebay_default" model="marketplace.price.rule">
+            <field name="name">eBay 18% Markup</field>
+            <field name="account_id" ref="marketplace_account_ebay_default" />
+            <field name="rule_type">percentage_markup</field>
+            <field name="percentage">18.0</field>
+            <field name="round_to">0.99</field>
+            <field name="sequence">10</field>
+            <field name="active" eval="True" />
+      </record>
+</odoo>

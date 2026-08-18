@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ========== TEMPLATE CONFIGURATION ========== -->
+    <!-- WhatsApp Template List View -->
+    <record id="view_template_whatsapp_list" model="ir.ui.view">
+        <field name="name">template.whatsapp.list</field>
+        <field name="model">template.whatsapp</field>
+        <field name="arch" type="xml">
+            <list string="WhatsApp Templates">
+                <field name="model_id"/>
+                <field name="customer_ids" widget="many2many_tags"/>
+                <field name="message"/>
+                <field name="attachment_ids"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- WhatsApp Template Form View -->
+    <record id="view_template_whatsapp_form" model="ir.ui.view">
+        <field name="name">template.whatsapp.form</field>
+        <field name="model">template.whatsapp</field>
+        <field name="arch" type="xml">
+            <form string="WhatsApp Template">
+                <header>
+                    <button name="action_send_bulk_message"
+                            string="Send Bulk Message"
+                            type="object"
+                            class="oe_highlight"
+                            icon="fa-paper-plane"
+                            confirm="Are you sure you want to send this message to all customers?"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="model_id"/>
+                        <field name="customer_ids" widget="many2many_tags"/>
+                        <field name="message" widget="text"
+                               placeholder="Enter message here with {{task_name}} and {{stage_name}}."/>
+                    </group>
+                    <group>
+                        <field name="attachment_ids" widget="many2many_binary" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- WhatsApp Template Action -->
+    <record id="action_template_whatsapp" model="ir.actions.act_window">
+        <field name="name">WhatsApp Templates</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">template.whatsapp</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ========== NEW MEMBER TEMPLATE ========== -->
+    <!-- New Member Template Form View -->
+    <record id="view_new_member_template_form" model="ir.ui.view">
+        <field name="name">new.member.template.form</field>
+        <field name="model">new.member.template</field>
+        <field name="arch" type="xml">
+            <form string="New Member Welcome Template">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="active" widget="boolean_toggle"/>
+                            <field name="name"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="message" widget="text"
+                               placeholder="Welcome {{member_name}}! Thank you for joining us. Your contact number is {{phone}}."/>
+                        <field name="attachment_ids" widget="many2many_binary"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- New Member Template List View -->
+    <record id="view_new_member_template_list" model="ir.ui.view">
+        <field name="name">new.member.template.list</field>
+        <field name="model">new.member.template</field>
+        <field name="arch" type="xml">
+            <list string="New Member Templates">
+                <field name="name"/>
+                <field name="message"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- New Member Template Action -->
+    <record id="action_new_member_template" model="ir.actions.act_window">
+        <field name="name">New Member Welcome</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">new.member.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ========== VALIDITY REMINDER TEMPLATE ========== -->
+    <!-- Validity Reminder Template Form View -->
+    <record id="view_validity_reminder_template_form" model="ir.ui.view">
+        <field name="name">validity.reminder.template.form</field>
+        <field name="model">validity.reminder.template</field>
+        <field name="arch" type="xml">
+            <form string="Membership Validity Reminder">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="active" widget="boolean_toggle"/>
+                            <field name="name"/>
+                            <field name="days_before_expiry"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="message" widget="text"
+                               placeholder="Dear {{member_name}}, your membership will expire on {{expiry_date}}. Please renew to continue enjoying our services."/>
+                        <field name="attachment_ids" widget="many2many_binary"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Validity Reminder Template List View -->
+    <record id="view_validity_reminder_template_list" model="ir.ui.view">
+        <field name="name">validity.reminder.template.list</field>
+        <field name="model">validity.reminder.template</field>
+        <field name="arch" type="xml">
+            <list string="Validity Reminder Templates">
+                <field name="name"/>
+                <field name="days_before_expiry"/>
+                <field name="message"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Validity Reminder Template Action -->
+    <record id="action_validity_reminder_template" model="ir.actions.act_window">
+        <field name="name">Validity Reminders</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">validity.reminder.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ========== MENU STRUCTURE ========== -->
+    <!-- Main WhatsApp Configuration Menu -->
+    <menuitem id="menu_whatsapp_configuration"
+              name="Configuration"
+              parent="menu_whatsapp_root"
+              sequence="20"/>
+
+    <!-- Template Configuration Submenu -->
+    <menuitem id="menu_template_configuration"
+              name="Template Configuration"
+              parent="menu_whatsapp_configuration"
+              action="action_template_whatsapp"
+              sequence="10"/>
+
+    <!-- New Members Submenu -->
+    <menuitem id="menu_new_members"
+              name="New Members"
+              parent="menu_whatsapp_configuration"
+              action="action_new_member_template"
+              sequence="20"/>
+
+    <!-- Validity Reminders Submenu -->
+    <menuitem id="menu_validity_reminders"
+              name="Validity Reminders"
+              parent="menu_whatsapp_configuration"
+              action="action_validity_reminder_template"
+              sequence="30"/>
+
+</odoo>

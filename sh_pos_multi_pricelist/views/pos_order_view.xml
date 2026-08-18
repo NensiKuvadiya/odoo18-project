@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_pos_order_form_currency_fields" model="ir.ui.view">
+        <field name="name">pos.order.form.currency.fields</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <field name="fiscal_position_id" position="after">
+                <field name="sh_currency_id" string="POS Currency" options="{'no_open': True, 'no_create': True}"
+                       attrs="{'readonly': [('state','!=','draft')]}"/>
+            </field>
+            <xpath expr="//page[@name='products']//group[@name='order_total']" position="after">
+                <group string="Amounts in POS Currency" col="3" colspan="4" class="oe_subtotal_footer">
+                    <field name="amount_total_pos_currency" string="Total Amount" widget="monetary"
+                           options="{'currency_field': 'sh_currency_id'}" readonly="1"/>
+                </group>
+            </xpath>
+            <xpath expr="//field[@name='lines']//tree//field[@name='price_subtotal_incl']" position="after">
+                <field name="price_subtotal_pos_currency" string="Subtotal (POS)" widget="monetary"
+                       readonly="1" optional="show"/>
+                <field name="price_total_pos_currency" string="Total (POS)" widget="monetary"
+                       readonly="1" optional="show"/>
+                <field name="sh_currency_id" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='lines']//form//group[@col='4']" position="after">
+                <group string="Currency Amounts" col="4">
+                    <field name="price_subtotal_pos_currency" string="Subtotal (POS)" widget="monetary"
+                           options="{'currency_field': 'order_id.sh_currency_id'}" readonly="1"/>
+                    <field name="price_total_pos_currency" string="Total (POS)" widget="monetary"
+                           options="{'currency_field': 'order_id.sh_currency_id'}" readonly="1"/>
+                </group>
+            </xpath>
+            <xpath expr="//field[@name='payment_ids']//tree//field[@name='amount']" position="after">
+                <field name="account_currency" optional="show"/>
+                <field name="sh_currency_id" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

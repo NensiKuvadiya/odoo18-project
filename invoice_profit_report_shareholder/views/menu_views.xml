@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Invoice Profit Report - Menu Entry
+         Adds "Invoice Profit Report" under:
+         Accounting > Reporting > Invoice Profit Report
+    ============================================================ -->
+
+    <menuitem
+        id="menu_invoice_profit_shareholder_report"
+        name="Invoice Profit Shareholder Report"
+        parent="account.menu_finance_reports"
+        action="action_invoice_profit_shareholder_report_wizard"
+        sequence="99"
+        groups="account.group_account_user,account.group_account_manager"/>
+
+</odoo>

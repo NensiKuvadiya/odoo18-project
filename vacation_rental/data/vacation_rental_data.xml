@@ -1,0 +1,227 @@
+<odoo>
+    <data noupdate="1">
+        <!--  Sequence for Reservations  -->
+        <record id="seq_vacation_reservation" model="ir.sequence">
+            <field name="name">Vacation Reservation</field>
+            <field name="code">vacation.reservation</field>
+            <field name="prefix">RES</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next">1</field>
+        </record>
+        <!--  Sequence for Daily Reports  -->
+        <record id="seq_vacation_daily_report" model="ir.sequence">
+            <field name="name">Vacation Daily Report</field>
+            <field name="code">vacation.daily.report</field>
+            <field name="prefix">DR</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next">1</field>
+        </record>
+        <!--  Sequence for Payments  -->
+        <record id="seq_vacation_payment" model="ir.sequence">
+            <field name="name">Vacation Payment</field>
+            <field name="code">vacation.payment</field>
+            <field name="prefix">PAY</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next">1</field>
+        </record>
+        <!--  Sequence for Refunds  -->
+        <record id="seq_vacation_refund" model="ir.sequence">
+            <field name="name">Vacation Refund</field>
+            <field name="code">vacation.refund</field>
+            <field name="prefix">REF</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next">1</field>
+        </record>
+    </data>
+    <data>
+        <!--  Default Houses  -->
+        <record id="house_nh8_1" model="vacation.house">
+            <field name="name">NH-8 House 1</field>
+            <field name="code">NH-8-1</field>
+            <field name="house_type">nh8</field>
+            <field name="capacity">8</field>
+            <field name="price">2500</field>
+            <field name="sequence">1</field>
+            <field name="grid_row">0</field>
+            <field name="grid_col">0</field>
+        </record>
+        <record id="house_gh10_2" model="vacation.house">
+            <field name="name">GH-10 House 2</field>
+            <field name="code">GH-10-2</field>
+            <field name="house_type">gh10</field>
+            <field name="capacity">10</field>
+            <field name="price">3000</field>
+            <field name="sequence">2</field>
+            <field name="grid_row">0</field>
+            <field name="grid_col">1</field>
+        </record>
+        <record id="house_mh7_3" model="vacation.house">
+            <field name="name">MH-7 House 3</field>
+            <field name="code">MH-7-3</field>
+            <field name="house_type">mh7</field>
+            <field name="capacity">7</field>
+            <field name="price">2000</field>
+            <field name="sequence">3</field>
+            <field name="grid_row">0</field>
+            <field name="grid_col">2</field>
+        </record>
+        <record id="house_hw_4" model="vacation.house">
+            <field name="name">HW House 4</field>
+            <field name="code">HW-4</field>
+            <field name="house_type">hw</field>
+            <field name="capacity">10</field>
+            <field name="price">3000</field>
+            <field name="sequence">4</field>
+            <field name="grid_row">0</field>
+            <field name="grid_col">3</field>
+        </record>
+        <record id="house_nh8_5" model="vacation.house">
+            <field name="name">NH-8 House 5</field>
+            <field name="code">NH-8-5</field>
+            <field name="house_type">nh8</field>
+            <field name="capacity">8</field>
+            <field name="price">2500</field>
+            <field name="sequence">5</field>
+            <field name="grid_row">1</field>
+            <field name="grid_col">0</field>
+        </record>
+        <record id="house_gh10_6" model="vacation.house">
+            <field name="name">GH-10 House 6</field>
+            <field name="code">GH-10-6</field>
+            <field name="house_type">gh10</field>
+            <field name="capacity">10</field>
+            <field name="price">3000</field>
+            <field name="sequence">6</field>
+            <field name="grid_row">1</field>
+            <field name="grid_col">1</field>
+        </record>
+        <record id="house_mh7_7" model="vacation.house">
+            <field name="name">MH-7 House 7</field>
+            <field name="code">MH-7-7</field>
+            <field name="house_type">mh7</field>
+            <field name="capacity">7</field>
+            <field name="price">2000</field>
+            <field name="sequence">7</field>
+            <field name="grid_row">1</field>
+            <field name="grid_col">2</field>
+        </record>
+        <record id="house_hw_8" model="vacation.house">
+            <field name="name">HW House 8</field>
+            <field name="code">HW-8</field>
+            <field name="house_type">hw</field>
+            <field name="capacity">10</field>
+            <field name="price">3000</field>
+            <field name="sequence">8</field>
+            <field name="grid_row">1</field>
+            <field name="grid_col">3</field>
+        </record>
+        <!--  Additional houses for the 16-spot grid  -->
+        <record id="house_nh8_9" model="vacation.house">
+            <field name="name">NH-8 House 9</field>
+            <field name="code">NH-8-9</field>
+            <field name="house_type">nh8</field>
+            <field name="capacity">8</field>
+            <field name="price">2500</field>
+            <field name="sequence">9</field>
+            <field name="grid_row">2</field>
+            <field name="grid_col">0</field>
+        </record>
+        <record id="house_gh10_10" model="vacation.house">
+            <field name="name">GH-10 House 10</field>
+            <field name="code">GH-10-10</field>
+            <field name="house_type">gh10</field>
+            <field name="capacity">10</field>
+            <field name="price">3000</field>
+            <field name="sequence">10</field>
+            <field name="grid_row">2</field>
+            <field name="grid_col">1</field>
+        </record>
+        <record id="house_mh7_11" model="vacation.house">
+            <field name="name">MH-7 House 11</field>
+            <field name="code">MH-7-11</field>
+            <field name="house_type">mh7</field>
+            <field name="capacity">7</field>
+            <field name="price">2000</field>
+            <field name="sequence">11</field>
+            <field name="grid_row">2</field>
+            <field name="grid_col">2</field>
+        </record>
+        <record id="house_hw_12" model="vacation.house">
+            <field name="name">HW House 12</field>
+            <field name="code">HW-12</field>
+            <field name="house_type">hw</field>
+            <field name="capacity">10</field>
+            <field name="price">3000</field>
+            <field name="sequence">12</field>
+            <field name="grid_row">2</field>
+            <field name="grid_col">3</field>
+        </record>
+        <record id="house_nh8_13" model="vacation.house">
+            <field name="name">NH-8 House 13</field>
+            <field name="code">NH-8-13</field>
+            <field name="house_type">nh8</field>
+            <field name="capacity">8</field>
+            <field name="price">2500</field>
+            <field name="sequence">13</field>
+            <field name="grid_row">3</field>
+            <field name="grid_col">0</field>
+        </record>
+        <record id="house_gh10_14" model="vacation.house">
+            <field name="name">GH-10 House 14</field>
+            <field name="code">GH-10-14</field>
+            <field name="house_type">gh10</field>
+            <field name="capacity">10</field>
+            <field name="price">3000</field>
+            <field name="sequence">14</field>
+            <field name="grid_row">3</field>
+            <field name="grid_col">1</field>
+        </record>
+        <record id="house_mh7_15" model="vacation.house">
+            <field name="name">MH-7 House 15</field>
+            <field name="code">MH-7-15</field>
+            <field name="house_type">mh7</field>
+            <field name="capacity">7</field>
+            <field name="price">2000</field>
+            <field name="sequence">15</field>
+            <field name="grid_row">3</field>
+            <field name="grid_col">2</field>
+        </record>
+        <record id="house_hw_16" model="vacation.house">
+            <field name="name">HW House 16</field>
+            <field name="code">HW-16</field>
+            <field name="house_type">hw</field>
+            <field name="capacity">10</field>
+            <field name="price">3000</field>
+            <field name="sequence">16</field>
+            <field name="grid_row">3</field>
+            <field name="grid_col">3</field>
+        </record>
+        <!--  Special Camping Spots  -->
+        <record id="camping_recreation_hall" model="vacation.house">
+            <field name="name">Recreation Hall (Large)</field>
+            <field name="code">RECR-ZAAL-GR</field>
+            <field name="property_type">camping</field>
+            <field name="capacity">7</field>
+            <field name="price">2000</field>
+            <field name="is_recreation_hall" eval="True"/>
+            <field name="sequence">100</field>
+            <field name="grid_row">4</field>
+            <field name="grid_col">0</field>
+        </record>
+        <record id="camping_walk_in" model="vacation.house">
+            <field name="name">Walk-in (No Camping)</field>
+            <field name="code">BINNENLOPER</field>
+            <field name="property_type">walk_in</field>
+            <field name="capacity">7</field>
+            <field name="price">2000</field>
+            <field name="is_walk_in" eval="True"/>
+            <field name="sequence">101</field>
+            <field name="grid_row">4</field>
+            <field name="grid_col">1</field>
+        </record>
+    </data>
+</odoo>

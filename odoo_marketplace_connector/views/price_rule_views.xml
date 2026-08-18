@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      <!-- ============================================================ -->
+      <!--  Marketplace Price Rule Views                                -->
+      <!-- ============================================================ -->
+
+      <!-- Form View -->
+      <record id="price_rule_view_form" model="ir.ui.view">
+            <field name="name">marketplace.price.rule.form</field>
+            <field name="model">marketplace.price.rule</field>
+            <field name="arch" type="xml">
+                  <form string="Price Rule">
+                        <sheet>
+                              <div class="oe_title">
+                                    <h1>
+                                          <field name="name" placeholder="Rule Name" />
+                                    </h1>
+                              </div>
+                              <group>
+                                    <group string="Scope">
+                                          <field name="account_id" />
+                                          <field name="categ_id" />
+                                          <field name="sequence" />
+                                          <field name="active" />
+                                    </group>
+                                    <group string="Rule Definition">
+                                          <field name="rule_type" />
+                                          <field name="percentage"
+                                                invisible="rule_type not in ('percentage_markup',)" />
+                                          <field name="fixed_amount"
+                                                invisible="rule_type not in ('fixed_markup',)" />
+                                          <field name="fixed_price"
+                                                invisible="rule_type != 'fixed_price'" />
+                                          <field name="price_factor"
+                                                invisible="rule_type != 'formula'" />
+                                          <field name="price_offset"
+                                                invisible="rule_type != 'formula'" />
+                                    </group>
+                              </group>
+                              <group>
+                                    <group string="Constraints">
+                                          <field name="min_price" />
+                                          <field name="max_price" />
+                                          <field name="round_to" />
+                                    </group>
+                                    <group string="Shipping">
+                                          <field name="include_shipping" />
+                                          <field name="shipping_cost"
+                                                invisible="not include_shipping" />
+                                    </group>
+                              </group>
+                        </sheet>
+                  </form>
+            </field>
+      </record>
+
+      <!-- List View -->
+      <record id="price_rule_view_list" model="ir.ui.view">
+            <field name="name">marketplace.price.rule.list</field>
+            <field name="model">marketplace.price.rule</field>
+            <field name="arch" type="xml">
+                  <list string="Price Rules" editable="bottom">
+                        <field name="sequence" widget="handle" />
+                        <field name="name" />
+                        <field name="marketplace_type" />
+                        <field name="account_id" optional="show" />
+                        <field name="rule_type" />
+                        <field name="percentage" />
+                        <field name="fixed_amount" />
+                        <field name="min_price" optional="show" />
+                        <field name="max_price" optional="show" />
+                        <field name="round_to" optional="show" />
+                        <field name="active" />
+                  </list>
+            </field>
+      </record>
+
+      <!-- Search View -->
+      <record id="price_rule_view_search" model="ir.ui.view">
+            <field name="name">marketplace.price.rule.search</field>
+            <field name="model">marketplace.price.rule</field>
+            <field name="arch" type="xml">
+                  <search string="Price Rules">
+                        <field name="name" />
+                        <field name="marketplace_type" />
+                  
+                  </search>
+            </field>
+      </record>
+
+      <!-- Action -->
+      <record id="price_rule_action" model="ir.actions.act_window">
+            <field name="name">Price Rules</field>
+            <field name="res_model">marketplace.price.rule</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="price_rule_view_search" />
+            <field name="help" type="html">
+                  <p class="o_view_nocontent_smiling_face">
+                        Create your first price rule
+                  </p>
+                  <p>
+                        Define markup rules per marketplace to automatically
+                        calculate listing prices from your Odoo product cost.
+                  </p>
+            </field>
+      </record>
+</odoo>

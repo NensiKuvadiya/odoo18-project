@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!--  Wizard Form View  -->
+    <record id="view_expense_category_report_wizard_form" model="ir.ui.view">
+        <field name="name">vacation.expense.category.report.wizard.form</field>
+        <field name="model">vacation.expense.category.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Expense Category Report">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Expense Category Report</h1>
+                    </div>
+                    <group>
+                        <group string="Date Range">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <group string="Summary" class="mt-4">
+                        <group>
+                            <field name="total_expenses" readonly="1" widget="monetary"
+                                   style="font-size: 16px; font-weight: bold; color: #e74c3c;"/>
+                            <field name="total_categories" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="total_houses" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Report Preview" name="preview">
+                            <field name="report_line_ids" readonly="1" nolabel="1">
+                                <list>
+                                    <field name="category_id"/>
+                                    <field name="booking_type"/>
+                                    <field name="house_name"/>
+                                    <field name="expense_count"/>
+                                    <field name="total_amount" sum="Total"/>
+                                    <field name="average_expense"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <footer>
+                    <button string="Generate PDF" name="action_generate_pdf" type="object" class="btn-primary"/>
+                    <button string="Generate Excel" name="action_generate_excel" type="object" class="btn-secondary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!--  Wizard Action  -->
+    <record id="action_expense_category_report" model="ir.actions.act_window">
+        <field name="name">Expense Category Report</field>
+        <field name="res_model">vacation.expense.category.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Generate Expense Category Report</p>
+            <p>Select date range and filters to view expenses by category and property.</p>
+        </field>
+    </record>
+
+    <record id="paperformat_expense_custom" model="report.paperformat">
+        <field name="name">Expense Category A4</field>
+        <field name="default">False</field>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line">False</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!--  PDF Report Action  -->
+    <record id="action_report_expense_category" model="ir.actions.report">
+        <field name="name">Expense Category Report</field>
+        <field name="model">vacation.expense.category.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">vacation_rental.report_expense_category_template</field>
+        <field name="report_file">vacation_rental.report_expense_category_template</field>
+        <field name="print_report_name">'Expense_Category_Report_%s_to_%s' % (object.date_from, object.date_to)</field>
+        <field name="paperformat_id" ref="paperformat_expense_custom"/>
+    </record>
+
+    <!--  PDF Template  -->
+    <template id="report_expense_category_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <!-- Determine user language -->
+                <t t-set="is_dutch" t-value="request.env.user.lang == 'nl_NL'"/>
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <div class="col-6 text-right">
+                            <div style="margin-bottom: 20px;">
+                                <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)"
+                                     style="max-height: 120px; max-width: 220px;"  alt="Company Logo"/>
+                            </div>
+                            <div>
+                                <strong><span t-field="o.company_id.name"/></strong>
+                                <br/>
+                                <span t-field="o.company_id.street"/>
+                                <br/>
+                                <span t-field="o.company_id.city"/>,
+                                <span t-field="o.company_id.zip"/>
+                                <br/>
+                                <span t-field="o.company_id.phone"/>
+                            </div>
+                        </div>
+
+                        <!--  Header  -->
+                        <h2 style="text-align: center; margin-bottom: 15px; color: #2c3e50;">
+                            <t t-if="is_dutch">Rapport per uitgavencategorie</t>
+                            <t t-else="">Expense Category Report</t>
+                        </h2>
+
+                        <!--  Date Range  -->
+                        <h4 style="text-align: center; color: #7f8c8d; margin-bottom: 30px;">
+                            <span t-esc="o.date_from.strftime('%d/%m/%Y') if o.date_from else ''"/>
+                            <t t-if="is_dutch"> tot </t><t t-else=""> to </t>
+                            <span t-esc="o.date_to.strftime('%d/%m/%Y') if o.date_to else ''"/>
+                        </h4>
+
+                        <!--  Summary Cards  -->
+                        <table style="width: 100%; margin-bottom: 30px; border-collapse: separate; border-spacing: 15px 0;">
+                            <tbody>
+                                <tr>
+                                    <!--  Card 1 - Total Expenses  -->
+                                    <td style="width: 33.33%; padding: 0; vertical-align: top;">
+                                        <div style="background-color: #e3f2fd; padding: 25px; border-radius: 8px;">
+                                            <div style="text-align: center; color: #2c3e50; font-size: 14px; margin-bottom: 10px; font-weight: 500;">
+                                                <t t-if="is_dutch">Totale uitgaven</t>
+                                                <t t-else="">Total Expenses</t>
+                                            </div>
+                                            <div style="text-align: center; color: #1976d2; font-size: 20px; font-weight: bold;">
+                                                <t t-esc="'%.2f' % o.total_expenses"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <!--  Card 2 - Categories  -->
+                                    <td style="width: 33.33%; padding: 0; vertical-align: top;">
+                                        <div style="background-color: #fff3e0; padding: 25px; border-radius: 8px;">
+                                            <div style="text-align: center; color: #2c3e50; font-size: 14px; margin-bottom: 10px; font-weight: 500;">
+                                                <t t-if="is_dutch">Categorieën</t>
+                                                <t t-else="">Categories</t>
+                                            </div>
+                                            <div style="text-align: center; color: #f57c00; font-size: 20px; font-weight: bold;">
+                                                <t t-esc="o.total_categories"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <!--  Card 3 - Properties  -->
+                                    <td style="width: 33.33%; padding: 0; vertical-align: top;">
+                                        <div style="background-color: #f3e5f5; padding: 25px; border-radius: 8px;">
+                                            <div style="text-align: center; color: #2c3e50; font-size: 14px; margin-bottom: 10px; font-weight: 500;">
+                                                <t t-if="is_dutch">Eigenschappen</t>
+                                                <t t-else="">Properties</t>
+                                            </div>
+                                            <div style="text-align: center; color: #7b1fa2; font-size: 20px; font-weight: bold;">
+                                                <t t-esc="o.total_houses"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!--  Main Data Table  -->
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                            <thead>
+                                <tr style="background-color: #2c3e50;">
+                                    <th style="padding: 12px; text-align: left; border: 1px solid #34495e; font-weight: 600; color: white;">
+                                        <t t-if="is_dutch">Categorie</t><t t-else="">Category</t>
+                                    </th>
+                                    <th style="padding: 12px; text-align: center; border: 1px solid #34495e; font-weight: 600; color: white;">
+                                        <t t-if="is_dutch">Boekingstype</t><t t-else="">Booking Type</t>
+                                    </th>
+                                    <th style="padding: 12px; text-align: left; border: 1px solid #34495e; font-weight: 600; color: white;">
+                                        <t t-if="is_dutch">Accommodatienaam</t><t t-else="">Property Name</t>
+                                    </th>
+                                    <th style="padding: 12px; text-align: center; border: 1px solid #34495e; font-weight: 600; color: white;">
+                                        <t t-if="is_dutch">Aantal uitgaven</t><t t-else="">No. of Expenses</t>
+                                    </th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #34495e; font-weight: 600; color: white;">
+                                        <t t-if="is_dutch">Gemiddelde</t><t t-else="">Average</t>
+                                    </th>
+                                    <th style="padding: 12px; text-align: right; border: 1px solid #34495e; font-weight: 600; color: white;">
+                                        <t t-if="is_dutch">Totaalbedrag</t><t t-else="">Total Amount</t>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="categories" t-value="sorted(set(o.report_line_ids.mapped('category_name')))"/>
+                                <t t-foreach="categories" t-as="category">
+                                    <t t-set="category_lines"
+                                       t-value="o.report_line_ids.filtered(lambda l: l.category_name == category).sorted(key=lambda l: l.house_code)"/>
+                                    <t t-foreach="category_lines" t-as="line">
+                                        <tr style="background-color: white;">
+                                            <td style="padding: 10px; border: 1px solid #dee2e6; color: #2c3e50;">
+                                                <t t-esc="line.category_name"/>
+                                            </td>
+                                            <td style="padding: 10px; border: 1px solid #dee2e6; color: #2c3e50;">
+                                                <t t-if="line.booking_type == 'house'">
+                                                    <t t-if="is_dutch">Huis</t><t t-else="">House</t>
+                                                </t>
+                                                <t t-elif="line.booking_type == 'camping'">
+                                                    <t t-if="is_dutch">Camping</t><t t-else="">Camping</t>
+                                                </t>
+                                                <t t-elif="line.booking_type == 'walk_in'">
+                                                    <t t-if="is_dutch">Inloop</t><t t-else="">Walk-in</t>
+                                                </t>
+                                            </td>
+                                            <td style="padding: 10px; border: 1px solid #dee2e6; color: #2c3e50;">
+                                                <span t-field="line.house_name"/>
+                                            </td>
+                                            <td style="padding: 10px; text-align: center; border: 1px solid #dee2e6; color: #2c3e50;">
+                                                <span t-field="line.expense_count"/>
+                                            </td>
+                                            <td style="padding: 10px; text-align: right; border: 1px solid #dee2e6; color: #2c3e50;">
+                                                <t t-esc="'%.2f' % line.average_expense"/>
+                                            </td>
+                                            <td style="padding: 10px; text-align: right; border: 1px solid #dee2e6; font-weight: 600; color: #2c3e50;">
+                                                <t t-esc="'%.2f' % line.total_amount"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <!--  Grand Total  -->
+                        <div style="width: 100%; margin: 20px 0; background-color: #e74c3c; border-radius: 8px; padding: 20px 25px; box-sizing: border-box;">
+                            <div style="display: flex; justify-content: flex-end; align-items: center; width: 100%; text-align: right; color: #ffffff; font-size: 20px; font-weight: bold;">
+                                <span style="margin-right: 15px;">
+                                    <t t-if="is_dutch">EINDTOTAAL :</t>
+                                    <t t-else="">GRAND TOTAL :</t>
+                                </span>
+                                <span><t t-esc="'%.2f' % o.total_expenses"/></span>
+                            </div>
+                        </div>
+
+                        <!--  Footer Note  -->
+                        <div style="background-color: #e8f4f8; padding: 15px; border-radius: 8px; margin-top: 25px;">
+                            <p style="margin: 0; font-size: 12px; color: #34495e;">
+                                <strong>
+                                    <t t-if="is_dutch">Opmerking:</t><t t-else="">Note:</t>
+                                </strong>
+                                <t t-if="is_dutch">
+                                    Dit rapport toont uitgaven gegroepeerd per categorie en verdeeld over accommodaties op basis van actieve reserveringen tijdens de uitgaveperiode.
+                                </t>
+                                <t t-else="">
+                                    This report shows expenses grouped by category and distributed across properties based on active reservations during the expense period.
+                                </t>
+                            </p>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

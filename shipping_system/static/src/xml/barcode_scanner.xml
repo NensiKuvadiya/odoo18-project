@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="shipping_system.BarcodeScannerWidget">
+        <div class="o_barcode_scanner_widget_pos" style="padding: 0; margin: 0;">
+
+            <!-- Scanner Container - QuaggaJS will create video element here -->
+            <!-- EXTRA WIDE LANDSCAPE: 1600px WIDE x 700px tall (ratio 2.3:1) -->
+            <div class="video-container" style="position: relative; width: 100%; max-width: 1600px; margin: 0 auto; background: #000;">
+
+                <!-- Container div for QuaggaJS (replaces video element) -->
+                <!-- LANDSCAPE: Very WIDE (1600px) and SHORT (700px) for horizontal barcodes -->
+                <div t-ref="scannerContainer"
+                     id="interactive"
+                     class="viewport"
+                     style="width: 100%; height: 700px; background: #000; position: relative;">
+                    <!-- QuaggaJS will inject video + canvas here automatically -->
+                </div>
+
+                <!-- POS-Style Scanning Box Overlay -->
+                <div class="scanning-box-overlay" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none;">
+
+                    <!-- EXTRA WIDE BOX - For VERY LONG barcodes -->
+                    <!-- Top Dark Overlay - MUCH LARGER (35%) to make box shorter -->
+                    <div style="position: absolute; top: 0; left: 0; right: 0; height: 35%; background: rgba(0,0,0,0.6);"/>
+
+                    <!-- Bottom Dark Overlay - MUCH LARGER (35%) to make box shorter -->
+                    <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 35%; background: rgba(0,0,0,0.6);"/>
+
+                    <!-- Left Dark Overlay - ALMOST NONE (1%) for maximum width -->
+                    <div style="position: absolute; top: 35%; left: 0; bottom: 35%; width: 1%; background: rgba(0,0,0,0.6);"/>
+
+                    <!-- Right Dark Overlay - ALMOST NONE (1%) for maximum width -->
+                    <div style="position: absolute; top: 35%; right: 0; bottom: 35%; width: 1%; background: rgba(0,0,0,0.6);"/>
+
+                    <!-- SUPER WIDE HORIZONTAL Box - 98% WIDTH x 30% HEIGHT -->
+                    <div class="scan-frame" style="position: absolute; top: 35%; left: 1%; right: 1%; bottom: 35%; border: 4px solid #ff0000; box-shadow: 0 0 0 2000px rgba(0,0,0,0.4);">
+
+                        <!-- Corner Guides (L-shaped corners) -->
+                        <!-- Top-Left Corner -->
+                        <div style="position: absolute; top: -3px; left: -3px; width: 40px; height: 40px; border-top: 5px solid #00ff00; border-left: 5px solid #00ff00;"/>
+
+                        <!-- Top-Right Corner -->
+                        <div style="position: absolute; top: -3px; right: -3px; width: 40px; height: 40px; border-top: 5px solid #00ff00; border-right: 5px solid #00ff00;"/>
+
+                        <!-- Bottom-Left Corner -->
+                        <div style="position: absolute; bottom: -3px; left: -3px; width: 40px; height: 40px; border-bottom: 5px solid #00ff00; border-left: 5px solid #00ff00;"/>
+
+                        <!-- Bottom-Right Corner -->
+                        <div style="position: absolute; bottom: -3px; right: -3px; width: 40px; height: 40px; border-bottom: 5px solid #00ff00; border-right: 5px solid #00ff00;"/>
+
+                        <!-- Scanning Line Animation -->
+                        <div t-if="state.scanning" class="scan-line" style="position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #ff0000, transparent); animation: scanAnimation 2s ease-in-out infinite;"/>
+                    </div>
+
+                    <!-- Instruction Text Overlay -->
+<!--                    <div style="position: absolute; bottom: 37%; left: 0; right: 0; text-align: center; color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">-->
+<!--                        <t t-if="state.cameraActive and state.scanning">-->
+<!--                            <div style="font-size: 20px; font-weight: bold; margin-bottom: 8px;">-->
+<!--                                📱 PLACE LONG BARCODE IN RED BOX-->
+<!--                            </div>-->
+<!--                            <div style="font-size: 16px; opacity: 0.9;">-->
+<!--                                Horizontal • Keep flat • EXTRA WIDE box (98% width)-->
+<!--                            </div>-->
+<!--                        </t>-->
+<!--                        <t t-elif="state.error">-->
+<!--                            <div style="font-size: 16px; color: #ff4444; font-weight: bold;">-->
+<!--                                <i class="fa fa-exclamation-triangle"/> <t t-esc="state.error"/>-->
+<!--                            </div>-->
+<!--                        </t>-->
+<!--                    </div>-->
+                </div>
+
+                <!-- Status Indicator (Top Right) -->
+<!--                <div style="position: absolute; top: 10px; right: 10px; padding: 8px 12px; background: rgba(0,0,0,0.7); border-radius: 4px; color: white; font-size: 12px; z-index: 100;">-->
+<!--                    <t t-if="state.cameraActive and state.scanning">-->
+<!--                        <i class="fa fa-circle" style="color: #00ff00; font-size: 8px; margin-right: 5px; animation: pulse 1s infinite;"/> SCANNING (FAST)-->
+<!--                    </t>-->
+<!--&lt;!&ndash;                    <t t-elif="state.scannedCode">&ndash;&gt;-->
+<!--&lt;!&ndash;                        <i class="fa fa-check-circle" style="color: #00ff00; margin-right: 5px;"/> DETECTED&ndash;&gt;-->
+<!--&lt;!&ndash;                    </t>&ndash;&gt;-->
+<!--&lt;!&ndash;                    <t t-else="">&ndash;&gt;-->
+<!--&lt;!&ndash;                        <i class="fa fa-circle" style="color: #ff9900; font-size: 8px; margin-right: 5px;"/> READY&ndash;&gt;-->
+<!--&lt;!&ndash;                    </t>&ndash;&gt;-->
+<!--                </div>-->
+            </div>
+
+            <!-- Scanned Barcode Display -->
+            <div t-if="state.scannedCode" class="scanned-result"
+                 style="margin: 20px auto; padding: 20px; max-width: 1400px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                <div style="font-size: 14px; opacity: 0.9; margin-bottom: 5px;">
+                    <i class="fa fa-check-circle"/> BARCODE DETECTED
+                </div>
+                <div style="font-size: 24px; font-weight: bold; font-family: 'Courier New', monospace; letter-spacing: 2px;">
+                    <t t-esc="state.scannedCode"/>
+                </div>
+                <div style="font-size: 12px; margin-top: 10px; opacity: 0.8;">
+                    Opening package...
+                </div>
+            </div>
+
+            <!-- Scan Counter -->
+            <div t-if="state.scanCount > 0" style="margin: 10px auto; max-width: 1400px; text-align: center; font-size: 12px; color: #666;">
+                Scan attempts: <t t-esc="state.scanCount"/> • Camera:
+                <t t-if="state.cameraActive">
+                    <span style="color: #00aa00;">Active (10 scans/sec)</span>
+                </t>
+                <t t-else="">
+                    <span style="color: #aa0000;">Inactive</span>
+                </t>
+            </div>
+
+            <!-- CSS Animations -->
+            <style>
+                @keyframes scanAnimation {
+                    0% { top: 0; }
+                    50% { top: calc(100% - 2px); }
+                    100% { top: 0; }
+                }
+
+                @keyframes pulse {
+                    0%, 100% { opacity: 1; }
+                    50% { opacity: 0.5; }
+                }
+
+                #interactive.viewport {
+                    position: relative;
+                    width: 100%;
+                    height: 700px;
+                }
+
+                #interactive.viewport > canvas,
+                #interactive.viewport > video {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+
+                #interactive.viewport > canvas.drawingBuffer {
+                    z-index: 1;
+                }
+
+                @media (max-width: 768px) {
+                    .video-container {
+                        max-width: 100% !important;
+                    }
+                    #interactive.viewport {
+                        height: 480px;
+                    }
+                }
+            </style>
+        </div>
+    </t>
+</templates>

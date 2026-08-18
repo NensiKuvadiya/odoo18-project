@@ -1,0 +1,640 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Paper Format for 80MM Thermal Printer -->
+    <record id="paperformat_thermal_receipt_80mm" model="report.paperformat">
+        <field name="name">Thermal Receipt 80MM</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_height">240</field>
+        <field name="page_width">80</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">3</field>
+        <field name="margin_bottom">3</field>
+        <field name="margin_left">3</field>
+        <field name="margin_right">3</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- Report Action -->
+    <record id="action_report_reservation_receipt" model="ir.actions.report">
+        <field name="name">Print Receipt</field>
+        <field name="model">vacation.reservation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">vacation_rental.report_reservation_receipt</field>
+        <field name="report_file">vacation_rental.report_reservation_receipt</field>
+        <field name="binding_model_id" ref="model_vacation_reservation"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Receipt - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_thermal_receipt_80mm"/>
+    </record>
+
+    <!-- Reservation Receipt Template -->
+    <template id="report_reservation_receipt">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <!-- Determine user language -->
+                <t t-set="is_dutch" t-value="request.env.user.lang == 'nl_NL'"/>
+                <div class="page" style="width: 80mm; font-family: 'Courier New', monospace; font-size: 11px; padding: 5px; page-break-after: always;">
+                    <style>
+                        @page {
+                            size: 80mm 240mm;
+                            margin: 3mm;
+                        }
+                        body {
+                            font-family: 'Courier New', monospace;
+                            font-size: 11px;
+                            line-height: 1.3;
+                        }
+                        .receipt-header {
+                            text-align: center;
+                            margin-bottom: 10px;
+                            border-bottom: 2px dashed #000;
+                            padding-bottom: 8px;
+                        }
+                        .company-name-logo {
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            gap: 8px;
+                            margin-bottom: 5px;
+                        }
+                        .company-name-logo h5 {
+                            margin: 0;
+                            font-size: 12px;
+                            font-weight: bold;
+                        }
+                        .company-logo img {
+                            max-width: 20mm;
+                            max-height: 15mm;
+                            object-fit: contain;
+                            vertical-align: middle;
+                        }
+                        .receipt-header p {
+                            margin: 2px 0;
+                            font-size: 10px;
+                        }
+                        .receipt-title {
+                            text-align: center;
+                            margin: 8px 0;
+                            font-weight: bold;
+                            font-size: 13px;
+                            background: #000;
+                            color: #fff;
+                            padding: 3px 0;
+                            letter-spacing: 1px;
+                        }
+                        .section {
+                            margin: 8px 0;
+                            padding: 5px 0;
+                        }
+                        .section-title {
+                            font-weight: bold;
+                            font-size: 11px;
+                            margin-bottom: 3px;
+                            text-decoration: underline;
+                        }
+                        .info-row {
+                            display: flex;
+                            justify-content: space-between;
+                            margin: 2px 0;
+                        }
+                        .info-label {
+                            font-weight: bold;
+                        }
+                        .divider {
+                            border-top: 1px dashed #000;
+                            margin: 6px 0;
+                        }
+                        .service-item {
+                            display: flex;
+                            justify-content: space-between;
+                            margin: 2px 0;
+                            font-size: 10px;
+                        }
+                        .total-section {
+                            border-top: 2px solid #000;
+                            border-bottom: 2px solid #000;
+                            padding: 5px 0;
+                            margin: 10px 0;
+                        }
+                        .total-row {
+                            display: flex;
+                            justify-content: space-between;
+                            font-weight: bold;
+                            font-size: 13px;
+                            margin: 3px 0;
+                        }
+                        .sub-row {
+                            display: flex;
+                            justify-content: space-between;
+                            font-size: 10px;
+                            margin: 2px 0;
+                        }
+                        .grand-row {
+                            display: flex;
+                            justify-content: space-between;
+                            font-weight: bold;
+                            font-size: 12px;
+                            border-top: 1px dashed #000;
+                            margin-top: 4px;
+                            padding-top: 4px;
+                        }
+                        .change-row {
+                            display: flex;
+                            justify-content: space-between;
+                            font-weight: bold;
+                            font-size: 11px;
+                            margin: 3px 0;
+                            color: #c0392b;
+                        }
+                        .pmt-item {
+                            font-size: 10px;
+                            margin: 3px 0;
+                        }
+                        .refund-item {
+                            margin: 4px 0;
+                            font-size: 10px;
+                        }
+                        .refund-detail {
+                            margin-left: 5px;
+                            display: flex;
+                            justify-content: space-between;
+                            font-size: 10px;
+                        }
+                        .footer-note {
+                            text-align: center;
+                            font-size: 9px;
+                            margin-top: 10px;
+                            border-top: 1px dashed #000;
+                            padding-top: 5px;
+                        }
+                        .sub-note {
+                            font-size: 9px;
+                            color: #444;
+                            margin-left: 5px;
+                        }
+                        .currency-symbol {
+                            font-size: 10px;
+                        }
+                        .notes-text {
+                            font-size: 10px;
+                            color: #000000;
+                            line-height: 1.2;
+                            margin: 0;
+                            padding: 0;
+                        }
+                        .notes-text span {
+                            line-height: 1.2;
+                            white-space: pre-line;
+                        }
+                    </style>
+
+                    <!-- HEADER -->
+                    <div class="receipt-header">
+                        <div class="company-name-logo">
+                            <h5><span t-field="o.company_id.name"/></h5>
+                            <div class="company-logo" t-if="o.company_id.logo">
+                                <img t-att-src="image_data_uri(o.company_id.logo)" style="width: 100px; height: auto;" alt="Logo"/>
+                            </div>
+                        </div>
+                        <t t-if="o.company_id.street">
+                            <p><span t-field="o.company_id.street"/></p>
+                        </t>
+                        <t t-if="o.company_id.street2">
+                            <p><span t-field="o.company_id.street2"/></p>
+                        </t>
+                        <p>
+                            <span t-if="o.company_id.city"><span t-field="o.company_id.city"/></span>
+                            <span t-if="o.company_id.zip">, <span t-field="o.company_id.zip"/></span>
+                        </p>
+                        <t t-if="o.company_id.state_id">
+                            <p>
+                                <span t-field="o.company_id.state_id.name"/>
+                                <span t-if="o.company_id.country_id">, <span t-field="o.company_id.country_id.name"/></span>
+                            </p>
+                        </t>
+                        <p t-if="o.company_id.phone">Tel: <span t-field="o.company_id.phone"/></p>
+                        <p t-if="o.company_id.email">Email: <span t-field="o.company_id.email"/></p>
+                        <p t-if="o.company_id.vat">VAT: <span t-field="o.company_id.vat"/></p>
+                        <p t-if="o.company_id.website"><span t-field="o.company_id.website"/></p>
+                    </div>
+
+                    <!-- Title -->
+                    <div class="receipt-title">
+                        *** <t t-if="is_dutch">RESERVERINGSBEWIJS</t><t t-else="">RESERVATION RECEIPT</t> ***
+                    </div>
+                    <t t-if="o.state == 'cancelled'">
+                        <div style="
+                            text-align: center;
+                            background: #c0392b;
+                            color: #ffffff;
+                            font-weight: bold;
+                            font-size: 13px;
+                            padding: 3px 0;
+                            letter-spacing: 2px;
+                            margin-bottom: 4px;
+                            border: 2px solid #c0392b;
+                        ">
+                            *** <t t-if="is_dutch">GEANNULEERD RESERVERING</t><t t-else="">CANCELLED RESERVATION</t> ***
+                        </div>
+                    </t>
+
+                    <!-- Receipt Info -->
+                    <div class="section">
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Bewijs #:</t><t t-else="">Receipt #:</t>
+                            </span>
+                            <span><span t-field="o.name"/></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Datum:</t><t t-else="">Date:</t>
+                            </span>
+                            <span t-field="o.date_reservation" t-options='{"format": "dd/MM/yyyy"}'/>
+                        </div>
+                    </div>
+
+                    <div class="divider"/>
+
+                    <!-- CLIENT INFO -->
+                    <div class="section">
+                        <div class="section-title">
+                            <t t-if="is_dutch">KLANTGEGEVENS</t><t t-else="">CLIENT INFO</t>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Naam:</t><t t-else="">Name:</t>
+                            </span>
+                            <span><span t-field="o.guest_name.name"/></span>
+                        </div>
+                        <div class="info-row" t-if="o.phone">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Telefoon:</t><t t-else="">Phone:</t>
+                            </span>
+                            <span><span t-field="o.phone"/></span>
+                        </div>
+                        <div class="info-row" t-if="o.email">
+                            <span class="info-label">Email:</span>
+                            <span style="font-size: 9px;"><span t-field="o.email"/></span>
+                        </div>
+                    </div>
+
+                    <div class="divider"/>
+
+                    <!-- RESERVATION DETAILS -->
+                    <div class="section">
+                        <div class="section-title">
+                            <t t-if="is_dutch">RESERVERINGSDETAILS</t><t t-else="">RESERVATION DETAILS</t>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Accommodatie:</t><t t-else="">Property:</t>
+                            </span>
+                            <span><span t-field="o.property_name"/></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Type:</t><t t-else="">Type:</t>
+                            </span>
+                            <span>
+                                <t t-if="o.booking_type == 'house'">
+                                    <t t-if="is_dutch">Huisboeking</t><t t-else="">House Booking</t>
+                                </t>
+                                <t t-if="o.booking_type == 'camping'">Camping</t>
+                                <t t-if="o.booking_type == 'walk_in'">
+                                    <t t-if="is_dutch">Inloop</t><t t-else="">Walk-in</t>
+                                </t>
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Aankomst:</t><t t-else="">Check-in:</t>
+                            </span>
+                            <span t-field="o.date_from" t-options='{"format": "dd/MM/yyyy HH:mm"}'/>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Vertrek:</t><t t-else="">Check-out:</t>
+                            </span>
+                            <span t-field="o.date_to" t-options='{"format": "dd/MM/yyyy HH:mm"}'/>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Duur:</t><t t-else="">Duration:</t>
+                            </span>
+                            <span>
+                                <span t-field="o.duration_label"/>
+                                (<span t-field="o.nights"/>
+                                <t t-if="is_dutch"> nachten</t><t t-else=""> nights</t>)
+                            </span>
+                        </div>
+                    </div>
+                    <div class="divider"/>
+
+                    <!-- GUESTS -->
+                    <div class="section">
+                        <div class="section-title">
+                            <t t-if="is_dutch">GASTEN</t><t t-else="">GUESTS</t>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Volwassenen:</t><t t-else="">Adults:</t>
+                            </span>
+                            <span><span t-field="o.adults"/></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Kinderen:</t><t t-else="">Children:</t>
+                            </span>
+                            <span><span t-field="o.children"/></span>
+                        </div>
+                        <div class="divider"/>
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">TOTAAL PERSONEN:</t><t t-else="">TOTAL PEOPLE:</t>
+                            </span>
+                            <span><span t-field="o.total_person"/></span>
+                        </div>
+                    </div>
+
+                    <div class="divider"/>
+
+                    <!-- SERVICES & RENTALS -->
+                    <t t-if="o.parking_car or o.parking_bus or o.rental_table or o.rental_chairs or o.rental_bbq_small or o.rental_bbq_large or o.other_services">
+                        <div class="section">
+                            <div class="section-title">
+                                <t t-if="is_dutch">DIENSTEN &amp; VERHUUR</t><t t-else="">SERVICES &amp; RENTALS</t>
+                            </div>
+                            <t t-if="o.parking_car">
+                                <div class="service-item">
+                                    <span>
+                                        <t t-if="is_dutch">Autoparkeren:</t><t t-else="">Car Parking:</t>
+                                    </span>
+                                    <span><span t-field="o.parking_car"/></span>
+                                </div>
+                            </t>
+                            <t t-if="o.parking_bus">
+                                <div class="service-item">
+                                    <span>
+                                        <t t-if="is_dutch">Busparkeren:</t><t t-else="">Bus Parking:</t>
+                                    </span>
+                                    <span><span t-field="o.parking_bus"/></span>
+                                </div>
+                            </t>
+                            <t t-if="o.rental_table">
+                                <div class="service-item">
+                                    <span>
+                                        <t t-if="is_dutch">Tafelsverhuur:</t><t t-else="">Table Rental:</t>
+                                    </span>
+                                    <span><span t-field="o.rental_table"/></span>
+                                </div>
+                            </t>
+                            <t t-if="o.rental_chairs">
+                                <div class="service-item">
+                                    <span>
+                                        <t t-if="is_dutch">Stoelenverhuur:</t><t t-else="">Chair Rental:</t>
+                                    </span>
+                                    <span><span t-field="o.rental_chairs"/></span>
+                                </div>
+                            </t>
+                            <t t-if="o.rental_bbq_small">
+                                <div class="service-item">
+                                    <span>
+                                        <t t-if="is_dutch">BBQ Klein:</t><t t-else="">BBQ Set Small:</t>
+                                    </span>
+                                    <span><span t-field="o.rental_bbq_small"/></span>
+                                </div>
+                            </t>
+                            <t t-if="o.rental_bbq_large">
+                                <div class="service-item">
+                                    <span>
+                                        <t t-if="is_dutch">BBQ Groot:</t><t t-else="">BBQ Set Large:</t>
+                                    </span>
+                                    <span><span t-field="o.rental_bbq_large"/></span>
+                                </div>
+                            </t>
+                            <t t-if="o.other_services">
+                                <div class="service-item">
+                                    <span>
+                                        <t t-if="is_dutch">Overige diensten:</t><t t-else="">Other Services:</t>
+                                    </span>
+                                    <span><span t-field="o.other_services"/></span>
+                                </div>
+                            </t>
+                        </div>
+                        <div class="divider"/>
+                    </t>
+
+                    <!-- PAYMENT SUMMARY -->
+                    <div class="total-section">
+                        <div class="total-row">
+                            <span>
+                                <t t-if="is_dutch">TOTAALBEDRAG:</t><t t-else="">TOTAL AMOUNT:</t>
+                            </span>
+                            <span><span t-field="o.total_amount" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></span>
+                        </div>
+                        <t t-if="o.total_late_price > 0">
+                            <div class="sub-row">
+                                <span>
+                                    <t t-if="is_dutch">Vroeg/Laat toeslag:</t><t t-else="">Late Check-in/out:</t>
+                                </span>
+                                <span><span t-field="o.total_late_price" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></span>
+                            </div>
+                        </t>
+                        <div class="sub-row">
+                            <span>
+                                <t t-if="is_dutch">Betaald bedrag:</t><t t-else="">Amount Paid:</t>
+                            </span>
+                            <span><span t-field="o.amount_paid" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></span>
+                        </div>
+                        <div class="grand-row">
+                            <span>
+                                <t t-if="is_dutch">OPENSTAAND SALDO:</t><t t-else="">BALANCE DUE:</t>
+                            </span>
+                            <span><span t-field="o.amount_residual" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></span>
+                        </div>
+                        <!-- Change returned -->
+                        <t t-set="chg_pays" t-value="o.payment_ids.filtered(lambda p: p.state == 'posted' and p.change_amount > 0)"/>
+                        <t t-if="chg_pays">
+                            <t t-foreach="chg_pays" t-as="cp">
+                                <div class="change-row">
+                                    <span>
+                                        <t t-if="is_dutch">WISSELGELD TERUGGEGEVEN:</t><t t-else="">CHANGE RETURNED:</t>
+                                    </span>
+                                    <span><span t-field="cp.change_amount" t-options='{"widget": "monetary", "display_currency": cp.currency_id}'/></span>
+                                </div>
+                            </t>
+                        </t>
+                    </div>
+
+                    <!-- PAYMENT HISTORY -->
+                    <t t-if="o.payment_ids.filtered(lambda p: p.state == 'posted')">
+                        <div class="section">
+                            <div class="section-title">
+                                <t t-if="is_dutch">BETALINGSHISTORIE</t><t t-else="">PAYMENT HISTORY</t>
+                            </div>
+                            <t t-foreach="o.payment_ids.filtered(lambda p: p.state == 'posted')" t-as="payment">
+                                <div class="pmt-item">
+                                    <div class="info-row">
+                                        <span t-field="payment.payment_date" t-options='{"format": "dd/MM/yyyy"}'/>
+                                        <span style="font-weight:bold;">
+                                            <span t-field="payment.amount" t-options='{"widget": "monetary", "display_currency": payment.currency_id}'/>
+                                        </span>
+                                    </div>
+                                    <div class="sub-note">
+                                        <t t-if="is_dutch">Methode:</t><t t-else="">Method:</t>
+                                        <t t-if="payment.payment_method == 'cash'">
+                                            <t t-if="is_dutch">Contant</t><t t-else="">Cash</t>
+                                        </t>
+                                        <t t-if="payment.payment_method == 'card'">
+                                            <t t-if="is_dutch">Kaart</t><t t-else="">Card</t>
+                                        </t>
+                                        <t t-if="payment.payment_method == 'bank_transfer'">
+                                            <t t-if="is_dutch">Bankoverschrijving</t><t t-else="">Bank Transfer</t>
+                                        </t>
+                                        <t t-if="payment.payment_method == 'check'">
+                                            <t t-if="is_dutch">Cheque</t><t t-else="">Check</t>
+                                        </t>
+                                        <t t-if="payment.payment_method == 'other'">
+                                            <t t-if="is_dutch">Overig</t><t t-else="">Other</t>
+                                        </t>
+                                        <t t-if="payment.change_amount and payment.change_amount > 0">
+                                            | <t t-if="is_dutch">Wsl:</t><t t-else="">Chg:</t>
+                                            <span t-field="payment.change_amount" t-options='{"widget": "monetary", "display_currency": payment.currency_id}'/>
+                                        </t>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+
+                    <!-- REFUNDS SECTION -->
+                    <t t-set="confirmed_refunds" t-value="o.refund_ids.filtered(lambda r: r.state in ('confirmed', 'paid'))"/>
+                    <t t-if="confirmed_refunds">
+                        <div class="divider"/>
+                        <div class="section">
+                            <div class="section-title" style="color: #c0392b;">
+                                <t t-if="is_dutch">TERUGBETALINGEN</t><t t-else="">REFUNDS</t>
+                            </div>
+                            <t t-foreach="confirmed_refunds" t-as="refund">
+                                <div class="refund-item">
+                                    <div class="info-row" style="font-weight: bold;">
+                                        <span><span t-field="refund.name"/></span>
+                                        <span t-field="refund.refund_date" t-options='{"format": "dd/MM/yyyy"}'/>
+                                    </div>
+
+                                    <div class="refund-detail" style="margin-left: 5px;">
+                                        <span>
+                                            <t t-if="is_dutch">Betaald bedrag:</t><t t-else="">Amount Paid:</t>
+                                        </span>
+                                        <span><span t-field="refund.amount_paid_by_customer" t-options='{"widget": "monetary", "display_currency": refund.currency_id}'/></span>
+                                    </div>
+                                    <div class="refund-detail" style="margin-left: 5px; color: green;">
+                                        <span>
+                                            <t t-if="is_dutch">Terugbetaling (75%):</t><t t-else="">Refund (75%):</t>
+                                        </span>
+                                        <span>-<span t-field="refund.refund_amount_to_customer" t-options='{"widget": "monetary", "display_currency": refund.currency_id}'/></span>
+                                    </div>
+                                    <div class="refund-detail" style="margin-left: 5px; color: red;">
+                                        <span>
+                                            <t t-if="is_dutch">Adm. kosten (25%):</t><t t-else="">Admin Cost (25%):</t>
+                                        </span>
+                                        <span><span t-field="refund.admin_cost_kept" t-options='{"widget": "monetary", "display_currency": refund.currency_id}'/></span>
+                                    </div>
+                                    <div class="info-row" style="border-top: 1px dashed #000; margin-top: 5px; padding-top: 3px; font-weight: bold;">
+                                        <span>
+                                            <t t-if="is_dutch">Totale terugbetaling:</t><t t-else="">Total Refund:</t>
+                                        </span>
+                                        <span>-<span t-field="refund.total_refund_amount" t-options='{"widget": "monetary", "display_currency": refund.currency_id}'/></span>
+                                    </div>
+                                </div>
+                            </t>
+                            <t t-set="grand_refund_total" t-value="sum(confirmed_refunds.mapped('total_refund_amount'))"/>
+                            <div class="info-row" style="font-weight: bold; border-top: 2px solid #000; margin-top: 8px; padding-top: 5px;">
+                                <span>
+                                    <t t-if="is_dutch">TOTAAL TERUGBETAALD:</t><t t-else="">TOTAL REFUNDED:</t>
+                                </span>
+                                <span>-<t t-esc="'{:,.2f}'.format(grand_refund_total)"/> <span t-field="o.currency_id.symbol" class="currency-symbol"/></span>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- RESERVATION NOTES -->
+                    <t t-if="o.notes">
+                        <div class="divider"/>
+                        <div class="section" style="margin-top: 0; padding-top: 0;">
+                            <div class="section-title">
+                                <t t-if="is_dutch">RESERVERINGSOPMERKINGEN</t><t t-else="">RESERVATION NOTES</t>
+                            </div>
+                            <div class="notes-text" style="margin-top: 0; padding-top: 0;">
+                                <span t-field="o.notes" style="white-space: pre-line; line-height: 1.2;"/>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Footer -->
+                    <div class="footer-note" style="text-align: left;">
+                        <div class="section">
+                            <div class="section-title">
+                                <t t-if="is_dutch">ALGEMENE VOORWAARDEN</t><t t-else="">TERMS &amp; CONDITIONS</t>
+                            </div>
+                            <t t-if="o.company_id.receipt_terms_house or o.company_id.receipt_terms_camping or o.company_id.receipt_terms_walk_in or o.company_id.notes">
+                                <div style="font-size: 10px; line-height: 1.3; margin-top: 2px; white-space: pre-line;">
+                                    <t t-if="len(docs) == 1">
+                                        <t t-set="booking_type" t-value="o.booking_type"/>
+                                        <t t-if="booking_type == 'house' and o.company_id.receipt_terms_house">
+                                            <t t-esc="o.company_id.receipt_terms_house" t-options='{"widget": "html"}'
+                                               style="white-space: pre-line;"/>
+                                        </t>
+                                        <t t-elif="booking_type == 'camping' and o.company_id.receipt_terms_camping">
+                                            <t t-esc="o.company_id.receipt_terms_camping" t-options='{"widget": "html"}'
+                                               style="white-space: pre-line;"/>
+                                        </t>
+                                        <t t-elif="booking_type == 'walk_in' and o.company_id.receipt_terms_walk_in">
+                                            <t t-esc="o.company_id.receipt_terms_walk_in" t-options='{"widget": "html"}'
+                                               style="white-space: pre-line;"/>
+                                        </t>
+                                        <t t-elif="o.company_id.notes">
+                                            <t t-esc="o.company_id.notes" t-options='{"widget": "html"}'
+                                               style="white-space: pre-line;"/>
+                                        </t>
+                                    </t>
+                                    <t t-else="">
+                                        <t t-set="booking_types_set" t-value="{}"/>
+                                        <t t-foreach="docs" t-as="single_res">
+                                            <t t-set="booking_types_set" t-value="booking_types_set.update({single_res.booking_type: True})"/>
+                                        </t>
+                                        <t t-if="'house' in booking_types_set and o.company_id.receipt_terms_house">
+                                            <strong>
+                                                <t t-if="is_dutch">Voorwaarden voor huisboekingen:</t><t t-else="">House Booking Terms:</t>
+                                            </strong><br/>
+                                            <span t-esc="o.company_id.receipt_terms_house" t-options='{"widget": "html"}'/>
+                                            <br/><br/>
+                                        </t>
+                                        <t t-if="'camping' in booking_types_set and o.company_id.receipt_terms_camping">
+                                            <strong>
+                                                <t t-if="is_dutch">Voorwaarden voor campingboekingen:</t><t t-else="">Camping Booking Terms:</t>
+                                            </strong><br/>
+                                            <span t-esc="o.company_id.receipt_terms_camping" t-options='{"widget": "html"}'/>
+                                            <br/><br/>
+                                        </t>
+                                        <t t-if="'walk_in' in booking_types_set and o.company_id.receipt_terms_walk_in">
+                                            <strong>
+                                                <t t-if="is_dutch">Voorwaarden voor inloopboekingen:</t><t t-else="">Walk-in Booking Terms:</t>
+                                            </strong><br/>
+                                            <span t-esc="o.company_id.receipt_terms_walk_in" t-options='{"widget": "html"}'/>
+                                            <br/><br/>
+                                        </t>
+                                    </t>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

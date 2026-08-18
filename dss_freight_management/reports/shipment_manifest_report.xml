@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Shipment Manifest Report -->
+        <record id="action_report_shipment_manifest" model="ir.actions.report">
+            <field name="name">Shipment Manifest</field>
+            <field name="model">freight.shipment</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">dss_freight_management.report_shipment_manifest_document</field>
+            <field name="report_file">dss_freight_management.report_shipment_manifest_document</field>
+            <field name="binding_model_id" ref="model_freight_shipment"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="base.paperformat_us"/>
+        </record>
+
+        <!-- Shipment Manifest Template -->
+        <template id="report_shipment_manifest_document">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            <h2 style="text-align: center; margin-bottom: 30px;">
+                                Shipment Manifest
+                            </h2>
+                            
+                            <!-- Shipment Information -->
+                            <div style="margin-bottom: 30px;">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td style="width: 25%;"><strong>Shipment Number:</strong></td>
+                                        <td style="width: 25%;"><t t-esc="o.name"/></td>
+                                        <td style="width: 25%;"><strong>Shipment Date:</strong></td>
+                                        <td style="width: 25%;"><t t-esc="o.shipment_date.strftime('%Y-%m-%d')"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Carrier Type:</strong></td>
+                                        <td><t t-esc="dict(o._fields['carrier_type'].selection).get(o.carrier_type)"/></td>
+                                        <td><strong>Transit Time:</strong></td>
+                                        <td><t t-esc="o.transit_time"/> days</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Shipper:</strong></td>
+                                        <td><t t-esc="o.shipper_id.name"/></td>
+                                        <td><strong>Supplier:</strong></td>
+                                        <td><t t-esc="o.supplier_id.name if o.supplier_id else 'N/A'"/></td>
+                                    </tr>
+                                    <tr t-if="o.booking_number">
+                                        <td><strong>Booking Number:</strong></td>
+                                        <td><t t-esc="o.booking_number"/></td>
+                                        <td><strong>Seal Number:</strong></td>
+                                        <td><t t-esc="o.seal_number if o.seal_number else 'N/A'"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            
+                            <!-- Totals -->
+                            <div style="margin-bottom: 20px;">
+                                <table class="table table-sm table-bordered">
+                                    <thead style="background-color: #f8f9fa;">
+                                        <tr>
+                                            <th>Total Packages</th>
+                                            <th>Total Weight (lb)</th>
+                                            <th>Total Volume (ft³)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><t t-esc="o.package_count"/></td>
+                                            <td><t t-esc="'%.2f' % o.total_weight"/></td>
+                                            <td><t t-esc="'%.2f' % o.total_volume"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!-- Package List -->
+                            <h4>Packages:</h4>
+                            <table class="table table-sm table-bordered">
+                                <thead style="background-color: #f8f9fa;">
+                                    <tr>
+                                        <th>ID / WR Number</th>
+                                        <th>Pallet</th>
+                                        <th>Consignee</th>
+                                        <th>Description</th>
+                                        <th>Weight (lb)</th>
+                                        <th>Volume (in³)</th>
+                                        <th>Tracking Number</th>
+                                        <th>Carrier</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="o.package_ids" t-as="package">
+                                        <tr>
+                                            <td><t t-esc="package.name"/></td>
+                                            <td><t t-esc="package.pallet_id.name if package.pallet_id else ''"/></td>
+                                            <td><t t-esc="package.consignee_id.name"/></td>
+                                            <td><t t-esc="package.description or ''"/></td>
+                                            <td><t t-esc="'%.2f' % package.weight"/></td>
+                                            <td><t t-esc="'%.2f' % package.volume"/></td>
+                                            <td><t t-esc="package.tracking_number or ''"/></td>
+                                            <td><t t-esc="package.carrier_id.name if package.carrier_id else ''"/></td>
+                                            <td style="text-transform: capitalize;"><t t-esc="dict(package._fields['package_type'].selection).get(package.package_type)"/></td>
+                                            <td><t t-esc="dict(package._fields['shipping_status'].selection).get(package.shipping_status)"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                            
+                            <!-- Notes -->
+                            <div t-if="o.notes" style="margin-top: 30px;">
+                                <h4>Notes:</h4>
+                                <p><t t-esc="o.notes"/></p>
+                            </div>
+                            
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>

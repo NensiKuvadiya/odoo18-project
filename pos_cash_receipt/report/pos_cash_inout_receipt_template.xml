@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================================================================
+         CASH IN/OUT RECEIPT - THERMAL FORMAT (80mm)
+    ================================================================ -->
+    <template id="report_pos_cash_inout_receipt_thermal">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="statement_line">
+                <div class="pos-receipt-thermal" style="width:72mm; font-family: monospace; font-size:11px; padding:4px;">
+
+                    <!-- Shop / Company Header -->
+                    <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:4px; margin-bottom:4px;">
+                        <strong style="font-size:13px;">
+                            <t t-esc="statement_line.pos_session_id.config_id.company_id.name"/>
+                        </strong><br/>
+                        <t t-esc="statement_line.pos_session_id.config_id.company_id.street"/><br/>
+                        <t t-if="statement_line.pos_session_id.config_id.company_id.phone">
+                            Tel: <t t-esc="statement_line.pos_session_id.config_id.company_id.phone"/>
+                        </t>
+                    </div>
+
+                    <!-- Receipt Title -->
+                    <div style="text-align:center; font-size:12px; font-weight:bold; margin:4px 0;">
+                        <t t-if="statement_line.amount &gt; 0">
+                            *** CASH IN ***
+                        </t>
+                        <t t-else="">
+                            *** CASH OUT ***
+                        </t>
+                    </div>
+
+                    <!-- Session & Date -->
+                    <div style="margin-bottom:4px;">
+                        <t t-esc="statement_line.pos_session_id.name"/> &amp;nbsp;|&amp;nbsp;
+                        <t t-esc="statement_line.create_date"
+                           t-options='{"widget": "datetime", "format": "dd-MM-yyyy HH:mm"}'/>
+                    </div>
+
+                    <div style="border-top:1px dashed #000; border-bottom:1px dashed #000; padding:4px 0; margin:4px 0;">
+                        <!-- Reason -->
+                        <div>
+                            <strong>
+                                <t t-if="statement_line.pos_session_id.user_id.lang and statement_line.pos_session_id.user_id.lang.startswith('nl')">Reden:</t>
+                                <t t-else="">Reason:</t>
+                            </strong>
+                            <t t-esc="statement_line.reason or '-'"/>
+                        </div>
+                        <!-- Amount -->
+                        <div style="margin-top:4px;">
+                            <strong>
+                                <t t-if="statement_line.pos_session_id.user_id.lang and statement_line.pos_session_id.user_id.lang.startswith('nl')">Bedrag:</t>
+                                <t t-else="">Amount:</t>
+                            </strong>
+                            <span style="font-size:14px; font-weight:bold;">
+                                <t t-esc="abs(statement_line.amount)"
+                                   t-options='{"widget": "monetary", "display_currency": statement_line.currency_id}'/>
+                            </span>
+                        </div>
+                        <!-- Cashier -->
+                        <div style="margin-top:4px;">
+                            <strong>
+                                <t t-if="statement_line.pos_session_id.user_id.lang and statement_line.pos_session_id.user_id.lang.startswith('nl')">Kassier:</t>
+                                <t t-else="">Cashier:</t>
+                            </strong>
+                            <t t-esc="statement_line.pos_session_id.user_id.name"/>
+                        </div>
+                    </div>
+
+                    <!-- POS Name -->
+                    <div style="text-align:center; margin-top:4px;">
+                        <t t-esc="statement_line.pos_session_id.config_id.name"/>
+                    </div>
+
+                    <!-- Footer -->
+                    <div style="text-align:center; border-top:1px dashed #000; margin-top:4px; padding-top:4px; font-size:10px;">
+                        <t t-esc="statement_line.create_date"
+                           t-options='{"widget": "datetime", "format": "dd-MM-yyyy HH:mm:ss"}'/>
+                    </div>
+
+                </div>
+            </t>
+        </t>
+    </template>
+
+
+    <!-- ================================================================
+         CASH IN/OUT RECEIPT - A4 FORMAT
+    ================================================================ -->
+    <template id="report_pos_cash_inout_receipt_a4">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="statement_line">
+                <t t-set="u_lang" t-value="statement_line.pos_session_id.user_id.lang or 'en_US'"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+
+                        <!-- Title -->
+                        <div class="row mb-4">
+                            <div class="col-12 text-center">
+                                <h2>
+                                    <t t-if="statement_line.amount &gt; 0">
+                                        <t t-if="u_lang.startswith('nl')">KASSA ONTVANGST (CASH IN)</t>
+                                        <t t-else="">CASH IN RECEIPT</t>
+                                    </t>
+                                    <t t-else="">
+                                        <t t-if="u_lang.startswith('nl')">KASSA UITGIFTE (CASH OUT)</t>
+                                        <t t-else="">CASH OUT RECEIPT</t>
+                                    </t>
+                                </h2>
+                                <p class="text-muted">
+                                    <t t-esc="statement_line.pos_session_id.config_id.name"/>
+                                    &amp;nbsp;|&amp;nbsp;
+                                    <t t-esc="statement_line.pos_session_id.name"/>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Details Table -->
+                        <table class="table table-bordered" style="max-width:500px; margin:auto;">
+                            <tbody>
+                                <tr>
+                                    <th style="width:40%;">
+                                        <t t-if="u_lang.startswith('nl')">Datum &amp; Tijd</t>
+                                        <t t-else="">Date &amp; Time</t>
+                                    </th>
+                                    <td>
+                                        <t t-esc="statement_line.create_date"
+                                           t-options='{"widget": "datetime", "format": "dd-MM-yyyy HH:mm:ss"}'/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <t t-if="u_lang.startswith('nl')">Reden</t>
+                                        <t t-else="">Reason</t>
+                                    </th>
+                                    <td><strong><t t-esc="statement_line.reason or '-'"/></strong></td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <t t-if="u_lang.startswith('nl')">Type</t>
+                                        <t t-else="">Type</t>
+                                    </th>
+                                    <td>
+                                        <t t-if="statement_line.amount &gt; 0">
+                                            <span class="badge bg-success">
+                                                <t t-if="u_lang.startswith('nl')">ONTVANGST (Cash In)</t>
+                                                <t t-else="">CASH IN</t>
+                                            </span>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="badge bg-danger">
+                                                <t t-if="u_lang.startswith('nl')">UITGIFTE (Cash Out)</t>
+                                                <t t-else="">CASH OUT</t>
+                                            </span>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <tr style="font-size:18px;">
+                                    <th>
+                                        <t t-if="u_lang.startswith('nl')">Bedrag</t>
+                                        <t t-else="">Amount</t>
+                                    </th>
+                                    <td><strong>
+                                        <t t-esc="abs(statement_line.amount)"
+                                           t-options='{"widget": "monetary", "display_currency": statement_line.currency_id}'/>
+                                    </strong></td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <t t-if="u_lang.startswith('nl')">Kassier</t>
+                                        <t t-else="">Cashier</t>
+                                    </th>
+                                    <td><t t-esc="statement_line.pos_session_id.user_id.name"/></td>
+                                </tr>
+                                <tr>
+                                    <th>POS</th>
+                                    <td><t t-esc="statement_line.pos_session_id.config_id.name"/></td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <t t-if="u_lang.startswith('nl')">Sessie</t>
+                                        <t t-else="">Session</t>
+                                    </th>
+                                    <td><t t-esc="statement_line.pos_session_id.name"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Signature Line -->
+                        <div class="row mt-5" style="max-width:500px; margin:auto;">
+                            <div class="col-6 text-center">
+                                <div style="border-top:1px solid #000; padding-top:4px;">
+                                    <t t-if="u_lang.startswith('nl')">Handtekening Kassier</t>
+                                    <t t-else="">Cashier Signature</t>
+                                </div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <div style="border-top:1px solid #000; padding-top:4px;">
+                                    <t t-if="u_lang.startswith('nl')">Handtekening Manager</t>
+                                    <t t-else="">Manager Signature</t>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

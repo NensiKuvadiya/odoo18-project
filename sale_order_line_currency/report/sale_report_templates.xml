@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Inherit Sale Order Report Template -->
+    <template id="report_saleorder_document_inherit" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//thead//th[contains(@class, 'text-end') and contains(., 'Unit Price')]" position="replace">
+            <th name="th_priceunit" class="text-end">
+                <span>Line Price</span>
+            </th>
+        </xpath>
+        <xpath expr="//tbody//span[@t-field='line.price_unit']/.." position="replace">
+            <td name="td_priceunit" class="text-end">
+                <t t-if="line.x_currency_id and line.x_price_unit and line.x_currency_id != doc.currency_id">
+                    <span t-field="line.x_price_unit"
+                          t-options='{"widget": "monetary", "display_currency": line.x_currency_id}'/><br/>
+                </t>
+                <t t-else="">
+                    <span t-field="line.price_unit"
+                          t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                </t>
+            </td>
+        </xpath>
+        <xpath expr="//tbody//span[@t-field='line.price_subtotal']/.." position="replace">
+            <td name="td_subtotal" class="text-end">
+                <t t-if="line.x_currency_id and line.x_price_subtotal and line.x_currency_id != doc.currency_id">
+                    <span t-field="line.x_price_subtotal"
+                          t-options='{"widget": "monetary", "display_currency": line.x_currency_id}'/><br/>
+                </t>
+                <t t-else="">
+                    <span t-field="line.price_subtotal"
+                          t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                </t>
+            </td>
+        </xpath>
+
+        <xpath expr="//thead//th[last()]" position="after">
+            <th name="th_total" class="text-end">
+                <span>Total (Inc. Tax)</span>
+            </th>
+        </xpath>
+
+        <xpath expr="//tbody//td[@name='td_subtotal']" position="after">
+            <td name="td_total" class="text-end">
+                <t t-if="line.x_currency_id and line.price_total and line.x_currency_id != doc.currency_id">
+                        <span t-field="line.price_total"
+                               t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                </t>
+                <t t-else="">
+                    <span t-field="line.price_total"
+                          t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                </t>
+            </td>
+        </xpath>
+
+        <xpath expr="//div[@id='total']" position="before">
+            <div class="row mt-3" t-if="any(line.x_currency_id != doc.currency_id for line in doc.order_line if line.display_type == 'product')">
+                <div class="col-12">
+                    <p class="text-muted small">
+                        <strong>Note:</strong> Some line items are quoted in foreign currencies.
+                        Values in brackets show the converted amount in <span t-field="doc.currency_id.name"/>.
+                        All totals are calculated in <span t-field="doc.currency_id.name"/>
+                        using exchange rates as of <span t-field="doc.date_order" t-options='{"widget": "date"}'/>.
+                    </p>
+                </div>
+            </div>
+        </xpath>
+
+    </template>
+
+    <!-- Invoice Report Template -->
+    <template id="report_invoice_document_inherit" inherit_id="account.report_invoice_document">
+        <xpath expr="//thead//th[contains(., 'Unit Price')]" position="replace">
+            <th name="th_price_unit" class="text-end">
+                <span>Line Price</span>
+            </th>
+        </xpath>
+        <xpath expr="//tbody//span[@t-field='line.price_unit']/.." position="replace">
+            <td name="account_invoice_line_price_unit" class="text-end">
+                <t t-if="line.x_currency_id and line.x_price_unit and line.x_currency_id != o.currency_id">
+                    <span t-field="line.x_price_unit"
+                          t-options='{"widget": "monetary", "display_currency": line.x_currency_id}'/><br/>
+                </t>
+                <t t-else="">
+                    <span t-field="line.price_unit"
+                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                </t>
+            </td>
+        </xpath>
+        <xpath expr="//tbody//span[@t-field='line.price_subtotal']/.." position="replace">
+            <td name="td_subtotal" class="text-end">
+                <t t-if="line.x_currency_id and line.x_price_subtotal and line.x_currency_id != o.currency_id">
+                    <span t-field="line.x_price_subtotal"
+                          t-options='{"widget": "monetary", "display_currency": line.x_currency_id}'/><br/>
+                </t>
+                <t t-else="">
+                    <span t-field="line.price_subtotal"
+                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                </t>
+            </td>
+        </xpath>
+        <xpath expr="//thead//th[last()]" position="after">
+            <th name="th_total" class="text-end">
+                <span>Total (Inc. Tax)</span>
+            </th>
+        </xpath>
+        <xpath expr="//tbody//td[@name='td_subtotal']" position="after">
+            <td name="td_total" class="text-end">
+                <t t-if="line.x_currency_id and line.price_total and line.x_currency_id != o.currency_id">
+                        <span t-field="line.price_total"
+                               t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                </t>
+                <t t-else="">
+                    <span t-field="line.price_total"
+                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                </t>
+            </td>
+        </xpath>
+        <xpath expr="//div[@id='total']" position="before">
+            <div class="row mt-3" t-if="any(line.x_currency_id != o.currency_id for line in o.invoice_line_ids if line.display_type == 'product')">
+                <div class="col-12">
+                    <p class="text-muted small">
+                        <strong>Note:</strong> Some line items are quoted in foreign currencies.
+                        Values in brackets show the converted amount in <span t-field="o.currency_id.name"/>.
+                        All totals are calculated in <span t-field="o.currency_id.name"/>.
+                    </p>
+                </div>
+            </div>
+        </xpath>
+
+    </template>
+
+    <template id="report_saleorder_optional_currency_inherit"
+              inherit_id="sale_management.report_saleorder_document_inherit_sale_management">
+
+        <xpath expr="//table[@name='table_optional_products']//thead//td[@name='th_option_price_unit']"
+               position="attributes">
+            <attribute name="style">display: none;</attribute>
+        </xpath>
+        <xpath expr="//table[@name='table_optional_products']//tbody//td[@name='td_option_price_unit']"
+               position="attributes">
+            <attribute name="style">display: none;</attribute>
+        </xpath>
+        <xpath expr="//table[@name='table_optional_products']//thead//td[@name='th_option_price_unit']"
+               position="before">
+            <td name="th_option_currency" class="text-start">Currency</td>
+        </xpath>
+        <xpath expr="//table[@name='table_optional_products']//thead//td[@name='th_option_price_unit']"
+               position="before">
+            <td name="th_option_line_price" class="text-end">Line Price</td>
+        </xpath>
+        <xpath expr="//table[@name='table_optional_products']//thead//td[@name='th_option_price_unit']"
+               position="before">
+            <td name="th_option_line_subtotal" class="text-end">Line Subtotal</td>
+        </xpath>
+        <xpath expr="//table[@name='table_optional_products']//tbody//td[@name='td_option_price_unit']"
+               position="before">
+            <td name="td_option_currency">
+                <t t-if="option.x_currency_id and option.x_currency_id != doc.currency_id">
+                    <span t-field="option.x_currency_id.name"/>
+                </t>
+                <t t-else="">
+                    <span t-field="doc.currency_id.name"/>
+                </t>
+            </td>
+        </xpath>
+        <xpath expr="//table[@name='table_optional_products']//tbody//td[@name='td_option_price_unit']"
+               position="before">
+            <td name="td_option_line_price" class="text-end">
+                <t t-if="option.x_currency_id and option.x_price_unit and option.x_currency_id != doc.currency_id">
+                    <strong>
+                        <div t-field="option.x_price_unit"
+                             t-options='{"widget": "monetary", "display_currency": option.x_currency_id}'
+                             t-att-style="option.discount and 'text-decoration: line-through' or None"
+                             t-att-class="option.discount and 'text-danger' or None"/>
+                        <div t-if="option.discount">
+                            <t t-out="((1-option.discount / 100.0) * option.x_price_unit)"
+                               t-options='{"widget": "monetary", "display_currency": option.x_currency_id}'/>
+                        </div>
+                    </strong>
+                </t>
+                <t t-else="">
+                    <!-- Show regular price_unit if x_price_unit not available -->
+                    <div t-field="option.price_unit"
+                         t-options='{"widget": "monetary", "display_currency": doc.currency_id}'
+                         t-att-style="option.discount and 'text-decoration: line-through' or None"
+                         t-att-class="option.discount and 'text-danger' or None"/>
+                    <div t-if="option.discount">
+                        <t t-out="((1-option.discount / 100.0) * option.price_unit)"
+                           t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                    </div>
+                </t>
+            </td>
+        </xpath>
+        <xpath expr="//table[@name='table_optional_products']//tbody//td[@name='td_option_price_unit']"
+               position="before">
+            <td name="td_option_line_subtotal" class="text-end">
+                <t t-if="option.x_currency_id and option.x_price_subtotal and option.x_currency_id != doc.currency_id">
+                    <strong>
+                        <span t-field="option.x_price_subtotal"
+                              t-options='{"widget": "monetary", "display_currency": option.x_currency_id}'/>
+                    </strong>
+                </t>
+                <t t-else="">
+                    <t t-set="subtotal_value" t-value="option.price_unit * option.quantity * (1 - (option.discount or 0.0) / 100.0)"/>
+                    <span t-out="subtotal_value"
+                          t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                </t>
+            </td>
+        </xpath>
+        <xpath expr="//div[@name='signature']" position="before">
+            <div class="row mt-2"
+                 t-if="doc.sale_order_option_ids and any(option.x_currency_id != doc.currency_id for option in doc.sale_order_option_ids)">
+                <div class="col-12">
+                    <p class="text-muted small">
+                        <strong>Note:</strong>
+                        Some optional products are quoted in foreign currencies.
+                        Line Price and Line Subtotal show amounts in the original currency.
+                    </p>
+                </div>
+            </div>
+        </xpath>
+
+    </template>
+</odoo>

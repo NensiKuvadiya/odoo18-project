@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-extend="OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//t[@t-foreach='receipt.paymentlines']" position="replace">
+            <t t-foreach="receipt.paymentlines" t-as="line" t-key="line.cid">
+                <div>
+                    <t t-esc="line.name" />
+                    <t t-if="env.pos.config.sh_enable_payment_in_pricelist and env.pos.get_order().get_is_pricelist_currency()">
+                        <t t-if="env.pos.get_order() and env.pos.get_order().pricelist and env.pos.get_order().pricelist.currency_id and env.pos.get_order().pricelist.currency_id[0] and env.pos.db.currency_by_id and env.pos.db.currency_by_id[env.pos.get_order().pricelist.currency_id[0]] and env.pos.config.currency_id[0] and env.pos.db.currency_by_id[env.pos.config.currency_id[0]]">
+<!--                            <span t-esc="env.pos.format_currency_no_symbol(env.pos.convert_currency(env.pos.db.currency_by_id[env.pos.config.currency_id[0]],env.pos.db.currency_by_id[env.pos.get_order().pricelist.currency_id[0]],line.amount))" class="pos-receipt-right-align"/>-->
+                            <span t-esc="line.amount" class="pos-receipt-right-align"/>
+                        </t>
+                    </t>
+                    <t t-else="">
+                        <span t-esc="env.pos.format_currency_no_symbol(line.amount)" class="pos-receipt-right-align"/>
+                    </t>
+                </div>
+            </t>
+        </xpath>
+    </t>
+
+</templates>

@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_marketplace_account_manager,marketplace.account manager,model_marketplace_account,base.group_system,1,1,1,1
+access_marketplace_account_user,marketplace.account user,model_marketplace_account,base.group_user,1,0,0,0
+access_marketplace_product_map_manager,marketplace.product.map manager,model_marketplace_product_map,base.group_system,1,1,1,1
+access_marketplace_product_map_user,marketplace.product.map user,model_marketplace_product_map,base.group_user,1,1,1,0
+access_marketplace_order_manager,marketplace.order manager,model_marketplace_order,base.group_system,1,1,1,1
+access_marketplace_order_user,marketplace.order user,model_marketplace_order,base.group_user,1,1,0,0
+access_marketplace_log_manager,marketplace.log manager,model_marketplace_log,base.group_system,1,1,1,1
+access_marketplace_log_user,marketplace.log user,model_marketplace_log,base.group_user,1,0,0,0
+access_marketplace_price_rule_manager,marketplace.price.rule manager,model_marketplace_price_rule,base.group_system,1,1,1,1
+access_marketplace_price_rule_user,marketplace.price.rule user,model_marketplace_price_rule,base.group_user,1,0,0,0
+access_marketplace_stock_sync_manager,marketplace.stock.sync manager,model_marketplace_stock_sync,base.group_system,1,1,1,1
+access_marketplace_stock_sync_user,marketplace.stock.sync user,model_marketplace_stock_sync,base.group_user,1,0,0,0

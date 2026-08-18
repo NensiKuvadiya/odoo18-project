@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tally_config,tally.config,model_tally_config,account.group_account_manager,1,1,1,1
+access_tally_sync,tally.sync,model_tally_sync,account.group_account_manager,1,1,1,1
+access_tally_sync_wizard,tally.sync.wizard,model_tally_sync_wizard,account.group_account_manager,1,1,1,1
+
+access_tally_config_user,tally.config.user,model_tally_config,account.group_account_user,1,0,0,0
+access_tally_sync_user,tally.sync.user,model_tally_sync,account.group_account_user,1,0,0,0
+access_tally_sync_wizard_user,tally.sync.wizard.user,model_tally_sync_wizard,account.group_account_user,1,0,0,0

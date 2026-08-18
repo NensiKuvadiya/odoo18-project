@@ -1,0 +1,343 @@
+<odoo>
+    <!--  Daily Receipt Report Action  -->
+    <record id="action_report_daily_receipt" model="ir.actions.report">
+        <field name="name">Daily Receipt</field>
+        <field name="model">vacation.daily.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">vacation_rental.report_daily_receipt</field>
+        <field name="report_file">vacation_rental.report_daily_receipt</field>
+        <field name="print_report_name">'Daily Receipt - %s' % (object.report_date)</field>
+        <field name="paperformat_id" ref="vacation_rental.paperformat_thermal_receipt_80mm"/>
+    </record>
+
+    <!--  Daily Receipt Template  -->
+    <template id="report_daily_receipt">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <!-- Determine user language -->
+                <t t-set="is_dutch" t-value="request.env.user.lang == 'nl_NL'"/>
+                <div class="page"
+                     style="width: 80mm; font-family: 'Courier New', monospace; font-size: 11px; padding: 5px;">
+                    <style>
+                        @page { size: 80mm 240mm; margin: 3mm; }
+                        body { font-family: 'Courier New', monospace; font-size: 11px; line-height: 1.3; }
+                        .receipt-header { text-align: center; margin-bottom: 10px; border-bottom: 2px dashed #000; padding-bottom: 8px; }
+                        .receipt-header p { margin: 2px 0; font-size: 10px; }
+                        .receipt-title {
+                            text-align: center;
+                            margin: 8px 0;
+                            font-weight: bold;
+                            font-size: 13px;
+                            background: #000;
+                            color: #fff;
+                            padding: 3px 0;
+                            letter-spacing: 1px;
+                        }
+                        .section { margin: 6px 0; padding: 3px 0; }
+                        .section-title { font-size: 11px; text-decoration: underline; margin-bottom: 3px;  font-weight: bold;}
+                        .info-row { display: flex; justify-content: space-between; margin: 2px 0; font-size: 10px; }
+                        .info-label { font-weight: bold; }
+                        .divider { border-top: 1px dashed #000; margin: 6px 0; }
+                        .total-section { border-top: 2px solid #000; border-bottom: 2px solid #000; padding: 5px 0; margin: 8px 0; }
+                        .total-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 11px; margin: 3px 0; }
+                        .sub-row { display: flex; justify-content: space-between; font-size: 10px; margin: 2px 0; }
+                        .grand-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 12px; border-top: 1px dashed #000; margin-top: 4px; padding-top: 4px; }
+                        .pmt-item { font-size: 10px; margin: 3px 0; }
+                        .res-item { font-size: 10px; border-bottom: 1px dotted #aaa; padding: 3px 0; }
+                        .exp-item { display: flex; justify-content: space-between; font-size: 10px; margin: 2px 0; }
+                        .sub-note { font-size: 9px; color: #444; margin-left: 5px; }
+                        .footer { text-align: center; font-size: 9px; color: #555; margin-top: 10px; }
+                        .change-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 11px; margin: 3px 0; color: #c0392b; }
+                    </style>
+
+                    <!--  HEADER — Logo centered then company name then details  -->
+                    <div class="receipt-header">
+                        <t t-if="o.company_id.logo">
+                            <div style="margin-bottom: 4px;">
+                                <img t-att-src="image_data_uri(o.company_id.logo)"
+                                     alt="Logo"
+                                     style="max-width: 25mm; max-height: 19mm; display: block; margin: 0 auto;"/>
+                            </div>
+                        </t>
+                        <div style="font-size: 13px; font-weight: bold; margin-bottom: 4px;">
+                            <t t-esc="o.company_id.name"/>
+                        </div>
+                        <t t-if="o.company_id.street">
+                            <p><t t-esc="o.company_id.street"/></p>
+                        </t>
+                        <p>
+                            <t t-if="o.company_id.city"><t t-esc="o.company_id.city"/></t>
+                            <t t-if="o.company_id.zip">, <t t-esc="o.company_id.zip"/></t>
+                        </p>
+                        <t t-if="o.company_id.phone">
+                            <p>Tel: <t t-esc="o.company_id.phone"/></p>
+                        </t>
+                        <t t-if="o.company_id.email">
+                            <p>Email: <t t-esc="o.company_id.email"/></p>
+                        </t>
+                    </div>
+
+                    <!--  TITLE  -->
+                    <div class="receipt-title">
+                        *** <t t-if="is_dutch">DAGELIJKS RAPPORT</t><t t-else="">DAILY REPORT</t> ***
+                    </div>
+
+                    <!--  REPORT INFO  -->
+                    <div class="section">
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Rapport #:</t><t t-else="">Report #:</t>
+                            </span>
+                            <span><t t-esc="o.name"/></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Datum:</t><t t-else="">Date:</t>
+                            </span>
+                            <span><t t-esc="o.report_date.strftime('%d/%m/%Y') if o.report_date else ''"/></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">
+                                <t t-if="is_dutch">Status:</t><t t-else="">Status:</t>
+                            </span>
+                            <span>
+                                <t t-if="o.state == 'draft'">
+                                    [<t t-if="is_dutch">CONCEPT</t><t t-else="">DRAFT</t>]
+                                </t>
+                                <t t-if="o.state == 'confirmed'">
+                                    [<t t-if="is_dutch">BEVESTIGD</t><t t-else="">CONFIRMED</t>]
+                                </t>
+                                <t t-if="o.state == 'closed'">
+                                    [<t t-if="is_dutch">GESLOTEN</t><t t-else="">CLOSED</t>]
+                                </t>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="divider"/>
+
+                    <!--  REVENUE SUMMARY  -->
+                    <div class="section">
+                        <div class="section-title">
+                            <t t-if="is_dutch">OMZETOVERZICHT</t><t t-else="">REVENUE SUMMARY</t>
+                        </div>
+                        <div class="info-row">
+                            <span>
+                                <t t-if="is_dutch">Ontvangen bedrag:</t><t t-else="">Amount Collected:</t>
+                            </span>
+                            <span><t t-esc="'%.2f' % o.amount_collected"/></span>
+                        </div>
+                        <t t-if="o.amount_refunded_today">
+                            <div class="info-row">
+                                <span>
+                                    <t t-if="is_dutch">Terugbetalingen:</t><t t-else="">Refunds Paid:</t>
+                                </span>
+                                <span>- <t t-esc="'%.2f' % o.amount_refunded_today"/></span>
+                            </div>
+                        </t>
+                        <t t-if="o.total_change_today and o.total_change_today &gt; 0">
+                            <div class="change-row">
+                                <span>
+                                    <t t-if="is_dutch">Wisselgeld teruggegeven:</t><t t-else="">Change Returned:</t>
+                                </span>
+                                <span><t t-esc="'%.2f' % o.total_change_today"/></span>
+                            </div>
+                        </t>
+                    </div>
+
+                    <!--  TOTALS BOX  -->
+                    <div class="total-section">
+                        <div class="total-row">
+                            <span>
+                                <t t-if="is_dutch">NETTO DAGOMZET:</t><t t-else="">NET DAILY REVENUE:</t>
+                            </span>
+                            <span><t t-esc="'%.2f' % o.daily_revenue"/></span>
+                        </div>
+                        <div class="sub-row">
+                            <span>
+                                <t t-if="is_dutch">Totale uitgaven:</t><t t-else="">Total Expenses:</t>
+                            </span>
+                            <span>- <t t-esc="'%.2f' % o.total_expenses"/></span>
+                        </div>
+                        <div class="grand-row">
+                            <span>
+                                <t t-if="is_dutch">KASSALDO:</t><t t-else="">CASH BALANCE:</t>
+                            </span>
+                            <span><t t-esc="'%.2f' % o.cash_balance"/></span>
+                        </div>
+                        <div class="sub-row">
+                            <span>
+                                <t t-if="is_dutch">Kas te houden:</t><t t-else="">Cash to Leave:</t>
+                            </span>
+                            <span><t t-esc="'%.2f' % o.cash_to_leave"/></span>
+                        </div>
+                        <div class="grand-row" style="border-top: 2px solid #000;">
+                            <span>
+                                <t t-if="is_dutch">TE STORTEN:</t><t t-else="">TO DEPOSIT:</t>
+                            </span>
+                            <span><t t-esc="'%.2f' % o.cash_to_close"/></span>
+                        </div>
+                    </div>
+
+                    <!--  PAYMENTS RECEIVED TODAY  -->
+                    <t t-set="today_payments"
+                       t-value="env['vacation.payment'].search([('payment_date', '=', o.report_date), ('state', '=', 'posted'), ('amount', '>', 0)])"/>
+                    <t t-if="today_payments">
+                        <div class="section">
+                            <div class="section-title">
+                                <t t-if="is_dutch">ONTVANGEN BETALINGEN</t><t t-else="">PAYMENTS RECEIVED</t>
+                            </div>
+                            <t t-foreach="today_payments" t-as="pmt">
+                                <div class="pmt-item">
+                                    <div class="info-row">
+                                        <span><t t-esc="pmt.reservation_id.name or ''"/></span>
+                                        <span style="font-weight:bold;"><t t-esc="'%.2f' % pmt.amount"/></span>
+                                    </div>
+                                    <div class="sub-note">
+                                        <t t-esc="pmt.reservation_id.guest_name.name if pmt.reservation_id.guest_name else ''"/>
+                                        <t t-if="pmt.reservation_id.phone"> (<t t-esc="pmt.reservation_id.phone"/>)</t>
+                                        |
+                                        <t t-if="pmt.payment_method == 'cash'">
+                                            <t t-if="is_dutch">Contant</t><t t-else="">Cash</t>
+                                        </t>
+                                        <t t-if="pmt.payment_method == 'card'">
+                                            <t t-if="is_dutch">Kaart</t><t t-else="">Card</t>
+                                        </t>
+                                        <t t-if="pmt.payment_method == 'bank_transfer'">
+                                            <t t-if="is_dutch">Bankoverschrijving</t><t t-else="">Bank Transfer</t>
+                                        </t>
+                                        <t t-if="pmt.payment_method == 'check'">
+                                            <t t-if="is_dutch">Cheque</t><t t-else="">Check</t>
+                                        </t>
+                                        <t t-if="pmt.payment_method == 'other'">
+                                            <t t-if="is_dutch">Overig</t><t t-else="">Other</t>
+                                        </t>
+                                        <t t-if="pmt.change_amount and pmt.change_amount &gt; 0">
+                                            | <t t-if="is_dutch">Wsl:</t><t t-else="">Chg:</t> <t t-esc="'%.2f' % pmt.change_amount"/>
+                                        </t>
+                                    </div>
+                                </div>
+                            </t>
+                            <div class="info-row"
+                                 style="font-weight:bold; border-top:1px dashed #000; margin-top:3px; padding-top:3px;">
+                                <span>
+                                    <t t-if="is_dutch">TOTAAL ONTVANGEN:</t><t t-else="">TOTAL RECEIVED:</t>
+                                </span>
+                                <span><t t-esc="'%.2f' % sum(today_payments.mapped('amount'))"/></span>
+                            </div>
+                        </div>
+                        <div class="divider"/>
+                    </t>
+
+                    <!--  ACTIVE RESERVATIONS  -->
+                    <t t-if="o.reservation_ids">
+                        <div class="section">
+                            <div class="section-title">
+                                <t t-if="is_dutch">ACTIEVE RESERVERINGEN</t><t t-else="">ACTIVE RESERVATIONS</t>
+                                (<t t-esc="o.reservation_count"/>)
+                            </div>
+                            <t t-foreach="o.reservation_ids" t-as="res">
+                                <div class="res-item">
+                                    <div class="info-row">
+                                        <span style="font-weight:bold;"><t t-esc="res.name"/></span>
+                                        <span>
+                                            <t t-if="res.state == 'reserved'">
+                                                [<t t-if="is_dutch">GERES.</t><t t-else="">RSVD</t>]
+                                            </t>
+                                            <t t-if="res.state == 'deposit_paid'">
+                                                [<t t-if="is_dutch">AANBET.</t><t t-else="">DEP</t>]
+                                            </t>
+                                            <t t-if="res.state == 'paid'">
+                                                [<t t-if="is_dutch">BETAALD</t><t t-else="">PAID</t>]
+                                            </t>
+                                        </span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span><t t-esc="res.guest_name.name if res.guest_name else ''"/><t t-if="res.phone"> (<t t-esc="res.phone"/>)</t></span>
+                                        <span>
+                                            <t t-if="res.booking_type == 'house'">
+                                                <t t-if="is_dutch">Huis</t><t t-else="">House</t>
+                                            </t>
+                                            <t t-if="res.booking_type == 'camping'">
+                                                <t t-if="is_dutch">Camping</t><t t-else="">Camp</t>
+                                            </t>
+                                            <t t-if="res.booking_type == 'walk_in'">
+                                                <t t-if="is_dutch">Inloop</t><t t-else="">Walk-in</t>
+                                            </t>
+                                        </span>
+                                    </div>
+                                    <div class="sub-note">
+                                        <t t-esc="res.property_name if res.property_name else 'N/A'"/>
+                                        | <t t-esc="res.date_from.strftime('%d/%m/%Y') if res.date_from else ''"/>
+                                        - <t t-esc="res.date_to.strftime('%d/%m/%Y') if res.date_to else ''"/>
+                                    </div>
+                                    <div class="info-row" style="margin-top:2px;">
+                                        <span>
+                                            <t t-if="is_dutch">Bedrag:</t><t t-else="">Amt:</t>
+                                            <t t-esc="'%.2f' % res.total_amount"/>
+                                        </span>
+                                        <span>
+                                            <t t-if="is_dutch">Betaald:</t><t t-else="">Paid:</t>
+                                            <t t-esc="'%.2f' % res.amount_paid"/>
+                                        </span>
+                                        <span>
+                                            <t t-if="is_dutch">Nog te betalen:</t><t t-else="">Due:</t>
+                                            <t t-esc="'%.2f' % res.amount_residual"/>
+                                        </span>
+                                    </div>
+                                </div>
+                            </t>
+                            <div class="info-row"
+                                 style="font-weight:bold; border-top:1px dashed #000; margin-top:3px; padding-top:3px;">
+                                <span>
+                                    <t t-if="is_dutch">TOTAAL VERSCHULDIGD:</t><t t-else="">TOTAL DUE:</t>
+                                </span>
+                                <span><t t-esc="'%.2f' % sum(o.reservation_ids.mapped('amount_residual'))"/></span>
+                            </div>
+                        </div>
+                        <div class="divider"/>
+                    </t>
+
+                    <!--  EXPENSES  -->
+                    <t t-if="o.expense_line_ids">
+                        <div class="section">
+                            <div class="section-title">
+                                <t t-if="is_dutch">UITGAVEN</t><t t-else="">EXPENSES</t>
+                            </div>
+                            <t t-foreach="o.expense_line_ids" t-as="exp">
+                                <div class="exp-item">
+                                    <span><t t-esc="exp.description"/></span>
+                                    <span>- <t t-esc="'%.2f' % exp.amount"/></span>
+                                </div>
+                                <div class="sub-note">
+                                    <t t-esc="exp.category.name if exp.category else ''"/>
+                                    <t t-if="exp.notes">| <t t-esc="exp.notes"/></t>
+                                </div>
+                            </t>
+                            <div class="info-row"
+                                 style="font-weight:bold; border-top:1px dashed #000; margin-top:3px; padding-top:3px;">
+                                <span>
+                                    <t t-if="is_dutch">TOTALE UITGAVEN:</t><t t-else="">TOTAL EXPENSES:</t>
+                                </span>
+                                <span>- <t t-esc="'%.2f' % sum(o.expense_line_ids.mapped('amount'))"/></span>
+                            </div>
+                        </div>
+                        <div class="divider"/>
+                    </t>
+
+                    <!--  NOTES  -->
+                    <t t-if="o.notes">
+                        <div class="section">
+                            <div class="section-title">
+                                <t t-if="is_dutch">OPMERKINGEN</t><t t-else="">NOTES</t>
+                            </div>
+                            <p style="font-size:10px; margin:0;"><t t-esc="o.notes"/></p>
+                        </div>
+                        <div class="divider"/>
+                    </t>
+
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="account_move_word">
+        <t t-foreach="docs" t-as="o">
+            <div>Word report (with amount) placeholder for
+                <t t-esc="o.name"/>
+            </div>
+        </t>
+    </template>
+
+    <!-- ── Template placeholder for Without Amount report ── -->
+    <template id="sale_order_word">
+        <t t-foreach="docs" t-as="o">
+            <div>Word report placeholder for <t t-esc="o.name"/></div>
+        </t>
+    </template>
+    <template id="sale_order_proforma_word">
+        <t t-foreach="docs" t-as="o">
+            <div>Word report placeholder for <t t-esc="o.name"/></div>
+        </t>
+    </template>
+
+    <!-- ── Template placeholder for With Amount report ── -->
+    <template id="sale_order_word_with_amount">
+        <t t-foreach="docs" t-as="o">
+            <div>Word report (with amount) placeholder for <t t-esc="o.name"/></div>
+        </t>
+    </template>
+</odoo>

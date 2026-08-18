@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Package Label Report -->
+    <record id="action_report_package_label" model="ir.actions.report">
+        <field name="name">Package Label</field>
+        <field name="model">air.freight.package</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">shipping_system.report_package_label</field>
+        <field name="report_file">shipping_system.report_package_label</field>
+        <field name="binding_model_id" ref="model_air_freight_package"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Package Label Template -->
+    <template id="report_package_label">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="package">
+                <div class="page" style="page-break-after: always; padding: 20px; font-family: Arial, sans-serif;">
+                    <!-- DSS Header -->
+                    <div style="border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 10px;">
+                        <t t-esc="env.company.name"/>
+                        <br/>
+                        <span style="font-size: 11pt; letter-spacing: 1px;">
+                            <t t-if="env.company.street">
+                                <t t-esc="env.company.street"/>
+                                <br/>
+                            </t>
+                            <t t-if="env.company.city">
+                                <t t-esc="env.company.city"/>
+                            </t>
+                            <t t-if="env.company.state_id">,
+                                <t t-esc="env.company.state_id.name"/>
+                                <br/>
+                            </t>
+                            <t t-if="env.company.country_id">
+                                <t t-esc="env.company.country_id.name"/>
+                            </t>
+                        </span>
+                    </div>
+
+                    <!-- Consignee -->
+                    <div style="border-bottom: 1px solid #000; padding: 10px 0;">
+                        <div style="font-size: 10px; color: #666;">CONSIGNEE</div>
+                        <div style="font-weight: bold; font-size: 16px; text-transform: uppercase;">
+                            <span t-field="package.consignee"/>
+                        </div>
+                    </div>
+
+                    <!-- Warehouse Receipt Number -->
+                    <div style="border-bottom: 1px solid #000; padding: 10px 0;">
+                        <div style="font-size: 10px; color: #666;">WAREHOUSE RECEIPT NUMBER</div>
+                        <div style="font-weight: bold; font-size: 32px;">
+                            <span t-field="package.warehouse_receipt_number"/>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div style="border-bottom: 1px solid #000; padding: 10px 0;">
+                        <div style="font-size: 10px; color: #666;">DESCRIPTION</div>
+                        <div style="font-weight: bold; font-size: 14px;">
+                            <span t-field="package.description"/>
+                        </div>
+                    </div>
+
+                    <!-- Weight, Volume, Cubic Feet -->
+                    <div style="display: table; width: 100%; border-bottom: 1px solid #000; padding: 10px 0;">
+                        <div style="display: table-cell; width: 33%;">
+                            <div style="font-size: 10px; color: #666;">WEIGHT</div>
+                            <div style="font-weight: bold; font-size: 14px;">
+                                <t t-esc="'%.2f' % package.weight"/> lb
+                            </div>
+                        </div>
+                        <div style="display: table-cell; width: 33%;">
+                            <div style="font-size: 10px; color: #666;">VOL. WEIGHT</div>
+                            <div style="font-weight: bold; font-size: 14px;">
+                                <t t-if="package.volumetric_weight">
+                                    <t t-esc="'%.2f' % package.volumetric_weight"/> lb
+                                </t>
+                            </div>
+                        </div>
+                        <div style="display: table-cell; width: 33%;">
+                            <div style="font-size: 10px; color: #666;">CUBIC FEET</div>
+                            <div style="font-weight: bold; font-size: 14px;">
+                                <t t-if="package.cubic_feet">
+                                    <t t-esc="'%.2f' % package.cubic_feet"/> ft³
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Package Type and Dimensions -->
+                    <div style="display: table; width: 100%; padding: 10px 0; border-bottom: 1px solid #000;">
+                        <div style="display: table-cell; width: 50%;">
+                            <div style="font-size: 10px; color: #666;">PACKAGE TYPE</div>
+                            <div style="font-weight: bold; font-size: 14px; text-transform: capitalize;">
+                                <span t-field="package.package_type"/>
+                            </div>
+                        </div>
+                        <div style="display: table-cell; width: 50%;">
+                            <div style="font-size: 10px; color: #666;">DIMENSIONS</div>
+                            <div style="font-weight: bold; font-size: 14px;">
+                                <span t-field="package.dimensions"/> in
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barcode Section -->
+                    <div style="text-align: center; margin-top: 30px; margin-bottom: 20px;">
+                        <t t-if="package.barcode_image">
+                            <!-- Barcode Image from binary field -->
+                            <div style="margin: 20px auto;">
+                                <img t-att-src="'data:image/png;base64,%s' % package.barcode_image.decode()"
+                                     style="max-width: 100%; height: auto; max-height: 100px;"
+                                     alt="Barcode"/>
+                            </div>
+
+                            <!-- Human Readable Barcode Number -->
+                            <div style="font-family: 'Courier New', monospace; font-size: 16px; font-weight: bold; letter-spacing: 2px; margin-top: 15px; border: 2px solid #000; padding: 10px; display: inline-block;">
+                                <span t-esc="package.barcode_number"/>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

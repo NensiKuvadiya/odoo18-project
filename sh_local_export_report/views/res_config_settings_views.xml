@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="sh_report_res_config_inherit" model="ir.ui.view">
+        <field name="name">res.config.settings.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='integration']" position="after">
+                <block title="Local &amp; Export Report" name="local_export_report">
+                    <setting>
+                        <field name="bg_header_color" widget="color"/>
+                    </setting>
+                    <setting>
+                        <field name="bg_total_color" widget="color"/>
+                    </setting>
+                </block>
+            </xpath>
+            
+        </field>
+    </record>
+
+</odoo>

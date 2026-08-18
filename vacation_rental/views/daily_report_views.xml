@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--  Daily Report Form View  -->
+    <record id="view_vacation_daily_report_form" model="ir.ui.view">
+        <field name="name">vacation.daily.report.form</field>
+        <field name="model">vacation.daily.report</field>
+        <field name="arch" type="xml">
+            <form string="Daily Report">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" class="oe_highlight"
+                            invisible="state != 'draft'"/>
+                    <button name="action_close" string="Close Register" type="object" class="oe_highlight"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_print_report" string="Print Report" type="object" class="btn-primary"/>
+                    <button name="action_print_receipt" string="Print Receipt" type="object" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_reservations" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="reservation_count" widget="statinfo" string="Reservations"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                        <h2>
+                            <field name="report_date"/>
+                        </h2>
+                    </div>
+                    <group>
+                        <group string="Revenue">
+                            <field name="amount_collected" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}" string="Amount Collected"/>
+                            <field name="amount_refunded_today" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}" string="Refunds Paid Today"
+                                   invisible="amount_refunded_today == 0"/>
+                            <field name="total_change_today" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}" string="Total Change Returned"
+                                   invisible="total_change_today == 0"/>
+                            <field name="daily_revenue" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}" string="Net Daily Revenue"
+                                   class="oe_subtotal_footer_separator"/>
+                        </group>
+                        <group string="Cash Management">
+                            <field name="cash_balance" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"/>
+                            <field name="cash_to_leave" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="cash_to_close" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}" class="oe_subtotal_footer_separator"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Expenses" name="expenses">
+                            <group>
+                                <field name="total_expenses" widget="monetary"
+                                       options="{'currency_field': 'currency_id'}"/>
+                            </group>
+                            <field name="expense_line_ids">
+                                <list editable="bottom">
+                                    <field name="category"/>
+                                    <field name="description"/>
+                                    <field name="booking_type"/>
+                                    <field name="property_id" domain="[('property_type', '=', booking_type)]"
+                                           options="{'no_create': True}" required="booking_type != False"/>
+                                    <field name="amount" sum="total"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Reservations" name="reservations">
+                            <field name="reservation_ids">
+                                <list decoration-success="state == 'paid'" decoration-warning="state == 'deposit_paid'">
+                                    <field name="name"/>
+                                    <field name="guest_name"/>
+                                    <field name="booking_type" widget="badge"/>
+                                    <field name="property_name" string="Property"/>
+                                    <field name="total_amount" sum="Total Amount"/>
+                                    <field name="amount_paid" sum="Total Paid"/>
+                                    <field name="amount_residual" sum="Total Due"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Additional notes for the day..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!--  Daily Report List View  -->
+    <record id="view_vacation_daily_report_tree" model="ir.ui.view">
+        <field name="name">vacation.daily.report.tree</field>
+        <field name="model">vacation.daily.report</field>
+        <field name="arch" type="xml">
+            <list string="Daily Reports" decoration-info="state == 'draft'" decoration-success="state == 'closed'">
+                <field name="name"/>
+                <field name="report_date"/>
+                <!-- FIX (Page 6): Show cashier/user column so managers can see who collected what -->
+                <field name="create_uid" string="Created By"
+                       groups="vacation_rental.group_vacation_rental_manager"/>
+                <field name="amount_collected" sum="collected"/>
+                <field name="amount_refunded_today" sum="refunds"/>
+                <field name="daily_revenue" sum="revenue"/>
+                <field name="total_expenses" sum="expenses"/>
+                <field name="cash_balance" sum="balance"/>
+                <field name="cash_to_close" sum="to_close"/>
+                <field name="reservation_count"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!--  Daily Report Search View  -->
+    <record id="view_vacation_daily_report_search" model="ir.ui.view">
+        <field name="name">vacation.daily.report.search</field>
+        <field name="model">vacation.daily.report</field>
+        <field name="arch" type="xml">
+            <search string="Search Daily Reports">
+                <field name="name"/>
+                <field name="report_date"/>
+                <filter string="Today" name="today" domain="[('report_date', '=', context_today())]"/>
+                <filter string="This Week" name="this_week"
+                        domain="[('report_date', '>=', (context_today() - relativedelta(weeks=1)).strftime('%Y-%m-%d'))]"/>
+                <filter string="This Month" name="this_month"
+                        domain="[('report_date', '>=', (context_today() - relativedelta(months=1)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Closed" name="closed" domain="[('state', '=', 'closed')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by': 'report_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!--  Daily Report Action  -->
+    <record id="action_vacation_daily_report" model="ir.actions.act_window">
+        <field name="name">Daily Reports</field>
+        <field name="res_model">vacation.daily.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_today': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a daily report</p>
+            <p>Track daily revenue, expenses and manage the cash register.</p>
+        </field>
+    </record>
+
+    <!-- Server Action: Generate P&L from Selected Daily Reports -->
+    <record id="action_generate_pl_from_daily_reports" model="ir.actions.server">
+        <field name="name">Generate Profit &amp; Loss Report</field>
+        <field name="model_id" ref="model_vacation_daily_report"/>
+        <field name="binding_model_id" ref="model_vacation_daily_report"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+# Get selected daily reports
+if not records:
+    raise UserError("Please select at least one daily report!")
+
+# Create P&amp;L report with selected daily reports
+pl_report = env['vacation.profit.loss.report'].create({
+    'daily_report_ids': [(6, 0, records.ids)]
+})
+
+# Auto-download PDF
+action = pl_report.action_print_report()
+        </field>
+    </record>
+
+</odoo>

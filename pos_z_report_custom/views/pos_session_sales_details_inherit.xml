@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!--
+            Inherit the core POS session sales details template.
+            We ONLY replace the "closing_session" section (Session Control + Cash In/Out).
+            Everything else (Sales, Taxes, Refunds, Payments, Discounts) stays unchanged.
+        -->
+        <template id="pos_session_sales_details_inherit"
+                  inherit_id="point_of_sale.pos_session_sales_details">
+
+            <!-- ═══════════════════════════════════════════════════════════
+                 Replace the entire closing_session block
+                 ═══════════════════════════════════════════════════════════ -->
+            <xpath expr="//t[@id='closing_session']" position="replace">
+                <t id="closing_session">
+                    <h6 class="bg-secondary p-1 fw-bold">Session Control</h6>
+                    <div class="oe_structure"></div>
+                    <div style="break-inside: avoid;">
+                        <strong>Total:
+                            <span t-if="currency['position']">
+                                <span t-out='currency["total_paid"]' t-options="{'widget': 'float', 'precision': currency['precision']}">99.99</span><span t-out='currency["symbol"]'>$</span>
+                            </span>
+                            <span t-else="">
+                                <span t-out='currency["symbol"]'>$</span><span t-out='currency["total_paid"]' t-options="{'widget': 'float', 'precision': currency['precision']}">99.99</span>
+                            </span>
+                        </strong>
+                        <br/>
+                        <strong>Number of transactions: <span t-out="nbr_orders">10</span></strong>
+                    </div>
+                    <br/>
+                    <div class="oe_structure"></div>
+
+                    <!-- ── CASH IN / OUT DETAILS TABLE ─────────────────────
+                         Shows all cash_moves as Credit / Debit / Reason rows.
+                         Filters out "Cash Opening" which is shown separately below.
+                    ──────────────────────────────────────────────────────── -->
+                    <h6 class="bg-secondary p-1 fw-bold">Cash In/Out Details</h6>
+                    <table class="table table-sm table-bordered" style="width:60%;">
+                        <thead>
+                            <tr class="fw-bold">
+                                <th style="width:30%;">Credit</th>
+                                <th style="width:30%;">Debit</th>
+                                <th style="width:40%;">Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Loop through ALL payment methods that have cash_moves -->
+                            <t t-foreach="payments" t-as="method">
+                                <t t-if="method.get('cash_moves')">
+                                    <t t-foreach="method['cash_moves']" t-as="move">
+                                        <!-- Skip "Cash Opening" row — shown separately below -->
+                                        <t t-if="move['name'] != 'Cash Opening'">
+                                            <tr>
+                                                <!-- CREDIT: amount > 0 -->
+                                                <td>
+                                                    <t t-if="move['amount'] &gt; 0">
+                                                        <span t-if="currency['position']">
+                                                            <span t-out="move['amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-out='currency["symbol"]'>$</span>
+                                                        </span>
+                                                        <span t-else="">
+                                                            <span t-out='currency["symbol"]'>$</span><span t-out="move['amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span>
+                                                        </span>
+                                                    </t>
+                                                    <t t-else="">-</t>
+                                                </td>
+                                                <!-- DEBIT: amount &lt; 0 -->
+                                                <td>
+                                                    <t t-if="move['amount'] &lt; 0">
+                                                        <span t-if="currency['position']">
+                                                            <span t-out="-move['amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-out='currency["symbol"]'>$</span>
+                                                        </span>
+                                                        <span t-else="">
+                                                            <span t-out='currency["symbol"]'>$</span><span t-out="-move['amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span>
+                                                        </span>
+                                                    </t>
+                                                    <t t-else="">-</t>
+                                                </td>
+                                                <!-- REASON: move name -->
+                                                <td><span t-out="move['name']">Reason</span></td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                </t>
+                            </t>
+                            <!-- Empty row if no cash moves at all -->
+                            <t t-if="not any(m.get('cash_moves') and any(cm['name'] != 'Cash Opening' for cm in m['cash_moves']) for m in payments)">
+                                <tr>
+                                    <td>-</td>
+                                    <td>-</td>
+                                    <td></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <!-- ── CASH TOTALS SUMMARY ─────────────────────────── -->
+                    <t t-foreach="payments" t-as="method">
+                        <t t-if="method.get('cash_moves') and method.get('count')">
+                            <t t-set="cash_in_total" t-value="sum(m['amount'] for m in method['cash_moves'] if m['amount'] > 0 and m['name'] != 'Cash Opening')"/>
+                            <t t-set="cash_out_total" t-value="sum(-m['amount'] for m in method['cash_moves'] if m['amount'] &lt; 0)"/>
+                            <t t-set="cash_opening" t-value="next((m['amount'] for m in method['cash_moves'] if m['name'] == 'Cash Opening'), 0)"/>
+                            <div style="margin-bottom:4px;">
+                                <strong>Total Cash In : </strong>
+                                <span t-if="currency['position']">
+                                    <span t-out="cash_in_total" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-out='currency["symbol"]'>$</span>
+                                </span>
+                                <span t-else="">
+                                    <span t-out='currency["symbol"]'>$</span><span t-out="cash_in_total" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span>
+                                </span>
+                            </div>
+                            <div style="margin-bottom:4px;">
+                                <strong>Total Cash Out : </strong>
+                                <span t-if="currency['position']">
+                                    <span t-out="cash_out_total" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-out='currency["symbol"]'>$</span>
+                                </span>
+                                <span t-else="">
+                                    <span t-out='currency["symbol"]'>$</span><span t-out="cash_out_total" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span>
+                                </span>
+                            </div>
+                            <div style="margin-bottom:4px;">
+                                <strong>Starting Balance : </strong>
+                                <span t-if="currency['position']">
+                                    <span t-out="cash_opening" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-out='currency["symbol"]'>$</span>
+                                </span>
+                                <span t-else="">
+                                    <span t-out='currency["symbol"]'>$</span><span t-out="cash_opening" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span>
+                                </span>
+                            </div>
+                            <div style="margin-bottom:4px;">
+                                <strong>Ending Balance : </strong>
+                                <span t-if="currency['position']">
+                                    <span t-out="method['money_counted']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-out='currency["symbol"]'>$</span>
+                                </span>
+                                <span t-else="">
+                                    <span t-out='currency["symbol"]'>$</span><span t-out="method['money_counted']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span>
+                                </span>
+                            </div>
+                            <div style="margin-bottom:10px;">
+                                <strong>Transferred Amount : </strong>
+                                <span t-if="currency['position']">0.00<span t-out='currency["symbol"]'>$</span>
+                                </span>
+                                <span t-else=""><span t-out='currency["symbol"]'>$</span>0.00</span>
+                            </div>
+                        </t>
+                    </t>
+
+                    <!-- ── EXPECTED / COUNTED / DIFFERENCE TABLE ──────── -->
+                    <table class="table table-sm table-borderless">
+                        <thead>
+                            <tr>
+                                <th class="text-start">Name</th>
+                                <th/>
+                                <th class="text-end">Expected</th>
+                                <th t-if="(state == 'closed' or state == 'multiple') and payments" class="text-end">Counted</th>
+                                <th t-if="(state == 'closed' or state == 'multiple') and payments" class="text-end">Difference</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="payments" t-as="method">
+                                <t t-if="method['count']">
+                                    <!-- Main payment method row -->
+                                    <tr>
+                                        <td><strong><span t-out="method['name']">Cash</span></strong></td>
+                                        <td/>
+                                        <td class="text-end">
+                                            <span t-if="currency['position']">
+                                                <span t-out="method['final_count']" t-options="{'widget': 'float', 'precision': currency['precision']}">100.00</span><span t-out='currency["symbol"]'>$</span>
+                                            </span>
+                                            <span t-else="">
+                                                <span t-out='currency["symbol"]'>$</span><span t-out="method['final_count']" t-options="{'widget': 'float', 'precision': currency['precision']}">100.00</span>
+                                            </span>
+                                        </td>
+                                        <td t-if="(state == 'closed' or state == 'multiple') and payments" class="text-end">
+                                            <span t-if="currency['position']">
+                                                <span t-out="method['money_counted']" t-options="{'widget': 'float', 'precision': currency['precision']}">95.00</span><span t-out='currency["symbol"]'>$</span>
+                                            </span>
+                                            <span t-else="">
+                                                <span t-out='currency["symbol"]'>$</span><span t-out="method['money_counted']" t-options="{'widget': 'float', 'precision': currency['precision']}">95.00</span>
+                                            </span>
+                                        </td>
+                                        <td t-if="(state == 'closed' or state == 'multiple') and payments" class="text-end">
+                                            <span t-if="currency['position']">
+                                                <span t-out="method['money_difference']" t-options="{'widget': 'float', 'precision': currency['precision']}">5.00</span><span t-out='currency["symbol"]'>$</span>
+                                            </span>
+                                            <span t-else="">
+                                                <span t-out='currency["symbol"]'>$</span><span t-out="method['money_difference']" t-options="{'widget': 'float', 'precision': currency['precision']}">5.00</span>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <!-- Cash breakdown sub-rows (Opening + moves) -->
+                                    <tr t-if="(state == 'closed' or state == 'multiple') and payments"
+                                        t-foreach="method['cash_moves']" t-as="move">
+                                        <td/>
+                                        <td><span t-out="move['name']">Cash Move</span></td>
+                                        <td class="text-end">
+                                            <span t-if="currency['position']">
+                                                <span t-out="move['amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">50.00</span><span t-out='currency["symbol"]'>$</span>
+                                            </span>
+                                            <span t-else="">
+                                                <span t-out='currency["symbol"]'>$</span><span t-out="move['amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">50.00</span>
+                                            </span>
+                                        </td>
+                                        <td/>
+                                        <td/>
+                                    </tr>
+                                </t>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <div class="oe_structure"></div>
+
+                    <!-- ── OPENING / CLOSING NOTES ────────────────────── -->
+                    <div t-if="opening_note or closing_note" style="break-inside: avoid;">
+                        <br/>
+                        <br/>
+                        <span t-if="opening_note" id="opening_note">
+                            <strong>Opening of session note:</strong>
+                            <span t-out="opening_note" t-options="{'widget': 'text'}">Sample Opening Note</span>
+                        </span>
+                        <br/>
+                        <span t-if="closing_note" id="closing_note">
+                            <strong>End of session note:</strong>
+                            <span t-out="closing_note" t-options="{'widget': 'text'}">Sample Closing Note</span>
+                        </span>
+                    </div>
+                </t>
+            </xpath>
+
+        </template>
+    </data>
+</odoo>

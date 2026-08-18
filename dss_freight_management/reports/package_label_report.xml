@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Package Label Report -->
+        <record id="action_report_package_label" model="ir.actions.report">
+            <field name="name">Package Label</field>
+            <field name="model">freight.package</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">dss_freight_management.report_package_label_document</field>
+            <field name="report_file">dss_freight_management.report_package_label_document</field>
+            <field name="binding_model_id" ref="model_freight_package"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="base.paperformat_euro"/>
+        </record>
+
+        <!-- Package Label Template -->
+        <template id="report_package_label_document">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.basic_layout">
+                        <div class="page" style="font-family: Arial, sans-serif;">
+                            <div style="border: 3px solid #000; padding: 20px; margin: 20px;">
+                                
+                                <!-- Company Header -->
+                                <div style="text-align: left; margin-bottom: 20px;">
+                                    <h3 style="margin: 0; font-weight: bold;">DSS International</h3>
+                                    <div style="font-size: 14px;">2495 W 80th St Unit 1A</div>
+                                    <div style="font-size: 14px;">Hialeah, FL 33016</div>
+                                </div>
+                                
+                                <hr style="border-top: 2px solid #000;"/>
+                                
+                                <!-- Consignee -->
+                                <div style="margin-top: 20px; margin-bottom: 20px;">
+                                    <div style="font-size: 12px; color: #666;">CONSIGNEE</div>
+                                    <h2 style="margin: 5px 0; font-weight: bold; text-transform: uppercase;">
+                                        <t t-esc="o.consignee_id.name"/>
+                                    </h2>
+                                </div>
+                                
+                                <hr style="border-top: 2px solid #000;"/>
+                                
+                                <!-- Warehouse Receipt Number -->
+                                <div style="margin-top: 20px; margin-bottom: 20px;">
+                                    <div style="font-size: 12px; color: #666;">WAREHOUSE RECEIPT NUMBER</div>
+                                    <h1 style="margin: 5px 0; font-size: 48px; font-weight: bold;">
+                                        <t t-esc="o.name"/>
+                                    </h1>
+                                </div>
+                                
+                                <hr style="border-top: 2px solid #000;"/>
+                                
+                                <!-- Description -->
+                                <div style="margin-top: 20px; margin-bottom: 20px;">
+                                    <div style="font-size: 12px; color: #666;">DESCRIPTION</div>
+                                    <h3 style="margin: 5px 0; font-weight: bold;">
+                                        <t t-esc="o.description or 'N/A'"/>
+                                    </h3>
+                                </div>
+                                
+                                <hr style="border-top: 2px solid #000;"/>
+                                
+                                <!-- Package Details Table -->
+                                <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                                    <tr>
+                                        <td style="width: 33%; padding: 10px; border-right: 2px solid #000;">
+                                            <div style="font-size: 12px; color: #666;">WEIGHT</div>
+                                            <h3 style="margin: 5px 0; font-weight: bold;">
+                                                <t t-esc="'%.2f' % o.weight"/> lb
+                                            </h3>
+                                        </td>
+                                        <td style="width: 33%; padding: 10px; border-right: 2px solid #000;">
+                                            <div style="font-size: 12px; color: #666;">VOL. WEIGHT</div>
+                                            <h3 style="margin: 5px 0; font-weight: bold;">
+                                                <t t-if="o.volumetric_weight">
+                                                    <t t-esc="'%.2f' % o.volumetric_weight"/> lb
+                                                </t>
+                                            </h3>
+                                        </td>
+                                        <td style="width: 34%; padding: 10px;">
+                                            <div style="font-size: 12px; color: #666;">CUBIT FEET</div>
+                                            <h3 style="margin: 5px 0; font-weight: bold;">
+                                                <t t-if="o.cubic_feet">
+                                                    <t t-esc="'%.2f' % o.cubic_feet"/>
+                                                </t>
+                                            </h3>
+                                        </td>
+                                    </tr>
+                                </table>
+                                
+                                <hr style="border-top: 2px solid #000;"/>
+                                
+                                <!-- Package Type and Dimensions -->
+                                <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                                    <tr>
+                                        <td style="width: 50%; padding: 10px; border-right: 2px solid #000;">
+                                            <div style="font-size: 12px; color: #666;">PACKAGE TYPE</div>
+                                            <h3 style="margin: 5px 0; font-weight: bold; text-transform: capitalize;">
+                                                <t t-esc="dict(o._fields['package_type'].selection).get(o.package_type, 'N/A')"/>
+                                            </h3>
+                                        </td>
+                                        <td style="width: 50%; padding: 10px;">
+                                            <div style="font-size: 12px; color: #666;">DIMENSIONS</div>
+                                            <h3 style="margin: 5px 0; font-weight: bold;">
+                                                <t t-esc="o.dimensions or '0x0x0 in'"/>
+                                            </h3>
+                                        </td>
+                                    </tr>
+                                </table>
+                                
+                                <!-- Barcode -->
+                                <div style="margin-top: 30px; text-align: center;">
+                                    <t t-if="o.barcode_image">
+                                        <img t-att-src="'data:image/png;base64,%s' % o.barcode_image.decode('utf-8')" 
+                                             style="max-width: 100%; height: 100px;"/>
+                                        <div style="margin-top: 10px; font-size: 14px; font-weight: bold; letter-spacing: 2px;">
+                                            <t t-esc="o.barcode_data"/>
+                                        </div>
+                                    </t>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>

@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      <!-- ============================================================ -->
+      <!--  Marketplace Account Views                                   -->
+      <!-- ============================================================ -->
+
+      <!-- Form View -->
+      <record id="marketplace_account_view_form" model="ir.ui.view">
+            <field name="name">marketplace.account.form</field>
+            <field name="model">marketplace.account</field>
+            <field name="arch" type="xml">
+                  <form string="Marketplace Account">
+                        <header>
+                              <button name="action_test_connection" type="object"
+                                    string="Test Connection" class="btn-primary"
+                                    invisible="state == 'connected'" />
+                              <button name="action_test_connection" type="object"
+                                    string="Reconnect" class="btn-warning"
+                                    invisible="state != 'error'" />
+                              <button name="action_sync_orders_now" type="object"
+                                    string="Sync Orders Now" class="btn-secondary"
+                                    invisible="state != 'connected'" />
+                              <button name="action_sync_stock_now" type="object"
+                                    string="Sync Stock Now" class="btn-secondary"
+                                    invisible="state != 'connected'" />
+                              <button name="action_sync_products_now" type="object"
+                                    string="Sync Products Now" class="btn-secondary"
+                                    invisible="state != 'connected'" />
+                              <field name="state" widget="statusbar"
+                                    statusbar_visible="draft,connected" />
+                        </header>
+                        <sheet>
+                              <div class="oe_button_box" name="button_box">
+                                    <button type="object" name="action_view_orders"
+                                          class="oe_stat_button" icon="fa-shopping-cart">
+                                          <field name="order_count" widget="statinfo"
+                                                string="Orders" />
+                                    </button>
+                                    <button type="object" name="action_view_products"
+                                          class="oe_stat_button" icon="fa-cube">
+                                          <field name="product_count" widget="statinfo"
+                                                string="Products" />
+                                    </button>
+                                    <button type="object" name="action_view_logs"
+                                          class="oe_stat_button" icon="fa-list-alt">
+                                          <field name="log_count" widget="statinfo" string="Logs" />
+                                    </button>
+                              </div>
+                              <widget name="web_ribbon" title="Disabled"
+                                    bg_color="text-bg-danger"
+                                    invisible="state != 'disabled'" />
+                              <div class="oe_title">
+                                    <h1>
+                                          <field name="name" placeholder="Account Name" />
+                                    </h1>
+                              </div>
+                              <group>
+                                    <group string="Marketplace">
+                                          <field name="marketplace_type" />
+                                          <field name="region" />
+                                          <field name="environment" />
+                                          <field name="seller_id" />
+                                          <field name="base_url" readonly="1" />
+                                    </group>
+                                    <group string="API Credentials">
+                                          <field name="api_key" password="True" />
+                                          <field name="api_secret" password="True" />
+                                          <field name="access_token" password="True" />
+                                          <field name="refresh_token" password="True" />
+                                          <field name="token_expiry" />
+                                    </group>
+                              </group>
+                              <group>
+                                    <group string="Odoo Configuration">
+                                          <field name="warehouse_id" />
+                                          <field name="pricelist_id" />
+                                          <field name="company_id" groups="base.group_multi_company" />
+                                    </group>
+                                    <group string="Sync Settings">
+                                          <field name="auto_sync_orders" />
+                                          <field name="auto_sync_stock" />
+                                          <field name="auto_sync_price" />
+                                          <field name="buffer_stock" />
+                                    </group>
+                              </group>
+                              <notebook>
+                                    <page string="Webhook" name="webhook">
+                                          <group>
+                                                <group>
+                                                      <field name="webhook_secret" />
+                                                      <button name="action_generate_webhook_secret"
+                                                            type="object"
+                                                            string="Generate Secret"
+                                                            class="btn-link" />
+                                                </group>
+                                                <group>
+                                                      <div class="alert alert-info" role="alert">
+                                                            <strong>Webhook URL:</strong>
+                                                            <br />
+                                                            <code>/marketplace/webhook/<field
+                                                                        name="marketplace_type"
+                                                                        readonly="1" />/<field
+                                                                        name="id" readonly="1" /></code>
+                                                      </div>
+                                                </group>
+                                          </group>
+                                    </page>
+                                    <page string="Last Sync" name="last_sync">
+                                          <group>
+                                                <group>
+                                                      <field name="last_sync_orders" />
+                                                      <field name="last_sync_stock" />
+                                                      <field name="last_sync_products" />
+                                                      <field name="last_error" readonly="1" />
+                                                </group>
+                                          </group>
+                                    </page>
+                              </notebook>
+                        </sheet>
+                        <chatter />
+                  </form>
+            </field>
+      </record>
+
+      <!-- List View -->
+      <record id="marketplace_account_view_list" model="ir.ui.view">
+            <field name="name">marketplace.account.list</field>
+            <field name="model">marketplace.account</field>
+            <field name="arch" type="xml">
+                  <list string="Marketplace Accounts" decoration-danger="state == 'error'"
+                        decoration-muted="state == 'disabled'">
+                        <field name="name" />
+                        <field name="marketplace_type" />
+                        <field name="region" />
+                        <field name="environment" optional="hide" />
+                        <field name="seller_id" />
+                        <field name="warehouse_id" optional="show" />
+                        <field name="order_count" string="Orders" />
+                        <field name="product_count" string="Products" />
+                        <field name="last_sync_orders" optional="show" />
+                        <field name="state" widget="badge"
+                              decoration-success="state == 'connected'"
+                              decoration-danger="state == 'error'"
+                              decoration-info="state == 'draft'"
+                              decoration-muted="state == 'disabled'" />
+                  </list>
+            </field>
+      </record>
+
+      <!-- Kanban View -->
+      <record id="marketplace_account_view_kanban" model="ir.ui.view">
+            <field name="name">marketplace.account.kanban</field>
+            <field name="model">marketplace.account</field>
+            <field name="arch" type="xml">
+                  <kanban class="o_kanban_mobile">
+                        <field name="name" />
+                        <field name="marketplace_type" />
+                        <field name="state" />
+                        <field name="order_count" />
+                        <field name="product_count" />
+                        <templates>
+                              <t t-name="card">
+                                    <div class="d-flex justify-content-between">
+                                          <strong>
+                                                <field name="name" />
+                                          </strong>
+                                          <field name="state" widget="label_selection"
+                                                options="{'classes': {'draft': 'info', 'connected': 'success', 'error': 'danger', 'disabled': 'secondary'}}" />
+                                    </div>
+                                    <div class="text-muted">
+                                          <field name="marketplace_type" />
+                                    </div>
+                                    <div class="d-flex justify-content-between mt-2">
+                                          <span><i class="fa fa-shopping-cart" /> <field
+                                                      name="order_count" /> Orders</span>
+                                          <span><i class="fa fa-cube" /> <field name="product_count" />
+                                                Products</span>
+                                    </div>
+                              </t>
+                        </templates>
+                  </kanban>
+            </field>
+      </record>
+
+      <!-- Search View -->
+      <record id="marketplace_account_view_search" model="ir.ui.view">
+            <field name="name">marketplace.account.search</field>
+            <field name="model">marketplace.account</field>
+            <field name="arch" type="xml">
+                  <search string="Marketplace Accounts">
+                        <field name="name" />
+                        <field name="marketplace_type" />
+                        <field name="seller_id" />   
+                  </search>
+            </field>
+      </record>
+
+      <!-- Action -->
+      <record id="marketplace_account_action" model="ir.actions.act_window">
+            <field name="name">Marketplace Accounts</field>
+            <field name="res_model">marketplace.account</field>
+            <field name="view_mode">list,kanban,form</field>
+            <field name="search_view_id" ref="marketplace_account_view_search" />
+            <field name="help" type="html">
+                  <p class="o_view_nocontent_smiling_face">
+                        Connect your first marketplace account
+                  </p>
+                  <p>
+                        Add Amazon, Flipkart, Meesho, Etsy or eBay seller accounts
+                        to sync orders, products and stock automatically.
+                  </p>
+            </field>
+      </record>
+</odoo>

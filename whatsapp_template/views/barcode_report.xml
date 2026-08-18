@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Paper Format for Customer Badge -->
+        <record id="paperformat_customer_membership_badge" model="report.paperformat">
+            <field name="name">Customer Membership Badge</field>
+            <field name="default" eval="False"/>
+            <field name="format">custom</field>
+            <field name="page_height">153</field>
+            <field name="page_width">243</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">0</field>
+            <field name="margin_bottom">0</field>
+            <field name="margin_left">0</field>
+            <field name="margin_right">0</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <!-- Report Action for Customer Badge -->
+        <record id="action_report_partner_badge" model="ir.actions.report">
+            <field name="name">Print Membership Badge</field>
+            <field name="model">res.partner</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">whatsapp_template.print_partner_badge</field>
+            <field name="report_file">whatsapp_template.print_partner_badge</field>
+            <field name="paperformat_id" ref="paperformat_customer_membership_badge"/>
+            <field name="print_report_name">'Membership Badge - %s' % (object.name).replace('/', '')</field>
+            <field name="binding_model_id" ref="base.model_res_partner"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <!-- Badge Template -->
+        <template id="print_partner_badge">
+            <t t-call="web.basic_layout">
+                <div class="page">
+                    <div class="oe_structure"></div>
+                    <t t-foreach="docs" t-as="partner">
+                        <div style="display: inline-block; page-break-inside: avoid; width: 243pt; height: 153pt; border: 1pt solid black; border-radius:8pt; margin:5pt; padding: 2pt;">
+                            <div class="oe_structure"></div>
+                            <table style="width: 100%; height: 100%; border-spacing: 4pt; border-collapse: separate;" class="table-borderless">
+                                <tr>
+                                    <td style="width: 33%;">
+                                        <table style="width: 100%; height: 100%; text-align: center;" class="table-borderless">
+                                            <t t-if="partner.company_id.logo">
+                                                <tr style="height:30%; padding-top: 4pt; padding-bottom: 2pt">
+                                                    <td>
+                                                        <img t-att-src="image_data_uri(partner.company_id.logo)" style="max-height: 40pt; max-width: 100%;" alt="Company Logo"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                            <tr style="height:70%;">
+                                                <td style="height: 100%; width: 100%; padding-top: 2pt; padding-bottom: 4pt;">
+                                                    <img t-att-src="image_data_uri(partner.image_1920)" style="max-height: 100pt; max-width: 100%;" alt="Customer Image"/>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td style="width:67%; height:100%; vertical-align: top;">
+                                        <table style="width: 100%; height: 100%; text-align: center;" class="table-borderless">
+                                            <tr><th><span style="font-size: 15pt;" t-out="partner.name"></span></th></tr>
+                                            <tr>
+                                                <td>
+                                                    <span style="font-size: 10pt; color: #0066cc; font-weight: bold;">MEMBER</span>
+                                                </td>
+                                            </tr>
+                                            <tr t-if="partner.membership_state">
+                                                <td>
+                                                    <span style="font-size: 9pt;" t-out="partner.membership_state.replace('_', ' ').title()"></span>
+                                                </td>
+                                            </tr>
+                                            <tr style="height: 100%;">
+                                                <td style="vertical-align: bottom; padding-bottom: 4pt;">
+                                                    <div t-if="partner.barcode" t-field="partner.barcode" t-options="{'widget': 'barcode', 'width': 600, 'height': 120, 'img_style': 'max-width:100%;', 'img_align': 'center'}"></div>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                            <div class="oe_structure"></div>
+                        </div>
+                    </t>
+                    <div class="oe_structure"></div>
+                </div>
+            </t>
+        </template>
+
+    </data>
+</odoo>

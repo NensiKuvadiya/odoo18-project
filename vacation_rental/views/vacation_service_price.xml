@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- List view -->
+    <record id="view_vacation_services_master_tree" model="ir.ui.view">
+        <field name="name">vacation.services.master.tree</field>
+        <field name="model">vacation.services.master</field>
+        <field name="arch" type="xml">
+            <list string="Parking Service">
+                <field name="name" />
+                <field name="service_type"/>
+                <field name="price"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form view -->
+    <record id="view_vacation_services_master_form" model="ir.ui.view">
+        <field name="name">vacation.services.master.form</field>
+        <field name="model">vacation.services.master</field>
+        <field name="arch" type="xml">
+            <form string="Parking Service">
+                <sheet>
+                    <group>
+                        <field name="name" />
+                        <field name="service_type" widget="radio"/>
+                        <field name="price"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- List view -->
+    <record id="view_vacation_rental_master_tree" model="ir.ui.view">
+        <field name="name">vacation.rental.master.tree</field>
+        <field name="model">vacation.rental.price</field>
+        <field name="arch" type="xml">
+            <list string="Rental Services">
+                <field name="rental_type"/>
+                <field name="price"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form view -->
+    <record id="view_vacation_rental_master_form" model="ir.ui.view">
+        <field name="name">vacation.rental.master.form</field>
+        <field name="model">vacation.rental.price</field>
+        <field name="arch" type="xml">
+            <form string="Rental Services">
+                <sheet>
+                    <group>
+                        <field name="rental_type"/>
+                        <field name="price"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action to open Services Master -->
+    <record id="action_vacation_services_master" model="ir.actions.act_window">
+        <field name="name">Parking Price</field>
+        <field name="res_model">vacation.services.master</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage all parking prices here.
+            </p>
+        </field>
+    </record>
+    <record id="action_vacation_rental_master" model="ir.actions.act_window">
+        <field name="name">Rental Price</field>
+        <field name="res_model">vacation.rental.price</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage all service rental here.
+            </p>
+        </field>
+    </record>
+
+</odoo>

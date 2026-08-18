@@ -1,0 +1,36 @@
+/* Hide the Refund button - Multiple selectors for better compatibility */
+
+/* Method 1: Hide by icon class */
+.pos .control-button .fa-undo,
+.pos .control-button i.fa-undo {
+    display: none !important;
+}
+
+/* Method 2: Hide by button title */
+.pos .control-button[title*="Refund"],
+.pos .control-button[title*="refund"] {
+    display: none !important;
+}
+
+/* Method 3: Hide by button text content */
+.pos .control-button:contains("Refund"),
+.pos .control-button:contains("refund") {
+    display: none !important;
+}
+
+/* Method 4: Hide the entire control button if it contains refund icon */
+.pos .control-button:has(.fa-undo) {
+    display: none !important;
+}
+
+/* Method 5: Hide by aria-label */
+.pos .control-button [aria-label*="Refund"],
+.pos .control-button [aria-label*="refund"] {
+    display: none !important;
+}
+
+/* Method 6: Hide by role and title combination */
+.pos .control-button [role="img"][title*="Refund"],
+.pos .control-button [role="img"][title*="refund"] {
+    display: none !important;
+}

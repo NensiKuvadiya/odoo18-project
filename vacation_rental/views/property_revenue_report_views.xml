@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--  Property Revenue Report Form View  -->
+    <record id="view_property_revenue_report_form" model="ir.ui.view">
+        <field name="name">vacation.property.revenue.report.form</field>
+        <field name="model">vacation.property.revenue.report</field>
+        <field name="arch" type="xml">
+            <form string="Property Revenue Report">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Property Revenue Report</h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="property_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="date_from"/>
+                        </group>
+                        <group>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <group string="Revenue Summary" class="mt-4">
+                        <group>
+                            <field name="booking_count" readonly="1"/>
+                            <field name="duration_label" readonly="1" string="Total Stay Duration"/>
+                        </group>
+                        <group>
+                            <field name="total_revenue" readonly="1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="average_booking_value" readonly="1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                    </group>
+                    <group string="Refund Summary" class="mt-2">
+                        <group>
+                            <field name="refund_count" readonly="1"/>
+                            <field name="total_refunded" readonly="1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                        <group>
+                            <field name="net_revenue" readonly="1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Reservations" name="reservations">
+                            <field name="reservation_line_ids" readonly="1">
+                                <list>
+                                    <field name="guest_name"/>
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                    <field name="duration_label" string="Stay Duration"/>
+                                    <field name="total_amount" sum="Total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="amount_paid" sum="Paid" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Refunds" name="refunds">
+                            <field name="refund_line_ids" readonly="1">
+                                <list decoration-success="state == 'paid'" decoration-info="state == 'confirmed'">
+                                    <field name="refund_name" string="Refund #"/>
+                                    <field name="reservation_name" string="Reservation #"/>
+                                    <field name="guest_name"/>
+                                    <field name="refund_date"/>
+                                    <field name="items_summary" string="Refunded Items"/>
+                                    <field name="reason"/>
+                                    <field name="total_refund_amount" sum="Total Refunded" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'paid'"
+                                           decoration-info="state == 'confirmed'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <footer>
+                    <button string="Print PDF" name="action_print_report" type="object" class="btn-primary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!--  Action to open Property Revenue Report Wizard  -->
+    <record id="action_property_revenue_report" model="ir.actions.act_window">
+        <field name="name">Revenue by Property</field>
+        <field name="res_model">vacation.property.revenue.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Generate Property Revenue Report</p>
+            <p>Select a property and date range to view revenue details.</p>
+        </field>
+    </record>
+
+    <record id="paperformat_property_revenew_custom" model="report.paperformat">
+        <field name="name">Property Revenew A4</field>
+        <field name="default">False</field>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line">False</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!--  PDF Report Action  -->
+    <record id="action_report_property_revenue" model="ir.actions.report">
+        <field name="name">Property Revenue Report</field>
+        <field name="model">vacation.property.revenue.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">vacation_rental.report_property_revenue_template</field>
+        <field name="report_file">vacation_rental.report_property_revenue_template</field>
+        <field name="print_report_name">'Property Revenue - %s' % (object.property_id.name)</field>
+        <field name="paperformat_id" ref="paperformat_property_revenew_custom"/>
+    </record>
+
+    <!--  PDF Template  -->
+    <template id="report_property_revenue_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <!-- Determine user language -->
+                <t t-set="is_dutch" t-value="request.env.user.lang == 'nl_NL'"/>
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <div class="col-6 text-right">
+                            <div style="margin-bottom: 20px;">
+                                <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)"
+                                     style="max-height: 120px; max-width: 220px;" alt="Company Logo"/>
+                            </div>
+                            <div>
+                                <strong><span t-field="o.company_id.name"/></strong>
+                                <br/>
+                                <span t-field="o.company_id.street"/>
+                                <br/>
+                                <span t-field="o.company_id.city"/>,
+                                <span t-field="o.company_id.zip"/>
+                                <br/>
+                                <span t-field="o.company_id.phone"/>
+                            </div>
+                        </div>
+
+                        <h2 class="text-center mb-4">
+                            <t t-if="is_dutch">Omzetrapport per accommodatie</t>
+                            <t t-else="">Property Revenue Report</t>
+                        </h2>
+                        <h4 class="text-center text-muted mb-2">
+                            <span t-field="o.property_id.name"/>
+                        </h4>
+                        <h5 class="text-center text-muted mb-4">
+                            <span t-esc="o.date_from.strftime('%d/%m/%Y') if o.date_from else ''"/>
+                            <t t-if="is_dutch"> tot </t><t t-else=""> to </t>
+                            <span t-esc="o.date_to.strftime('%d/%m/%Y') if o.date_to else ''"/>
+                        </h5>
+
+                        <!--  Summary Cards  -->
+                        <div class="row mt-4 mb-4">
+                            <div class="col-3 text-center"
+                                 style="background-color: #e8f4f8; padding: 15px; border-radius: 5px; margin-right: 10px;">
+                                <h6 style="color: #2c3e50; margin-bottom: 5px;">
+                                    <t t-if="is_dutch">Totaal boekingen</t><t t-else="">Total Bookings</t>
+                                </h6>
+                                <h3 style="color: #3498db; margin: 0;">
+                                    <span t-field="o.booking_count"/>
+                                </h3>
+                            </div>
+                            <div class="col-3 text-center"
+                                 style="background-color: #fef5e7; padding: 15px; border-radius: 5px; margin-right: 10px;">
+                                <h6 style="color: #2c3e50; margin-bottom: 5px;">
+                                    <t t-if="is_dutch">Totale duur</t><t t-else="">Total Duration</t>
+                                </h6>
+                                <h3 style="color: #f39c12; margin: 0;">
+                                    <span t-field="o.duration_label"/>
+                                </h3>
+                            </div>
+                            <div class="col-3 text-center"
+                                 style="background-color: #e8f8f5; padding: 15px; border-radius: 5px; margin-right: 10px;">
+                                <h6 style="color: #2c3e50; margin-bottom: 5px;">
+                                    <t t-if="is_dutch">Totale omzet</t><t t-else="">Total Revenue</t>
+                                </h6>
+                                <h3 style="color: #27ae60; margin: 0;">
+                                    <span t-field="o.total_revenue"/>
+                                </h3>
+                            </div>
+                            <div class="col-3 text-center"
+                                 style="background-color: #f4ecf7; padding: 15px; border-radius: 5px;">
+                                <h6 style="color: #2c3e50; margin-bottom: 5px;">
+                                    <t t-if="is_dutch">Gem. boeking</t><t t-else="">Avg Booking</t>
+                                </h6>
+                                <h3 style="color: #8e44ad; margin: 0;">
+                                    <span t-field="o.average_booking_value"/>
+                                </h3>
+                            </div>
+                        </div>
+
+                        <!--  Refund Summary Cards  -->
+                        <t t-if="o.refund_count > 0">
+                            <div class="row mb-4">
+                                <div class="col-4 text-center"
+                                     style="background-color: #fdecea; padding: 15px; border-radius: 5px; margin-right: 10px; border-left: 4px solid #e74c3c;">
+                                    <h6 style="color: #c0392b; margin-bottom: 5px;">
+                                        <t t-if="is_dutch">Totaal terugbetalingen</t><t t-else="">Total Refunds</t>
+                                    </h6>
+                                    <h3 style="color: #e74c3c; margin: 0;">
+                                        <span t-field="o.refund_count"/>
+                                    </h3>
+                                </div>
+                                <div class="col-4 text-center"
+                                     style="background-color: #fdecea; padding: 15px; border-radius: 5px; margin-right: 10px; border-left: 4px solid #e74c3c;">
+                                    <h6 style="color: #c0392b; margin-bottom: 5px;">
+                                        <t t-if="is_dutch">Totaal terugbetaald</t><t t-else="">Total Refunded</t>
+                                    </h6>
+                                    <h3 style="color: #e74c3c; margin: 0;">
+                                        - <span t-field="o.total_refunded"/>
+                                    </h3>
+                                </div>
+                                <div class="col-4 text-center"
+                                     style="background-color: #eafaf1; padding: 15px; border-radius: 5px; border-left: 4px solid #27ae60;">
+                                    <h6 style="color: #1e8449; margin-bottom: 5px;">
+                                        <t t-if="is_dutch">Netto-omzet</t><t t-else="">Net Revenue</t>
+                                    </h6>
+                                    <h3 style="color: #27ae60; margin: 0;">
+                                        <span t-field="o.net_revenue"/>
+                                    </h3>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!--  Reservations Table  -->
+                        <div class="row mt-5">
+                            <div class="col-12">
+                                <h5 style="border-bottom: 2px solid #3498db; padding-bottom: 5px; margin-bottom: 15px;">
+                                    <t t-if="is_dutch">Reserveringsdetails (actief in geselecteerde periode)</t>
+                                    <t t-else="">Reservation Details (Active during selected period)</t>
+                                </h5>
+                                <table class="table table-bordered table-sm">
+                                    <thead style="background-color: #3498db; color: white;">
+                                        <tr>
+                                            <th style="width: 22%; padding: 10px;">
+                                                <t t-if="is_dutch">Gastnaam</t><t t-else="">Guest Name</t>
+                                            </th>
+                                            <th style="width: 14%; padding: 10px;">
+                                                <t t-if="is_dutch">Aankomst</t><t t-else="">Check-in</t>
+                                            </th>
+                                            <th style="width: 14%; padding: 10px;">
+                                                <t t-if="is_dutch">Vertrek</t><t t-else="">Check-out</t>
+                                            </th>
+                                            <th style="width: 14%; padding: 10px;" class="text-center">
+                                                <t t-if="is_dutch">Verblijfsduur</t><t t-else="">Stay Duration</t>
+                                            </th>
+                                            <th style="width: 18%; padding: 10px;" class="text-right">
+                                                <t t-if="is_dutch">Totaalbedrag</t><t t-else="">Total Amount</t>
+                                            </th>
+                                            <th style="width: 18%; padding: 10px;" class="text-right">
+                                                <t t-if="is_dutch">Betaald bedrag</t><t t-else="">Amount Paid</t>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="o.reservation_line_ids" t-as="line">
+                                            <tr>
+                                                <td style="padding: 10px;">
+                                                    <span t-field="line.guest_name"/>
+                                                </td>
+                                                <td style="padding: 10px;">
+                                                    <span t-esc="line.date_from.strftime('%d/%m/%Y') if line.date_from else ''"/>
+                                                </td>
+                                                <td style="padding: 10px;">
+                                                    <span t-esc="line.date_to.strftime('%d/%m/%Y') if line.date_to else ''"/>
+                                                </td>
+                                                <td class="text-center" style="padding: 10px;">
+                                                    <strong style="color: #3498db;">
+                                                        <span t-field="line.duration_label"/>
+                                                    </strong>
+                                                </td>
+                                                <td class="text-right" style="padding: 10px;">
+                                                    <span t-field="line.total_amount"/>
+                                                </td>
+                                                <td class="text-right" style="padding: 10px;">
+                                                    <span t-field="line.amount_paid"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                    <tfoot style="background-color: #f8f9fa; font-weight: bold;">
+                                        <tr>
+                                            <td colspan="3" style="padding: 10px;">
+                                                <t t-if="is_dutch">TOTAAL</t><t t-else="">TOTAL</t>
+                                            </td>
+                                            <td class="text-center" style="padding: 10px;">
+                                                <span t-field="o.duration_label"/>
+                                            </td>
+                                            <td class="text-right" style="padding: 10px;">
+                                                <span t-field="o.total_revenue"/>
+                                            </td>
+                                            <td/>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+
+                                <!--  Info Note  -->
+                                <div style="background-color: #e8f4f8; padding: 10px; border-radius: 5px; margin-top: 15px;">
+                                    <p style="margin: 0; font-size: 12px; color: #2c3e50;">
+                                        <strong>
+                                            <t t-if="is_dutch">Opmerking:</t><t t-else="">Note:</t>
+                                        </strong>
+                                        <t t-if="is_dutch">
+                                            Dit rapport toont alle reserveringen die actief waren in de geselecteerde periode (
+                                            <span t-esc="o.date_from.strftime('%d/%m/%Y') if o.date_from else ''"/>
+                                            tot
+                                            <span t-esc="o.date_to.strftime('%d/%m/%Y') if o.date_to else ''"/>
+                                            ), ook als de reservering voor of na deze periode begon of eindigde.
+                                        </t>
+                                        <t t-else="">
+                                            This report shows all reservations that were active during the selected period (
+                                            <span t-esc="o.date_from.strftime('%d/%m/%Y') if o.date_from else ''"/>
+                                            to
+                                            <span t-esc="o.date_to.strftime('%d/%m/%Y') if o.date_to else ''"/>
+                                            ), even if the reservation started before or ended after this period.
+                                        </t>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--  Refunds Section  -->
+                        <t t-if="o.refund_line_ids">
+                            <div class="row mt-5">
+                                <div class="col-12">
+                                    <h5 style="border-bottom: 2px solid #e74c3c; padding-bottom: 5px; margin-bottom: 15px; color: #c0392b;">
+                                        <t t-if="is_dutch">Terugbetalingen (in geselecteerde periode)</t>
+                                        <t t-else="">Refunds (during selected period)</t>
+                                    </h5>
+                                    <table class="table table-bordered table-sm">
+                                        <thead style="background-color: #e74c3c; color: white;">
+                                            <tr>
+                                                <th style="width: 10%; padding: 10px;">
+                                                    <t t-if="is_dutch">Terugbet. #</t><t t-else="">Refund #</t>
+                                                </th>
+                                                <th style="width: 12%; padding: 10px;">
+                                                    <t t-if="is_dutch">Reserv. #</t><t t-else="">Reservation #</t>
+                                                </th>
+                                                <th style="width: 14%; padding: 10px;">
+                                                    <t t-if="is_dutch">Gastnaam</t><t t-else="">Guest Name</t>
+                                                </th>
+                                                <th style="width: 10%; padding: 10px;">
+                                                    <t t-if="is_dutch">Datum</t><t t-else="">Refund Date</t>
+                                                </th>
+                                                <th style="width: 24%; padding: 10px;">
+                                                    <t t-if="is_dutch">Terugbetaalde items</t><t t-else="">Refunded Items</t>
+                                                </th>
+                                                <th style="width: 16%; padding: 10px;">
+                                                    <t t-if="is_dutch">Reden</t><t t-else="">Reason</t>
+                                                </th>
+                                                <th style="width: 14%; padding: 10px;" class="text-right">
+                                                    <t t-if="is_dutch">Bedrag</t><t t-else="">Amount</t>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="o.refund_line_ids" t-as="rline">
+                                                <tr>
+                                                    <td style="padding: 10px;">
+                                                        <span t-field="rline.refund_name"/>
+                                                    </td>
+                                                    <td style="padding: 10px;">
+                                                        <span t-field="rline.reservation_name"/>
+                                                    </td>
+                                                    <td style="padding: 10px;">
+                                                        <span t-field="rline.guest_name"/>
+                                                    </td>
+                                                    <td style="padding: 10px;">
+                                                        <span t-esc="rline.refund_date.strftime('%d/%m/%Y') if rline.refund_date else ''"/>
+                                                    </td>
+                                                    <td style="padding: 10px; font-size: 11px; color: #c0392b;">
+                                                        <strong><span t-field="rline.items_summary"/></strong>
+                                                    </td>
+                                                    <td style="padding: 10px; font-size: 11px;">
+                                                        <span t-field="rline.reason"/>
+                                                    </td>
+                                                    <td class="text-right"
+                                                        style="padding: 10px; color: #c0392b; font-weight: bold;">
+                                                        - <span t-field="rline.total_refund_amount"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+
+                                    <!--  Totals OUTSIDE table  -->
+                                    <table class="table table-bordered table-sm" style="margin-top: 0;">
+                                        <tbody>
+                                            <tr style="background-color: #fdecea; font-weight: bold;">
+                                                <td colspan="6" style="padding: 10px;">
+                                                    <t t-if="is_dutch">TOTAAL TERUGBETAALD</t>
+                                                    <t t-else="">TOTAL REFUNDED</t>
+                                                </td>
+                                                <td class="text-right" style="padding: 10px; color: #c0392b;">
+                                                    - <span t-field="o.total_refunded"/>
+                                                </td>
+                                            </tr>
+                                            <tr style="background-color: #eafaf1; font-weight: bold;">
+                                                <td colspan="6" style="padding: 10px; color: #1e8449;">
+                                                    <t t-if="is_dutch">NETTO-OMZET (Omzet - Terugbetalingen)</t>
+                                                    <t t-else="">NET REVENUE (Revenue - Refunds)</t>
+                                                </td>
+                                                <td class="text-right"
+                                                    style="padding: 10px; color: #27ae60; font-size: 14px;">
+                                                    <span t-field="o.net_revenue"/>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

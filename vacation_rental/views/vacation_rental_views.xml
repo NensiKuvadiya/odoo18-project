@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Reservation Form View -->
+    <record id="view_vacation_reservation_form" model="ir.ui.view">
+        <field name="name">vacation.reservation.form</field>
+        <field name="model">vacation.reservation</field>
+        <field name="arch" type="xml">
+            <form string="Reservation">
+                <header>
+                    <!-- DRAFT STATE: Only Confirm + Cancel -->
+                    <button name="action_confirm" string="Confirm" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+
+                    <!-- RESERVED STATE: Register Payment (always), Deposit Paid (only after partial payment) -->
+                    <button name="action_register_payment" string="Register Payment"
+                            type="object" class="oe_highlight"
+                            invisible="state not in ['reserved', 'deposit_paid'] or amount_residual &lt;= 0"/>
+                    <button name="action_deposit_paid" string="Deposit Paid" type="object"
+                            class="oe_highlight"
+                            invisible="state != 'reserved' or amount_paid &lt;= 0"/>
+
+                    <!-- DEPOSIT PAID STATE: Set Fully Paid + Create Refund -->
+                    <button name="action_set_paid" string="Set Fully Paid" type="object"
+                            class="oe_highlight"
+                            invisible="state != 'deposit_paid' or amount_residual &gt; 0"/>
+
+                    <!-- Create Refund: ONLY when state=paid (fully paid, amount_residual=0, amount_paid>0) -->
+                    <!-- Create Refund: show when amount_paid > 0 (payment received) -->
+                    <button name="action_create_refund" string="Create Refund"
+                            type="object" class="btn-warning"
+                            invisible="state in ['draft', 'cancelled']"/>
+
+                    <!-- ALWAYS VISIBLE: Cancel, Print -->
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ['paid', 'cancelled']"/>
+                    <button name="action_print_receipt" string="Print Receipt" type="object"
+                            class="btn-primary"/>
+<!--                    <button name="action_print_invoice" string="Print Invoice"-->
+<!--                            type="object" class="btn-secondary"/>-->
+                    <field name="state" widget="statusbar" statusbar_visible="draft,reserved,deposit_paid,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_payments" type="object"
+                                class="oe_stat_button" icon="fa-money">
+                            <field name="payment_count" widget="statinfo" string="Payments"/>
+                        </button>
+                        <button name="action_view_refunds" type="object"
+                                class="oe_stat_button" icon="fa-undo">
+                            <field name="refund_count" widget="statinfo" string="Refunds"/>
+                        </button>
+                        <button name="action_print_receipt" type="object" class="oe_stat_button" icon="fa-print">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Print</span>
+                                <span class="o_stat_text">Receipt</span>
+                            </div>
+                        </button>
+                        <button name="action_print_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o" style="color: #007bff;">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Print</span>
+                                <span class="o_stat_text">Invoice</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="active" invisible="1"/>
+                            <field name="guest_name" required="1"
+                                   widget="res_partner_many2one"
+                                   options="{'create': True, 'create_edit': True}"/>
+                            <field name="phone" placeholder="+31 6 12345678"/>
+                            <field name="date_reservation"/>
+                        </group>
+                        <group>
+                            <field name="booking_type" widget="radio"/>
+                            <field name="available_house_ids" invisible="1"/>
+                            <field name="available_camping_ids" invisible="1"/>
+                            <field name="house_id" string="House" invisible="booking_type != 'house'" domain="[('id', 'in', available_house_ids)]" widget="many2many_tags"/>
+                            <field name="camping_id" string="Camping Spot" invisible="booking_type != 'camping'" domain="[('id', 'in', available_camping_ids)]" widget="many2many_tags"/>
+                            <field name="walk_in_id" string="Walk-in Spot" invisible="booking_type != 'walk_in'" widget="many2many_tags"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Stay Details">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="duration_label" readonly="1" string="Stay Duration"/>
+<!--                            <field name="nights" readonly="1" invisible="nights == 0"/>-->
+                            <field name="duration_multiplier" readonly="1" invisible="1"/>
+                        </group>
+                        <group string="Guests">
+                            <field name="adults"/>
+                            <field name="children"/>
+                            <field name="total_guests" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Services" name="services">
+                            <group>
+                                <group string="Parking">
+                                    <field name="parking_car"/>
+                                    <field name="parking_bus"/>
+                                </group>
+                                <group string="Rentals">
+                                    <field name="rental_table"/>
+                                    <field name="rental_chairs"/>
+                                    <field name="rental_bbq_small"/>
+                                    <field name="rental_bbq_large"/>
+                                </group>
+                                <group string="Early Check-in / Late Check-out" invisible="booking_type == 'walk_in'">
+                                    <field name="early_late_type"/>
+
+                                    <!-- Early Check-in: show when 'early_checkin' OR 'both' -->
+                                    <field name="early_checkin_datetime"
+                                           invisible="early_late_type not in ('early_checkin', 'both')"/>
+                                    <field name="early_checkin_price"
+                                           invisible="early_late_type not in ('early_checkin', 'both')"/>
+
+                                    <!-- Late Check-out: show when 'late_checkout' OR 'both' -->
+                                    <field name="late_checkout_datetime"
+                                           invisible="early_late_type not in ('late_checkout', 'both')"/>
+                                    <field name="late_checkout_price"
+                                           invisible="early_late_type not in ('late_checkout', 'both')"/>
+                                </group>
+                                <group string="Other">
+                                    <field name="other_services"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Pricing" name="pricing">
+                            <group>
+                                <group string="Base Charges">
+                                    <field name="house_price" readonly="1" widget="monetary"/>
+                                    <field name="adult_price" readonly="1" widget="monetary"/>
+                                    <field name="children_price" readonly="1" widget="monetary"/>
+                                    <field name="services_price" readonly="1" widget="monetary"/>
+                                </group>
+                                <group string="Total">
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="subtotal" readonly="1" widget="monetary"/>
+                                    <field name="total_late_price" readonly="1" class="oe_subtotal_footer_separator"
+                                           widget="monetary" invisible="not early_late_type"/>
+                                    <field name="total_amount" readonly="1" class="oe_subtotal_footer_separator"
+                                           widget="monetary"/>
+                                </group>
+                            </group>
+
+                            <group string="Payment Status">
+                                <group>
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="amount_paid" readonly="1" widget="monetary"
+                                           string="Customer Paid"/>
+                                    <field name="total_change_given" readonly="1" widget="monetary" />
+                                    <field name="amount_residual" readonly="1" widget="monetary"
+                                           string="Amount Due"
+                                           class="oe_subtotal_footer_separator"/>
+                                    <field name="amount_refunded" readonly="1" widget="monetary"
+                                           string="Company Refunded to Customer"
+                                           invisible="amount_refunded == 0"/>
+                                    <field name="net_amount_after_refund" string="Net Amount After Refund" invisible="amount_refunded == 0"/>
+                                    <field name="payment_state" widget="badge"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Additional notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Reservation List View -->
+    <record id="view_vacation_reservation_tree" model="ir.ui.view">
+        <field name="name">vacation.reservation.tree</field>
+        <field name="model">vacation.reservation</field>
+        <field name="arch" type="xml">
+            <list string="Reservations" decoration-success="state == 'paid'"
+                  decoration-warning="state == 'deposit_paid'"
+                  decoration-info="state == 'reserved'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="active" invisible="1"/>
+                <field name="date_reservation"/>
+                <field name="guest_name"/>
+                <field name="phone"/>
+                <field name="booking_type" optional="hide"/>
+                <field name="property_display" string="Property" widget="badge"/>
+
+<!--                <field name="house_id" string="Property" widget="many2many_tags"/>-->
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="total_guests"/>
+                <field name="total_amount" sum="total"/>
+                <field name="amount_paid" sum="paid"/>
+                <field name="amount_residual" sum="due"/>
+                <field name="payment_state" widget="badge"
+                       decoration-success="payment_state == 'paid'"
+                       decoration-warning="payment_state == 'partial'"
+                       decoration-danger="payment_state == 'not_paid'"
+                       decoration-info="payment_state == 'overpaid'"/>
+                <field name="state"
+                       decoration-success="state == 'paid'"
+                       decoration-warning="state == 'deposit_paid'"
+                       decoration-info="state == 'reserved'"
+                       decoration-danger="state == 'cancelled'"
+                       widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Reservation Calendar View - Enhanced with Property Info -->
+    <record id="view_vacation_reservation_calendar" model="ir.ui.view">
+        <field name="name">vacation.reservation.calendar</field>
+        <field name="model">vacation.reservation</field>
+        <field name="arch" type="xml">
+            <calendar string="Reservations"
+                      edit="false"
+                      delete="false"
+                      date_start="date_from"
+                      date_stop="date_to"
+                      color="property_name"
+                      mode="month"
+                      quick_create="1"
+                      quick_create_view_id="%(view_vacation_reservation_form)s"
+                      event_open_popup="0"
+                      create="1"
+                      hide_time="true">
+                <field name="name"/>
+                <field name="guest_name"/>
+                <field name="property_name"/>
+                <field name="booking_type"/>
+                <field name="state"/>
+                <field name="payment_state"/>
+                <field name="total_amount"/>
+                <field name="amount_paid"/>
+                <field name="total_guests"/>
+                <field name="notes"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- Reservation Search View -->
+    <record id="view_vacation_reservation_search" model="ir.ui.view">
+        <field name="name">vacation.reservation.search</field>
+        <field name="model">vacation.reservation</field>
+        <field name="arch" type="xml">
+            <search string="Search Reservations">
+                <!-- Search Fields -->
+                <field name="guest_name"/>
+                <field name="name" string="Reservation Number"/>
+                <field name="phone"/>
+                <field name="house_id" string="Property"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+
+                <!-- Status Filters -->
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Reserved" name="reserved" domain="[('state', '=', 'reserved')]"/>
+                <filter string="Deposit Paid" name="deposit_paid" domain="[('state', '=', 'deposit_paid')]"/>
+                <filter string="Fully Paid" name="paid" domain="[('state', '=', 'paid')]"/>
+                <filter string="Cancelled" name="cancelled" domain="[('state', '=', 'cancelled')]"/>
+
+                <separator/>
+                <!-- Archive Filters -->
+                <filter string="Archived" name="archived" domain="[('active', '=', False)]"/>
+                <filter string="Active" name="active_filter" domain="[('active', '=', True)]"/>
+
+                <!-- Group By -->
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Property" name="group_house" context="{'group_by': 'house_id'}"/>
+                    <filter string="Check-in Date" name="group_date_from" context="{'group_by': 'date_from'}"/>
+                    <filter string="Booking Type" name="group_booking_type" context="{'group_by': 'booking_type'}"/>
+                    <filter string="Active Status" name="group_active" context="{'group_by': 'active'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <!-- Reservation Kanban View -->
+    <record id="view_vacation_reservation_kanban" model="ir.ui.view">
+        <field name="name">vacation.reservation.kanban</field>
+        <field name="model">vacation.reservation</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column"
+                    sample="1" quick_create="false">
+                <field name="name"/>
+                <field name="guest_name"/>
+                <field name="phone"/>
+                <field name="booking_type"/>
+                <field name="house_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="total_guests"/>
+                <field name="total_amount"/>
+                <field name="amount_paid"/>
+                <field name="amount_residual"/>
+                <field name="payment_state"/>
+                <field name="state"/>
+                <field name="color"/>
+                <progressbar field="state"
+                             colors='{"paid": "success", "deposit_paid": "warning", "reserved": "info", "cancelled": "danger"}'/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_card oe_kanban_global_click {{record.state.raw_value == 'cancelled' ? 'o_kanban_record_muted' : ''}}">
+                            <div class="oe_kanban_content">
+                                <!-- Header -->
+                                <div class="o_kanban_record_top">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title">
+                                            <field name="name"/>
+                                        </strong>
+                                        <div class="o_kanban_record_subtitle">
+                                            <i class="fa fa-user"/>
+                                            <field name="guest_name"/>
+                                        </div>
+                                    </div>
+                                    <div class="o_kanban_record_title">
+                                        <field name="state" widget="label_selection"
+                                               options="{'classes': {'draft': 'default', 'reserved': 'info', 'deposit_paid': 'warning', 'paid': 'success', 'cancelled': 'danger'}}"/>
+                                    </div>
+                                </div>
+
+                                <!-- Body -->
+                                <div class="o_kanban_record_body">
+                                    <div class="row mb-2">
+                                        <div class="col-12">
+                                            <i class="fa fa-phone"/>
+                                            <field name="phone"/>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-2">
+                                        <div class="col-12">
+                                            <i class="fa fa-home"/>
+                                            <field name="house_id"/>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-2">
+                                        <div class="col-6">
+                                            <i class="fa fa-calendar-check-o"/>
+                                            <field name="date_from"/>
+                                        </div>
+                                        <div class="col-6">
+                                            <i class="fa fa-calendar-times-o"/>
+                                            <field name="date_to"/>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-2">
+                                        <div class="col-12">
+                                            <i class="fa fa-users"/>
+                                            <field name="total_guests"/>
+                                            guests
+                                        </div>
+                                    </div>
+
+                                    <!-- Payment Status Section -->
+                                    <div class="row mt-2 pt-2" style="border-top: 1px solid #e0e0e0;">
+                                        <div class="col-12">
+                                            <div class="mb-1">
+                                                <strong>Payment Status:</strong>
+                                                <field name="payment_state" widget="badge"
+                                                       class="float-right"
+                                                       decoration-success="payment_state == 'paid'"
+                                                       decoration-warning="payment_state == 'partial'"
+                                                       decoration-danger="payment_state == 'not_paid'"
+                                                       decoration-info="payment_state == 'overpaid'"/>
+                                            </div>
+                                            <div class="small">
+                                                <div>Paid:
+                                                    <strong>
+                                                        <field name="amount_paid"/>
+                                                    </strong>
+                                                </div>
+                                                <div>Due:
+                                                    <strong>
+                                                        <field name="amount_residual"/>
+                                                    </strong>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Footer -->
+                                <div class="o_kanban_record_bottom mt-2 pt-2" style="border-top: 1px solid #e0e0e0;">
+                                    <div class="oe_kanban_bottom_left">
+                                        <strong>Total:
+                                            <field name="total_amount"/>
+                                        </strong>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right">
+                                        <t t-if="record.amount_residual.raw_value &gt; 0">
+                                            <span class="badge badge-warning">
+                                                <i class="fa fa-exclamation-triangle"/>
+                                                Due:
+                                                <field name="amount_residual"/>
+                                            </span>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="badge badge-success">
+                                                <i class="fa fa-check"/>
+                                                Paid
+                                            </span>
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Reservation Action -->
+    <record id="action_vacation_reservation" model="ir.actions.act_window">
+        <field name="name">Reservations</field>
+        <field name="res_model">vacation.reservation</field>
+        <field name="view_mode">calendar,kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new reservation
+            </p>
+            <p>
+                Click the create button to make a new reservation for a property (house or camping spot).
+            </p>
+        </field>
+    </record>
+
+    <!-- Server Action: Generate Revenue Report from Selected Reservations -->
+    <record id="action_generate_revenue_from_reservations" model="ir.actions.server">
+        <field name="name">Generate Revenue Report by Property</field>
+        <field name="model_id" ref="model_vacation_reservation"/>
+        <field name="binding_model_id" ref="model_vacation_reservation"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+# Get selected reservations
+if not records:
+    raise UserError("Please select at least one reservation!")
+
+# Get all unique properties from selected reservations
+properties = set()
+for res in records:
+    if res.house_id:
+        properties.add(res.house_id.id)
+    elif res.camping_id:
+        properties.add(res.camping_id.id)
+
+if not properties:
+    raise UserError("Selected reservations have no property assigned!")
+
+if len(properties) > 1:
+    raise UserError("Please select reservations from only ONE property at a time!")
+
+# Get the property
+property_id = list(properties)[0]
+
+# Get date range
+date_from = min(records.mapped('date_from'))
+date_to = max(records.mapped('date_to'))
+
+# Create revenue report
+revenue_report = env['vacation.property.revenue.report'].create({
+    'property_id': property_id,
+    'date_from': date_from,
+    'date_to': date_to
+})
+
+# Auto-download PDF
+action = revenue_report.action_print_report()
+        </field>
+    </record>
+
+</odoo>

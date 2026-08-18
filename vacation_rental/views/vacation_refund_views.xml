@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- REFUND FORM VIEW - Updated with 75/25 split -->
+    <record id="view_vacation_refund_form" model="ir.ui.view">
+        <field name="name">vacation.refund.form</field>
+        <field name="model">vacation.refund</field>
+        <field name="arch" type="xml">
+            <form string="Refund">
+                <header>
+                    <button name="action_confirm" string="Confirm Refund"
+                            type="object" class="oe_highlight"
+                            invisible="state != 'draft'"
+                            confirm="Are you sure? This will cancel the reservation and process the 75% refund."/>
+
+                    <button name="action_register_refund_payment"
+                            string="💳 Process Refund Payment"
+                            type="object" class="btn-primary"
+                            invisible="state != 'confirmed'"/>
+
+                    <button name="action_print_refund_receipt" string="Print Receipt"
+                            type="object" class="btn-secondary"
+                            invisible="state in ['draft', 'cancelled']"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ['confirmed', 'paid', 'cancelled']"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,paid"/>
+                </header>
+
+                <sheet>
+                    <!-- Hidden technical fields -->
+                    <field name="account_move_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+
+                    <!-- Smart buttons -->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_refund_payments" type="object" class="oe_stat_button" icon="fa-reply"
+                                invisible="refund_payment_count == 0">
+                            <field name="refund_payment_count" widget="statinfo" string="Refund Paid"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+
+                    <group>
+                        <group string="Refund Information">
+                            <field name="reservation_id" readonly="1"
+                                   options="{'no_create': True}"/>
+                            <field name="guest_name" readonly="1"/>
+                            <field name="phone" readonly="1"/>
+                            <field name="refund_date" readonly="state != 'draft'"/>
+                        </group>
+
+                        <group string="Refund Calculation">
+                            <field name="amount_paid_by_customer" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   string="Amount Paid by Customer"/>
+                            <field name="refund_amount_to_customer" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   string="💵 Refund to Customer (75%)"
+                                   class="oe_subtotal_footer_separator"/>
+                            <field name="admin_cost_kept" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   string="🏦 Administration Cost (25%)"/>
+                        </group>
+                    </group>
+
+                    <group string="Original Reservation Summary">
+                        <group>
+                            <field name="reservation_total" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   string="Reservation Total"/>
+                            <field name="amount_paid" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   string="Customer Paid"/>
+                            <field name="amount_residual" readonly="1" widget="monetary"
+                                   options="{'currency_field': 'currency_id'}"
+                                   string="Amount Due"/>
+                        </group>
+                    </group>
+
+                    <group string="Reason for Cancellation">
+                        <field name="reason" nolabel="1"
+                               placeholder="e.g., Customer cancelled, change of plans, etc."
+                               readonly="state != 'draft'"/>
+                    </group>
+
+                    <div class="alert alert-info mt-2" role="alert" style="margin-bottom: 0;">
+                        <i class="fa fa-info-circle"/>
+                        <strong>Refund Policy:</strong> Upon cancellation, 75% of the paid amount will be refunded to the customer.
+                        25% will be retained as administration cost (annuleringskosten).
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- REFUND LIST VIEW -->
+    <record id="view_vacation_refund_tree" model="ir.ui.view">
+        <field name="name">vacation.refund.tree</field>
+        <field name="model">vacation.refund</field>
+        <field name="arch" type="xml">
+            <list string="Refunds"
+                  decoration-success="state == 'paid'"
+                  decoration-info="state == 'confirmed'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="refund_date"/>
+                <field name="reservation_id"/>
+                <field name="guest_name"/>
+                <field name="amount_paid_by_customer" widget="monetary"/>
+                <field name="refund_amount_to_customer" widget="monetary"/>
+                <field name="admin_cost_kept" widget="monetary"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'paid'"
+                       decoration-info="state == 'confirmed'"
+                       decoration-warning="state == 'draft'"
+                       decoration-danger="state == 'cancelled'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- REFUND SEARCH VIEW -->
+    <record id="view_vacation_refund_search" model="ir.ui.view">
+        <field name="name">vacation.refund.search</field>
+        <field name="model">vacation.refund</field>
+        <field name="arch" type="xml">
+            <search string="Search Refunds">
+                <field name="name" string="Refund Number"/>
+                <field name="reservation_id"/>
+                <field name="guest_name"/>
+                <filter string="Draft"     name="draft"     domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Paid"      name="paid"      domain="[('state', '=', 'paid')]"/>
+                <filter string="Today"     name="today"     domain="[('refund_date', '=', context_today())]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status"       name="group_state"       context="{'group_by': 'state'}"/>
+                    <filter string="Refund Date"  name="group_date"        context="{'group_by': 'refund_date'}"/>
+                    <filter string="Reservation"  name="group_reservation" context="{'group_by': 'reservation_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- REFUND ACTION -->
+    <record id="action_vacation_refund" model="ir.actions.act_window">
+        <field name="name">Refunds</field>
+        <field name="res_model">vacation.refund</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No refunds yet</p>
+            <p>When a customer cancels, create a refund from the reservation.
+            The system will automatically calculate 75% refund to customer and 25% administration cost kept by company.</p>
+        </field>
+    </record>
+
+</odoo>

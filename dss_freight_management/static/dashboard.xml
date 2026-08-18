@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+    <t t-name="shipping_system.Dashboard" owl="1">
+        <div class="o_freight_dashboard">
+            <!-- Header -->
+            <div class="dashboard-header">
+                <div class="container-fluid">
+                    <h3 class="fw-bold mb-1" style="color: #2d3748; font-size: 1.5rem;">
+                        <i class="fa fa-th-large me-2"/>
+                        Freight Management Dashboard
+                    </h3>
+                    <p class="text-muted mb-0" style="font-size: 0.875rem;">Real-time overview</p>
+                </div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div class="dashboard-content">
+                <div class="container-fluid">
+                    <!-- Row 1 - Main Cards -->
+                    <div class="row g-4 mb-4">
+                        <!-- Air Warehouse -->
+                        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6">
+                            <div class="dashboard-card" t-on-click="() => this.onCardClick('air_warehouse')">
+                                <div class="card-icon-wrapper">
+                                    <img src="/shipping_system/static/src/img/air_warehouse.png"
+                                         alt="Air Warehouse"
+                                         class="card-icon-img"/>
+                                </div>
+                                <h6 class="card-label">Air Warehouse</h6>
+                                <h2 class="card-value" t-esc="state.data.air_warehouse"/>
+                            </div>
+                        </div>
+
+                        <!-- Air Shipped -->
+                        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6">
+                            <div class="dashboard-card" t-on-click="() => this.onCardClick('air_shipped')">
+                                <div class="card-icon-wrapper">
+                                    <img src="/shipping_system/static/src/img/air_shipped.png"
+                                         alt="Air Shipped"
+                                         class="card-icon-img"/>
+                                </div>
+                                <h6 class="card-label">Air Shipped</h6>
+                                <h2 class="card-value" t-esc="state.data.air_shipped"/>
+                            </div>
+                        </div>
+
+                        <!-- Ocean Warehouse -->
+                        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6">
+                            <div class="dashboard-card" t-on-click="() => this.onCardClick('ocean_warehouse')">
+                                <div class="card-icon-wrapper">
+                                    <img src="/shipping_system/static/src/img/ocean_warehouse.png"
+                                         alt="Ocean Warehouse"
+                                         class="card-icon-img"/>
+                                </div>
+                                <h6 class="card-label">Ocean Warehouse</h6>
+                                <h2 class="card-value" t-esc="state.data.ocean_warehouse"/>
+                            </div>
+                        </div>
+
+                        <!-- Ocean Shipped -->
+                        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6">
+                            <div class="dashboard-card" t-on-click="() => this.onCardClick('ocean_shipped')">
+                                <div class="card-icon-wrapper">
+                                    <img src="/shipping_system/static/src/img/ocean_shipped.png"
+                                         alt="Ocean Shipped"
+                                         class="card-icon-img"/>
+                                </div>
+                                <h6 class="card-label">Ocean Shipped</h6>
+                                <h2 class="card-value" t-esc="state.data.ocean_shipped"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2 - Secondary Cards -->
+                    <div class="row g-4 mb-4">
+                        <!-- On Hold -->
+                        <div class="col-xl-4 col-lg-4 col-md-6">
+                            <div class="dashboard-card" t-on-click="() => this.onCardClick('on_hold')">
+                                <div class="card-icon-wrapper">
+                                    <img src="/shipping_system/static/src/img/on_hold.png"
+                                         alt="On Hold Warehouse"
+                                         class="card-icon-img"/>
+                                </div>
+                                <h6 class="card-label">On Hold Warehouse</h6>
+                                <h2 class="card-value" t-esc="state.data.on_hold"/>
+                            </div>
+                        </div>
+
+                        <!-- Manifests -->
+                        <div class="col-xl-4 col-lg-4 col-md-6">
+                            <div class="dashboard-card" t-on-click="() => this.onCardClick('manifests')">
+                                <div class="card-icon-wrapper">
+                                    <img src="/shipping_system/static/src/img/manifests.png"
+                                         alt="Manifests"
+                                         class="card-icon-img"/>
+                                </div>
+                                <h6 class="card-label">Manifests</h6>
+                                <h2 class="card-value" t-esc="state.data.manifests"/>
+                            </div>
+                        </div>
+
+                        <!-- All Packages -->
+                        <div class="col-xl-4 col-lg-4 col-md-6">
+                            <div class="dashboard-card" t-on-click="() => this.onCardClick('all_packages')">
+                                <div class="card-icon-wrapper">
+                                    <img src="/shipping_system/static/src/img/packages.png"
+                                         alt="Packages"
+                                         class="card-icon-img"/>
+                                </div>
+                                <h6 class="card-label">Packages</h6>
+                                <h2 class="card-value" t-esc="state.data.total_packages"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Styles -->
+        <style>
+            /* Main Container */
+            .o_freight_dashboard {
+                background: #e2e8f0;
+                min-height: 100vh;
+                padding: 0;
+            }
+
+            /* Header */
+            .dashboard-header {
+                background: white;
+                padding: 20px 24px;
+                border-bottom: 1px solid #cbd5e0;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+
+            /* Content Area */
+            .dashboard-content {
+                padding: 24px;
+                overflow-y: auto;
+                max-height: calc(100vh - 88px);
+            }
+
+            /* Custom Scrollbar */
+            .dashboard-content::-webkit-scrollbar {
+                width: 8px;
+            }
+
+            .dashboard-content::-webkit-scrollbar-track {
+                background: #edf2f7;
+                border-radius: 10px;
+            }
+
+            .dashboard-content::-webkit-scrollbar-thumb {
+                background: #a0aec0;
+                border-radius: 10px;
+            }
+
+            .dashboard-content::-webkit-scrollbar-thumb:hover {
+                background: #718096;
+            }
+
+            /* Dashboard Card */
+            .dashboard-card {
+                background: white;
+                border-radius: 16px;
+                padding: 28px 20px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                cursor: pointer;
+                transition: all 0.3s ease;
+                text-align: center;
+                min-height: 200px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .dashboard-card:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+            }
+
+            /* Icon Wrapper - Round Shape */
+            .card-icon-wrapper {
+                width: 100px;
+                height: 100px;
+                background: #f7fafc;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 16px;
+                overflow: hidden;
+                transition: transform 0.3s ease;
+            }
+
+            .dashboard-card:hover .card-icon-wrapper {
+                transform: scale(1.1);
+            }
+
+            /* Icon Image */
+            .card-icon-img {
+                width: 70px;
+                height: 70px;
+                object-fit: contain;
+            }
+
+            /* Card Label */
+            .card-label {
+                font-size: 1rem;
+                font-weight: 600;
+                color: #2d3748;
+                margin: 12px 0 8px 0;
+                line-height: 1.3;
+            }
+
+            /* Card Value */
+            .card-value {
+                font-size: 2.25rem;
+                font-weight: 700;
+                color: #1a202c;
+                margin: 0;
+                line-height: 1;
+            }
+
+            /* Grid Spacing */
+            .g-4 {
+                --bs-gutter-x: 1.5rem;
+                --bs-gutter-y: 1.5rem;
+            }
+
+            /* Animations */
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .dashboard-card {
+                animation: fadeIn 0.5s ease-out;
+            }
+
+            /* Stagger Animation Delays */
+            .row > div:nth-child(1) .dashboard-card { animation-delay: 0.05s; }
+            .row > div:nth-child(2) .dashboard-card { animation-delay: 0.1s; }
+            .row > div:nth-child(3) .dashboard-card { animation-delay: 0.15s; }
+            .row > div:nth-child(4) .dashboard-card { animation-delay: 0.2s; }
+
+            /* Responsive */
+            @media (max-width: 768px) {
+                .dashboard-card {
+                    min-height: 180px;
+                    padding: 24px 16px;
+                }
+
+                .card-icon-wrapper {
+                    width: 80px;
+                    height: 80px;
+                }
+
+                .card-icon-img {
+                    width: 60px;
+                    height: 60px;
+                }
+
+                .card-value {
+                    font-size: 2rem;
+                }
+            }
+        </style>
+    </t>
+</templates>

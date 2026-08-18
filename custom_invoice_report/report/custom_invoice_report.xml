@@ -1,0 +1,553 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ══ PAPER FORMAT ══ -->
+        <record id="sh_rr_paperformat_inv" model="report.paperformat">
+            <field name="name">Custom Invoice Report Format</field>
+            <field name="default" eval="False"/>
+            <field name="format">custom</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">0</field>
+            <field name="margin_bottom">0</field>
+            <field name="margin_left">0</field>
+            <field name="margin_right">0</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <!-- ══ REPORT ACTION ══ -->
+        <record id="custom_account_invoices" model="ir.actions.report">
+            <field name="name">Invoice Report</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">custom_invoice_report.report_invoice_custom</field>
+            <field name="report_file">custom_invoice_report.report_invoice_custom</field>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="sh_rr_paperformat_inv"/>
+        </record>
+
+        <!-- ══ WRAPPER TEMPLATE ══ -->
+        <template id="report_invoice_custom">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-set="lang" t-value="o.partner_id.lang or 'en_US'"/>
+                    <t t-call="custom_invoice_report.report_invoice_custom_document" t-lang="lang"/>
+                </t>
+            </t>
+        </template>
+
+        <!-- ══ DOCUMENT TEMPLATE ══ -->
+        <template id="report_invoice_custom_document">
+            <t t-set="o" t-value="o.with_context(lang=lang)"/>
+            <head>
+                <meta charset="utf-8"/>
+                <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+            </head>
+
+            <style type="text/css">
+                * {
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                    box-sizing: border-box;
+                    margin: 0; padding: 0;
+                }
+                html, body {
+                    font-family: 'Cambria', 'DejaVu Serif', Georgia, serif;
+                    font-size: 13px;
+                    color: #2b2b2b;
+                    background: #fff;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                }
+
+                /* ══ HEADER ══ */
+                .hdr-outer {
+                    position: fixed;
+                    top: 0; left: 0;
+                    width: 100%;
+                    height: 115px;
+                    z-index: 1000;
+                    overflow: hidden;
+                }
+                .hdr-outer svg.hdr-bg {
+                    position: absolute; top: 0; left: 0;
+                    width: 100%; height: 100%; display: block;
+                }
+                .hdr-content-row {
+                    position: absolute; top: 0; left: 0;
+                    width: 100%; height: 100%;
+                    display: table; table-layout: fixed;
+                }
+                .hdr-left {
+                    display: table-cell; width: 52%;
+                    vertical-align: middle;
+                    padding: 16px 10px 16px 20px;
+                }
+                .hdr-right {
+                    display: table-cell; width: 48%;
+                    vertical-align: middle; text-align: right;
+                    padding: 16px 24px 16px 10px;
+                }
+                .hdr-logo-wrap { display: inline-block; vertical-align: middle; }
+                .hdr-logo-wrap img {
+                    height: 75px;
+                    width: 400px;
+                    object-fit: contain;
+                    object-position: left center;
+                    display: block;
+                    background: transparent !important;
+                    mix-blend-mode: multiply;
+                }
+                .hdr-invoice-label {
+                    color: #ffffff;
+                    font-family: 'Cambria', 'DejaVu Serif', Georgia, serif;
+                    font-size: 58px; font-weight: bold;
+                    text-transform: uppercase; letter-spacing: 5px;
+                    line-height: 1; display: block;
+                }
+
+                /* ══ ADDRESS STRIP ══
+                   Each item = 1 full block line (display:block)
+                   4 items → 4 lines, tight spacing
+                */
+                .addr-strip-fixed {
+                    position: fixed;
+                    top: 115px; left: 0;
+                    width: 100%;
+                    z-index: 999;
+                    background: #ffffff;
+                    padding: 4px 22px 5px 22px;
+                }
+                .addr-item {
+                    display: block;           /* ONE item per line */
+                    font-size: 12px;
+                    color: #2b2b2b;
+                    font-family: 'Cambria', 'DejaVu Serif', Georgia, serif;
+                    line-height: 1.55;
+                    margin-bottom: 1px;
+                    white-space: nowrap;
+                    overflow: hidden;
+                }
+                .addr-item:last-child { margin-bottom: 0; }
+                .addr-svg-icon {
+                    display: inline-block;
+                    width: 13px; height: 13px;
+                    margin-right: 5px;
+                    vertical-align: middle;
+                }
+                .addr-item b {
+                    color: #1a1a1a; font-size: 12px; font-weight: bold;
+                }
+
+                /* ══ INVOICE META ══ */
+                .inv-to-lbl {
+                    font-weight: bold; font-size: 12px; color: #2b2b2b;
+                    text-transform: uppercase; letter-spacing: 0.5px;
+                    margin-bottom: 4px;
+                    font-family: 'Cambria', 'DejaVu Serif', Georgia, serif;
+                }
+                .p-name {
+                    font-size: 14px; font-weight: bold; color: #1a1a1a;
+                    margin-bottom: 2px;
+                    font-family: 'Cambria', 'DejaVu Serif', Georgia, serif;
+                }
+                .p-addr { font-size: 11.5px; color: #444; line-height: 1.7; }
+                .m-row { margin-bottom: 5px; }
+                .m-key { font-weight: bold; font-size: 11.5px; color: #1a1a1a; }
+                .m-val { font-size: 11.5px; color: #1a1a1a; }
+
+                /* ══ ITEM TABLE ══ */
+                .it { width: 100%; border-collapse: collapse; }
+                .it thead th {
+                    background: #4a4a4a !important; color: #ffffff !important;
+                    padding: 12px 14px; font-size: 12px; font-weight: bold;
+                    font-style: italic; text-align: left;
+                    font-family: 'Cambria', 'DejaVu Serif', Georgia, serif;
+                    letter-spacing: 0.3px;
+                }
+                .it thead th.r { text-align: right; }
+                .it thead th.c { text-align: center; }
+                .it tbody tr { border-bottom: 2px solid #c8c8c8; }
+                .it tbody tr.ev { background: #ffffff !important; }
+                .it tbody td {
+                    padding: 14px 14px; font-size: 11.5px; color: #2b2b2b;
+                    vertical-align: middle;
+                    font-family: 'Cambria', 'DejaVu Serif', Georgia, serif;
+                }
+                .it tbody td.r { text-align: right; }
+                .it tbody td.c { text-align: center; }
+                .pn { font-weight: bold; color: #1a1a1a; font-size: 12px; font-family: 'Cambria', 'DejaVu Serif', Georgia, serif; }
+                .pd { font-size: 10.5px; color: #555; margin-top: 3px; font-style: italic; font-family: 'Cambria', 'DejaVu Serif', Georgia, serif; }
+
+                /* ══ PAYMENT + TOTALS ══ */
+                .pay-hdr { font-weight: bold; font-size: 13px; color: #1a1a1a; border-bottom: 2px solid #8B7545; padding-bottom: 4px; margin-bottom: 8px; font-family: 'Cambria', 'DejaVu Serif', Georgia, serif; width: 200px; }
+                .bk { font-size: 11px; color: #444; line-height: 1.9; margin-bottom: 2px; }
+                .bnm { font-weight: bold; color: #1a1a1a; font-size: 12px; font-family: 'Cambria', 'DejaVu Serif', Georgia, serif; }
+                .sl { color: #2b2b2b; font-weight: bold; text-align: left; padding: 5px 8px; font-size: 12px; font-family: 'Cambria', 'DejaVu Serif', Georgia, serif; }
+                .sv { color: #1a1a1a; font-weight: bold; text-align: right; padding: 5px 8px; font-size: 12px; font-family: 'Cambria', 'DejaVu Serif', Georgia, serif; }
+
+                /* ══ FOOTER ══ */
+                .ftr-outer { position: fixed; bottom: 0; left: 0; width: 100%; height: 150px; z-index: 1000; overflow: hidden; }
+                .ftr-outer svg.ftr-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+                .ftr-content-row { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; display: table; table-layout: fixed; }
+                .ftr-left { display: table-cell; width: 50%; vertical-align: bottom; padding: 0 8px 14px 18px; color: #ffffff; }
+                .ftr-bank-name { font-size: 11px; font-weight: bold; color: #ffffff; display: block; margin-bottom: 4px; }
+                .ftr-bank-row { font-size: 9.5px; color: #dddddd; display: block; line-height: 1.65; }
+                .ftr-right { display: table-cell; width: 50%; vertical-align: bottom; padding: 0; text-align: right; color: #ffffff; }
+                .ftr-right-inner { display: block; height: 33px; line-height: 33px; padding: 0 18px 0 10px; white-space: nowrap; overflow: hidden; text-align: right; }
+                .ftr-website { font-size: 13px; font-weight: bold; color: #ffffff; text-decoration: none; vertical-align: middle; margin-right: 8px; }
+                .soc-box { display: inline-block; background: #ffffff !important; color: #8B7545; font-weight: bold; font-size: 10px; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 3px; margin-left: 4px; vertical-align: middle; text-decoration: none; }
+            </style>
+
+            <!-- ══ HEADER ══ -->
+            <div class="hdr-outer">
+                <svg class="hdr-bg" width="1000" height="250" viewBox="0 0 1000 250"
+                     preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect y="45" width="550" height="160" fill="#2D2D2D"/>
+                    <path d="M420 250L580 0H1000V250H420Z" fill="#C0C0C0"/>
+                    <path d="M445 235L580 0H1000V235H445Z" fill="url(#hdr_gold)"/>
+                    <defs>
+                        <linearGradient id="hdr_gold" x1="445" y1="117.5" x2="1000" y2="117.5" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#A68D59"/>
+                            <stop offset="0.5" stop-color="#B89F6B"/>
+                            <stop offset="1" stop-color="#917A48"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="hdr-content-row">
+                    <div class="hdr-left">
+                        <t t-if="o.company_id.logo">
+                            <span class="hdr-logo-wrap">
+                                <img t-att-src="image_data_uri(o.company_id.logo)"/>
+                            </span>
+                        </t>
+                    </div>
+                    <div class="hdr-right">
+                        <span class="hdr-invoice-label">INVOICE</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ ADDRESS STRIP: each item = 1 separate line ══ -->
+            <div class="addr-strip-fixed">
+
+                <!-- Line 1: Address -->
+                <t t-if="o.company_id.street">
+                    <span class="addr-item">
+                        <svg class="addr-svg-icon" viewBox="0 0 24 24" fill="#2b2b2b" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                        </svg>
+                        <t t-esc="o.company_id.street"/>
+                        <t t-if="o.company_id.street2">, <t t-esc="o.company_id.street2"/></t>
+                        <t t-if="o.company_id.city">, <t t-esc="o.company_id.city"/></t>
+                        <t t-if="o.company_id.state_id">, <t t-esc="o.company_id.state_id.name"/></t>
+                        <t t-if="o.company_id.country_id"> - <t t-esc="o.company_id.country_id.name"/></t>
+                    </span>
+                </t>
+
+                <!-- Line 2: Email -->
+                <t t-if="o.company_id.email">
+                    <span class="addr-item">
+                        <svg class="addr-svg-icon" viewBox="0 0 24 24" fill="#2b2b2b" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                        </svg>
+                        <t t-esc="o.company_id.email"/>
+                    </span>
+                </t>
+
+                <!-- Line 3: Phone -->
+                <t t-if="o.company_id.phone">
+                    <span class="addr-item">
+                        <svg class="addr-svg-icon" viewBox="0 0 24 24" fill="#2b2b2b" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                        </svg>
+                        <t t-esc="o.company_id.phone"/>
+                        <t t-if="o.company_id.mobile"> | <t t-esc="o.company_id.mobile"/></t>
+                    </span>
+                </t>
+
+                <!-- Line 4: VAT -->
+                <t t-if="o.company_id.vat">
+                    <span class="addr-item">
+                        <svg class="addr-svg-icon" viewBox="0 0 24 24" fill="#2b2b2b" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/>
+                        </svg>
+                        <t t-esc="o.company_id.vat"/>
+                    </span>
+                </t>
+
+            </div>
+
+            <!-- ══ FOOTER ══ -->
+            <div class="ftr-outer">
+                <svg class="ftr-bg" width="1000" height="200" viewBox="0 0 1000 200"
+                     preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 0V200H450L0 0Z" fill="#2D2D2D"/>
+                    <path d="M420 200L470 140H1000V200H420Z" fill="url(#ftr_gold)"/>
+                    <defs>
+                        <linearGradient id="ftr_gold" x1="420" y1="170" x2="1000" y2="170" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#A68D59"/>
+                            <stop offset="0.5" stop-color="#B89F6B"/>
+                            <stop offset="1" stop-color="#917A48"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="ftr-content-row">
+                    <div class="ftr-left">
+                        <t t-set="comp" t-value="o.company_id"/>
+                        <!-- Bank Name -->
+                        <t t-if="comp.bank_name">
+                            <span class="ftr-bank-name">
+                                <t t-esc="comp.bank_name"/>
+                            </span>
+                        </t>
+                        <t t-if="comp.ifsc_code_ids">
+                            <t t-foreach="comp.ifsc_code_ids" t-as="ifsc">
+                                <t t-if="ifsc.sh_currency_id">
+                                    <span class="ftr-bank-row">
+                                        <t t-esc="ifsc.sh_currency_id.name"/>
+                                        <t t-esc="ifsc.name"/>
+                                    </span>
+                                </t>
+                            </t>
+                        </t>
+                    </div>
+                    <div class="ftr-right">
+                        <div class="ftr-right-inner">
+                            <t t-if="comp.website">
+                                <a t-att-href="comp.website" class="ftr-website"><t t-esc="comp.website"/></a>
+                            </t>
+                            <t t-if="'social_facebook' in comp._fields and comp.social_facebook">
+                                <a t-att-href="comp.social_facebook" class="soc-box">f</a>
+                            </t>
+                            <t t-if="'social_instagram' in comp._fields and comp.social_instagram">
+                                <a t-att-href="comp.social_instagram" class="soc-box">in</a>
+                            </t>
+                            <t t-if="'social_twitter' in comp._fields and comp.social_twitter">
+                                <a t-att-href="comp.social_twitter" class="soc-box">tw</a>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ MAIN CONTENT ══
+                 header(115) + 4 lines addr-strip(~82px) = 200px top padding
+            ══ -->
+            <div style="padding: 200px 22px 160px 22px;">
+
+                <!-- INVOICE META -->
+                <table width="100%" cellspacing="0" cellpadding="0"
+                       style="border-collapse:collapse; border-bottom:2px solid #bbbbbb; margin-bottom:10px;">
+                    <tr>
+                        <td style="padding:14px 0; vertical-align:top; width:57%;">
+                            <div class="inv-to-lbl">Invoice to:</div>
+                            <div class="p-name">
+                                <t t-esc="o.partner_id.name"/>
+                                <t t-if="o.partner_id.vat">
+                                    <span style="font-size:11px; font-weight:normal; color:#555; margin-left:8px;">
+                                       - <t t-esc="o.partner_id.vat"/>
+                                    </span>
+                                </t>
+
+                            </div>
+                            <div class="p-addr">
+                                <t t-if="o.partner_id.street"><t t-esc="o.partner_id.street"/><br/></t>
+                                <t t-if="o.partner_id.street2"><t t-esc="o.partner_id.street2"/><br/></t>
+                                <t t-if="o.partner_id.city">
+                                    <t t-esc="o.partner_id.city"/>
+                                    <t t-if="o.partner_id.state_id">, <t t-esc="o.partner_id.state_id.name"/></t>
+                                    <br/>
+                                </t>
+                                <t t-if="o.partner_id.country_id"><t t-esc="o.partner_id.country_id.name"/><br/></t>
+                                <t t-if="o.partner_id.phone">Phone: <t t-esc="o.partner_id.phone"/><br/></t>
+                                <t t-if="o.partner_id.email">Email: <t t-esc="o.partner_id.email"/></t>
+                            </div>
+                        </td>
+                        <td style="padding:10px 0; vertical-align:top; width:43%; text-align:right;">
+                            <div class="m-row">
+                                <span class="m-key">Invoice #&#160;</span>
+                                <span class="m-val"><t t-esc="o.name"/></span>
+                            </div>
+                            <div class="m-row">
+                                <span class="m-key">Invoice Date:&#160;</span>
+                                <span class="m-val"><t t-esc="o.invoice_date" t-options='{"widget": "date"}'/></span>
+                            </div>
+                            <t t-if="o.invoice_date_due">
+                                <div class="m-row">
+                                    <span class="m-key">Due Date:&#160;</span>
+                                    <span class="m-val"><t t-esc="o.invoice_date_due" t-options='{"widget": "date"}'/></span>
+                                </div>
+                            </t>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- ITEM TABLE -->
+                <table class="it" cellspacing="0" cellpadding="0">
+                    <thead>
+                        <tr>
+                            <th style="width:35%;">Description</th>
+                            <th class="c" style="width:12%;">Quantity</th>
+                            <th class="c" style="width:10%;">Discount</th>
+                            <th class="r" style="width:14%;">Unit Price</th>
+                            <th class="c" style="width:12%;">Taxes</th>
+                            <th class="r" style="width:17%;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="o.invoice_line_ids" t-as="line">
+                            <t t-if="line.display_type == 'line_section'">
+                                <tr>
+                                    <td colspan="6" style="font-weight:bold; font-size:12px; background:#f0f0f0 !important; padding:8px 14px;">
+                                        <t t-esc="line.name"/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <t t-elif="line.display_type == 'line_note'">
+                                <tr>
+                                    <td colspan="6" style="font-size:11px; color:#666; font-style:italic; padding:6px 14px;">
+                                        <t t-esc="line.name"/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <t t-else="">
+                                <tr t-att-class="'ev' if line_even else ''">
+                                    <td>
+                                        <div class="pn">
+                                            <t t-if="line.product_id">
+                                                <t t-if="line.product_id.default_code">
+                                                    [<t t-esc="line.product_id.default_code"/>]&#160;
+                                                </t>
+                                                <t t-esc="line.product_id.name"/>
+                                            </t>
+                                            <t t-else="">
+                                                <t t-esc="line.name"/>
+                                            </t>
+                                        </div>
+                                        <t t-if="line.product_id and line.product_id.description_sale">
+                                            <div class="pd">
+                                                <t t-esc="line.product_id.description_sale"/>
+                                            </div>
+                                        </t>
+                                    </td>
+                                    <td class="c">
+                                        <t t-esc="'%g' % line.quantity"/>
+                                        <t t-if="line.product_uom_id">&#160;<span style="font-size:10px; color:#666;"><t t-esc="line.product_uom_id.name"/></span></t>
+                                    </td>
+                                    <td class="c">
+                                        <t t-if="line.discount">
+                                            <t t-esc="'%g' % line.discount"/>%
+                                        </t>
+                                        <t t-else="">
+                                            <span style="color:#aaa;">—</span>
+                                        </t>
+                                    </td>
+                                    <td class="r"><t t-esc="o.currency_id.symbol"/>&#160;<t t-esc="'%.2f' % line.price_unit"/></td>
+                                    <td class="c">
+                                        <t t-if="line.tax_ids">
+                                            <t t-foreach="line.tax_ids" t-as="tax">
+                                                <span style="font-size:10px; white-space:nowrap;"><t t-esc="tax.name"/></span>
+                                                <t t-if="not tax_last"><br/></t>
+                                            </t>
+                                        </t>
+                                        <t t-else=""><span style="color:#aaa;">—</span></t>
+                                    </td>
+                                    <td class="r"><t t-esc="o.currency_id.symbol"/>&#160;<t t-esc="'%.2f' % line.price_subtotal"/></td>
+                                </tr>
+                            </t>
+                        </t>
+                    </tbody>
+                </table>
+
+                <!-- PAYMENT INFO + TOTALS -->
+                <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; margin-top:8px;">
+                    <tr>
+                        <td style="width:50%; padding:12px 0; vertical-align:top;">
+                            <t t-if="o.payment_reference">
+                                <div style="margin-top:6px; font-size:13px; color:#444;">
+                                    <span style="font-weight:bold;">Payment Communication:</span>&#160;<t
+                                        t-esc="o.payment_reference"/>
+                                </div>
+                            </t>
+                        </td>
+                        <td style="width:50%; padding:12px 0; vertical-align:top;">
+                            <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+                                <tr>
+                                    <td class="sl">Sub Total:</td>
+                                    <td class="sv"><t t-esc="o.currency_id.symbol"/>&#160;<t t-esc="'%.2f' % o.amount_untaxed"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="sl">Tax (<t t-esc="', '.join(o.invoice_line_ids.mapped('tax_ids').mapped('name'))"/>):</td>
+                                    <td class="sv"><t t-esc="o.currency_id.symbol"/>&#160;<t t-esc="'%.2f' % o.amount_tax"/></td>
+                                </tr>
+                                <tr style="border-top:2px solid #1c1c1c;">
+                                    <td class="sl" style="padding-top:8px; font-size:13px; color:#111;">Total:</td>
+                                    <td class="sv" style="padding-top:8px; font-size:13px; color:#111;">
+                                        <t t-esc="o.currency_id.symbol"/>&#160;<t t-esc="'%.2f' % o.amount_total"/>
+                                    </td>
+                                </tr>
+
+                                <!-- Payments made -->
+                                <t t-foreach="o.line_ids.filtered(lambda l: l.account_id.account_type == 'asset_receivable' and l.amount_residual != l.amount_currency)"
+                                   t-as="pline">
+                                    <tr>
+                                        <td class="sl" style="color:#444; font-size:13px;">
+                                            Paid on <t t-esc="pline.date" t-options='{"widget": "date"}'/>:
+                                        </td>
+                                        <td class="sv" style="color:#444; font-size:11px;">
+                                            <t t-esc="o.currency_id.symbol"/>&#160;<t
+                                                t-esc="'%.2f' % abs(pline.amount_currency - pline.amount_residual)"/>
+                                        </td>
+                                    </tr>
+                                </t>
+
+                                <!-- Amount Due -->
+                                <t t-if="o.amount_residual > 0">
+                                    <tr style="border-top:2px solid #8B7545;">
+                                        <td class="sl"
+                                            style="padding-top:8px; font-size:13px; color:#8B7545; font-weight:bold;">
+                                            Amount Due:
+                                        </td>
+                                        <td class="sv"
+                                            style="padding-top:8px; font-size:13px; color:#8B7545; font-weight:bold;">
+                                            <t t-esc="o.currency_id.symbol"/>&#160;<t
+                                                t-esc="'%.2f' % o.amount_residual"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- TERMS AND CONDITIONS -->
+                <div style="border-top:1px solid #d0d0d0; margin-top:10px; padding-top:8px;">
+                    <div style="font-weight:bold; font-size:13px; color:#1a1a1a; margin-bottom:4px; font-family:'Cambria','DejaVu Serif',Georgia,serif;">
+                        Terms &amp; Conditions
+                    </div>
+                    <div style="font-size:11px; color:#555; line-height:1.6; font-family:'Cambria','DejaVu Serif',Georgia,serif;">
+                        <t t-if="o.narration"><t t-out="o.narration"/></t>
+                        <t t-else=""><span style="color:#aaa; font-style:italic;">No terms specified.</span></t>
+                    </div>
+                </div>
+
+                <!-- AUTHORISED SIGNATURE -->
+                <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; margin-top:16px;">
+                    <tr>
+                        <td style="text-align:right; padding-top:4px;">
+                            <span style="display:inline-block; width:170px; border-top:2px solid #555; margin-bottom:4px;"/>
+                            <span style="font-size:11px; color:#444; display:block; font-style:italic; text-align:center; width:170px; margin:0 0 0 auto; font-family:'Cambria','DejaVu Serif',Georgia,serif;">
+                                Authorised Sign
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+
+            </div>
+        </template>
+    </data>
+</odoo>

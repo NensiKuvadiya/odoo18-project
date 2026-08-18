@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Ship Package Wizard Form View -->
+        <record id="view_ship_package_wizard_form" model="ir.ui.view">
+            <field name="name">ship.package.wizard.form</field>
+            <field name="model">ship.package.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Ship Packages">
+                    <group>
+                        <group>
+                            <field name="package_ids" widget="many2many_tags" readonly="1"/>
+                            <field name="carrier_type"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <field name="create_new_shipment"/>
+                    </group>
+                    
+                    <group invisible="not create_new_shipment">
+                        <group string="New Shipment Details">
+                            <field name="shipment_date"/>
+                            <field name="supplier_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    
+                    <group invisible="create_new_shipment">
+                        <group string="Existing Shipment">
+                            <field name="shipment_id" 
+                                   options="{'no_create': True}"
+                                   domain="[('state', '=', 'draft'), ('carrier_type', '=', carrier_type)]"/>
+                        </group>
+                    </group>
+                    
+                    <separator string="Pallet Assignment (Optional)"/>
+                    
+                    <group>
+                        <field name="create_new_pallet"/>
+                    </group>
+                    
+                    <group invisible="not create_new_pallet">
+                        <group string="New Pallet">
+                            <field name="pallet_number"/>
+                        </group>
+                    </group>
+                    
+                    <group invisible="create_new_pallet or not shipment_id">
+                        <group string="Existing Pallet">
+                            <field name="pallet_id" 
+                                   options="{'no_create': True}"
+                                   domain="[('shipment_id', '=', shipment_id)]"/>
+                        </group>
+                    </group>
+                    
+                    <footer>
+                        <button string="Submit" name="action_ship_packages" 
+                                type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+    </data>
+</odoo>

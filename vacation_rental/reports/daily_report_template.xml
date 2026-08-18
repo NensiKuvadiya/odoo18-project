@@ -1,0 +1,553 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_daily_report_custom" model="report.paperformat">
+        <field name="name">Daily report A4</field>
+        <field name="default">False</field>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line">False</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- Report Action -->
+    <record id="action_report_daily_cash" model="ir.actions.report">
+        <field name="name">Daily Cash Report</field>
+        <field name="model">vacation.daily.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">vacation_rental.report_daily_cash_register</field>
+        <field name="report_file">vacation_rental.report_daily_cash_register</field>
+        <field name="binding_model_id" ref="model_vacation_daily_report"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Daily Report - %s' % (object.report_date)</field>
+        <field name="paperformat_id" ref="paperformat_daily_report_custom"/>
+    </record>
+
+    <!-- Report Template -->
+    <template id="report_daily_cash_register">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <!-- Determine user language once, reuse via t-set -->
+                <t t-set="is_dutch" t-value="request.env.user.lang == 'nl_NL'"/>
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <div class="col-6 text-right">
+                            <!-- Company Logo -->
+                            <div style="margin-bottom: 20px;">
+                                <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)"
+                                     style="max-height: 120px; max-width: 220px;" alt="Company Logo"/>
+                            </div>
+                            <div>
+                                <strong>
+                                    <span t-field="o.company_id.name"/>
+                                </strong>
+                                <br/>
+                                <span t-field="o.company_id.street"/>
+                                <br/>
+                                <span t-field="o.company_id.city"/>,
+                                <span t-field="o.company_id.zip"/>
+                                <br/>
+                                <span t-field="o.company_id.phone"/>
+                            </div>
+                        </div>
+
+                        <!-- Header Section -->
+                        <div class="row mb-4">
+                            <div class="col-12 text-center">
+                                <h2 class="mb-2" style="color: #2c3e50; font-weight: bold;">
+                                    <t t-if="is_dutch">DAGELIJKS KASREGISTER RAPPORT</t>
+                                    <t t-else="">DAILY CASH REGISTER REPORT</t>
+                                </h2>
+                                <h4 class="text-muted">
+                                    <span t-field="o.report_date" t-options='{"widget": "date"}'/>
+                                </h4>
+                                <p style="color: #7f8c8d; font-size: 14px;">
+                                    <t t-if="is_dutch">Rapportnummer:</t>
+                                    <t t-else="">Report Number:</t>
+                                    <strong>
+                                        <span t-field="o.name"/>
+                                    </strong>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Status Badge -->
+                        <div class="row mb-3">
+                            <div class="col-12 text-center">
+                                <span t-if="o.state == 'draft'" class="badge badge-secondary"
+                                      style="font-size: 14px; padding: 8px 20px;">
+                                    <i class="fa fa-file-o"/>
+                                    <t t-if="is_dutch">CONCEPT</t>
+                                    <t t-else="">DRAFT</t>
+                                </span>
+                                <span t-if="o.state == 'confirmed'" class="badge badge-success"
+                                      style="font-size: 14px; padding: 8px 20px;">
+                                    <i class="fa fa-check-circle"/>
+                                    <t t-if="is_dutch">BEVESTIGD</t>
+                                    <t t-else="">CONFIRMED</t>
+                                </span>
+                                <span t-if="o.state == 'closed'" class="badge badge-primary"
+                                      style="font-size: 14px; padding: 8px 20px;">
+                                    <i class="fa fa-lock"/>
+                                    <t t-if="is_dutch">GESLOTEN</t>
+                                    <t t-else="">CLOSED</t>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Revenue Summary and Statistics -->
+                        <div class="row mt-4 mb-4"
+                             style="background-color: #f8f9fa; padding: 20px; border-radius: 5px;">
+                            <div class="col-6">
+                                <h5 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 5px; margin-bottom: 15px;">
+                                    <i class="fa fa-bar-chart"/>
+                                    <t t-if="is_dutch">Omzetoverzicht</t>
+                                    <t t-else="">Revenue Summary</t>
+                                </h5>
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td style="width: 60%;">
+                                            <strong>
+                                                <t t-if="is_dutch">Ontvangen bedrag:</t>
+                                                <t t-else="">Amount Collected:</t>
+                                            </strong>
+                                        </td>
+                                        <td class="text-right">
+                                            <strong>
+                                                <span t-field="o.amount_collected"
+                                                      t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                    <t t-if="o.amount_refunded_today &gt; 0">
+                                        <tr>
+                                            <td>
+                                                <t t-if="is_dutch">Terugbetalingen:</t>
+                                                <t t-else="">Refunds Paid:</t>
+                                            </td>
+                                            <td class="text-right" style="color: #c0392b;">-
+                                                <span t-field="o.amount_refunded_today"
+                                                      t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <t t-if="o.total_change_today &gt; 0">
+                                        <tr style="background-color: #fff9e6;">
+                                            <td style="color: #e67e22;">
+                                                <strong>
+                                                    <t t-if="is_dutch">Wisselgeld teruggegeven:</t>
+                                                    <t t-else="">Change Returned:</t>
+                                                </strong>
+                                            </td>
+                                            <td class="text-right" style="color: #e67e22;">
+                                                -
+                                                <strong>
+                                                    <span t-field="o.total_change_today"
+                                                          t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                </strong>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <tr>
+                                        <td>
+                                            <strong>
+                                                <t t-if="is_dutch">Dagelijkse omzet:</t>
+                                                <t t-else="">Daily Revenue:</t>
+                                            </strong>
+                                        </td>
+                                        <td class="text-right">
+                                            <strong>
+                                                <span t-field="o.daily_revenue"
+                                                      t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <t t-if="is_dutch">Totale uitgaven:</t>
+                                            <t t-else="">Total Expenses:</t>
+                                        </td>
+                                        <td class="text-right">
+                                            <span t-field="o.total_expenses"
+                                                  t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <strong>
+                                                <t t-if="is_dutch">Kassaldo:</t>
+                                                <t t-else="">Cash Balance:</t>
+                                            </strong>
+                                        </td>
+                                        <td class="text-right">
+                                            <strong>
+                                                <span t-field="o.cash_balance"
+                                                      t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <t t-if="is_dutch">Kas te houden:</t>
+                                            <t t-else="">Cash to Leave:</t>
+                                        </td>
+                                        <td class="text-right">
+                                            <span t-field="o.cash_to_leave"
+                                                  t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                    <tr style="border-top: 2px solid #3498db; background-color: #e8f4f8;">
+                                        <td>
+                                            <strong>
+                                                <t t-if="is_dutch">Kas te storten:</t>
+                                                <t t-else="">Cash to Close/Deposit:</t>
+                                            </strong>
+                                        </td>
+                                        <td class="text-right">
+                                            <strong>
+                                                <span t-field="o.cash_to_close"
+                                                      t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <h5 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 5px; margin-bottom: 15px;">
+                                    <i class="fa fa-info-circle"/>
+                                    <t t-if="is_dutch">Statistieken</t>
+                                    <t t-else="">Statistics</t>
+                                </h5>
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td style="width: 60%;">
+                                            <strong>
+                                                <t t-if="is_dutch">Totaal reserveringen:</t>
+                                                <t t-else="">Total Reservations:</t>
+                                            </strong>
+                                        </td>
+                                        <td class="text-right">
+                                            <span class="badge badge-info" style="font-size: 18px; padding: 8px 15px;">
+                                                <span t-field="o.reservation_count"/>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <strong>
+                                                <t t-if="is_dutch">Rapportstatus:</t>
+                                                <t t-else="">Report Status:</t>
+                                            </strong>
+                                        </td>
+                                        <td class="text-right">
+                                            <span t-if="o.state == 'draft'" class="badge badge-secondary">
+                                                <t t-if="is_dutch">Concept</t>
+                                                <t t-else="">Draft</t>
+                                            </span>
+                                            <span t-if="o.state == 'confirmed'" class="badge badge-success">
+                                                <t t-if="is_dutch">Bevestigd</t>
+                                                <t t-else="">Confirmed</t>
+                                            </span>
+                                            <span t-if="o.state == 'closed'" class="badge badge-primary">
+                                                <t t-if="is_dutch">Gesloten</t>
+                                                <t t-else="">Closed</t>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Expenses Breakdown -->
+                        <t t-if="o.expense_line_ids">
+                            <div class="row mb-4 mt-3">
+                                <div class="col-12">
+                                    <h5 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 5px; margin-bottom: 15px;">
+                                        <i class="fa fa-credit-card"/>
+                                        <t t-if="is_dutch">Uitgavenoverzicht</t>
+                                        <t t-else="">Expenses Breakdown</t>
+                                    </h5>
+                                    <table class="table table-bordered table-sm">
+                                        <thead style="background-color: #3498db;">
+                                            <tr>
+                                                <th style="width: 20%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Categorie</t>
+                                                    <t t-else="">Category</t>
+                                                </th>
+                                                <th style="width: 30%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Omschrijving</t>
+                                                    <t t-else="">Description</t>
+                                                </th>
+                                                <th style="width: 20%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Bedrag</t>
+                                                    <t t-else="">Amount</t>
+                                                </th>
+                                                <th style="width: 30%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Opmerkingen</t>
+                                                    <t t-else="">Notes</t>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="o.expense_line_ids" t-as="expense">
+                                                <tr>
+                                                    <td style="padding-left: 20px;">
+                                                        <span t-field="expense.category"/>
+                                                    </td>
+                                                    <td style="padding-left: 20px;">
+                                                        <span t-field="expense.description"/>
+                                                    </td>
+                                                    <td style="padding-left: 20px;">
+                                                        <span t-field="expense.amount"
+                                                              t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                    </td>
+                                                    <td style="padding-left: 20px;">
+                                                        <span t-field="expense.notes"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                        <tfoot style="background-color: #f8f9fa; font-weight: bold;">
+                                            <tr>
+                                                <td colspan="2" style="padding-left: 20px;">
+                                                    <t t-if="is_dutch">Totale uitgaven:</t>
+                                                    <t t-else="">Total Expenses:</t>
+                                                </td>
+                                                <td style="padding-left: 20px;">
+                                                    <strong>
+                                                        <t t-esc="'%.2f' % sum(o.expense_line_ids.mapped('amount'))"/>
+                                                    </strong>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- Active Reservations -->
+                        <t t-if="o.reservation_ids">
+                            <div class="row mb-4 mt-3">
+                                <div class="col-12">
+                                    <h5 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 5px; margin-bottom: 15px;">
+                                        <i class="fa fa-calendar-check-o"/>
+                                        <t t-if="is_dutch">Actieve Reserveringen</t>
+                                        <t t-else="">Active Reservations</t>
+                                    </h5>
+                                    <table class="table table-bordered table-sm">
+                                        <thead style="background-color: #3498db;">
+                                            <tr>
+                                                <th style="width: 8%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Nummer</t>
+                                                    <t t-else="">Number</t>
+                                                </th>
+                                                <th style="width: 13%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Gast</t>
+                                                    <t t-else="">Guest</t>
+                                                </th>
+                                                <th style="width: 10%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Type</t>
+                                                    <t t-else="">Type</t>
+                                                </th>
+                                                <th style="width: 12%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Accommodatie</t>
+                                                    <t t-else="">Property</t>
+                                                </th>
+                                                <th style="width: 9%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Aankomst</t>
+                                                    <t t-else="">Check-in</t>
+                                                </th>
+                                                <th style="width: 9%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Vertrek</t>
+                                                    <t t-else="">Check-out</t>
+                                                </th>
+                                                <th style="width: 11%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Totaalbedrag</t>
+                                                    <t t-else="">Total Amount</t>
+                                                </th>
+                                                <th style="width: 11%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Betaald</t>
+                                                    <t t-else="">Paid</t>
+                                                </th>
+                                                <th style="width: 11%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Openstaand</t>
+                                                    <t t-else="">Balance Due</t>
+                                                </th>
+                                                <th style="width: 6%; padding-left: 20px; color: white;">
+                                                    <t t-if="is_dutch">Status</t>
+                                                    <t t-else="">Status</t>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="o.reservation_ids" t-as="res">
+                                                <tr>
+                                                    <td style="padding-left: 20px;">
+                                                        <strong>
+                                                            <span t-field="res.name"/>
+                                                        </strong>
+                                                    </td>
+                                                    <td style="padding-left: 20px;">
+                                                        <span t-field="res.guest_name"/>
+                                                        <t t-if="res.phone">
+                                                            (<span t-esc="res.phone"/>)
+                                                        </t>
+                                                    </td>
+                                                    <td style="padding-left: 20px;">
+                                                        <span t-if="res.booking_type == 'house'"
+                                                              class="badge badge-primary">
+                                                            <t t-if="is_dutch">Huis</t>
+                                                            <t t-else="">House</t>
+                                                        </span>
+                                                        <span t-if="res.booking_type == 'camping'"
+                                                              class="badge badge-success">
+                                                            <t t-if="is_dutch">Camping</t>
+                                                            <t t-else="">Camping</t>
+                                                        </span>
+                                                        <span t-if="res.booking_type == 'walk_in'"
+                                                              class="badge badge-info">
+                                                            <t t-if="is_dutch">Inloop</t>
+                                                            <t t-else="">Walk-in</t>
+                                                        </span>
+                                                    </td>
+                                                    <td style="padding-left: 20px;">
+                                                        <span t-field="res.property_name"/>
+                                                    </td>
+                                                    <td style="padding-left: 20px;">
+                                                        <span t-field="res.date_from" t-options='{"widget": "date"}'/>
+                                                    </td>
+                                                    <td style="padding-left: 20px;">
+                                                        <span t-field="res.date_to" t-options='{"widget": "date"}'/>
+                                                    </td>
+                                                    <td style="padding-left: 20px;">
+                                                        <span t-field="res.total_amount"
+                                                              t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                    </td>
+                                                    <td style="padding-left: 20px;">
+                                                        <span t-field="res.amount_paid"
+                                                              t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                    </td>
+                                                    <td style="padding-left: 20px;">
+                                                        <span t-field="res.amount_residual"
+                                                              t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                    </td>
+                                                    <td style="padding-left: 20px;">
+                                                        <span t-if="res.state == 'draft'" class="badge badge-secondary">
+                                                            <t t-if="is_dutch">Concept</t>
+                                                            <t t-else="">Draft</t>
+                                                        </span>
+                                                        <span t-if="res.state == 'reserved'" class="badge badge-info">
+                                                            <t t-if="is_dutch">Gereserveerd</t>
+                                                            <t t-else="">Reserved</t>
+                                                        </span>
+                                                        <span t-if="res.state == 'deposit_paid'"
+                                                              class="badge badge-warning">
+                                                            <t t-if="is_dutch">Aanbetaling gedaan</t>
+                                                            <t t-else="">Deposit Paid</t>
+                                                        </span>
+                                                        <span t-if="res.state == 'paid'" class="badge badge-success">
+                                                            <t t-if="is_dutch">Betaald</t>
+                                                            <t t-else="">Paid</t>
+                                                        </span>
+                                                        <span t-if="res.state == 'cancelled'"
+                                                              class="badge badge-danger">
+                                                            <t t-if="is_dutch">Geannuleerd</t>
+                                                            <t t-else="">Cancelled</t>
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                        <tfoot style="background-color: #f8f9fa; font-weight: bold;">
+                                            <tr>
+                                                <td colspan="6" style="padding-left: 20px;">
+                                                    <t t-if="is_dutch">Totalen:</t>
+                                                    <t t-else="">Totals:</t>
+                                                </td>
+                                                <td style="padding-left: 20px;">
+                                                    <strong>
+                                                        <t t-esc="'%.2f' % sum(o.reservation_ids.mapped('total_amount'))"/>
+                                                    </strong>
+                                                </td>
+                                                <td style="padding-left: 20px;">
+                                                    <strong>
+                                                        <t t-esc="'%.2f' % sum(o.reservation_ids.mapped('amount_paid'))"/>
+                                                    </strong>
+                                                </td>
+                                                <td style="padding-left: 20px;">
+                                                    <strong>
+                                                        <t t-esc="'%.2f' % sum(o.reservation_ids.mapped('amount_residual'))"/>
+                                                    </strong>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- Notes Section -->
+                        <t t-if="o.notes">
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <div style="background-color: #fff9e6; padding: 15px; border-left: 4px solid #f39c12; border-radius: 5px;">
+                                        <h6 style="color: #2c3e50; margin-bottom: 10px;">
+                                            <i class="fa fa-sticky-note-o"/>
+                                            <t t-if="is_dutch">Aanvullende opmerkingen:</t>
+                                            <t t-else="">Additional Notes:</t>
+                                        </h6>
+                                        <p style="margin: 0;">
+                                            <span t-field="o.notes"/>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- Signature Section -->
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <div style="border-bottom: 1px solid #2c3e50; width: 70%; margin-bottom: 5px;"></div>
+                                <p style="margin: 0; color: #7f8c8d;">
+                                    <strong>
+                                        <t t-if="is_dutch">Opgesteld door</t>
+                                        <t t-else="">Prepared by</t>
+                                    </strong>
+                                </p>
+                            </div>
+                            <div class="col-6">
+                                <div style="border-bottom: 1px solid #2c3e50; width: 70%; margin-bottom: 5px;"></div>
+                                <p style="margin: 0; color: #7f8c8d;">
+                                    <strong>
+                                        <t t-if="is_dutch">Goedgekeurd door</t>
+                                        <t t-else="">Approved by</t>
+                                    </strong>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="row mt-4">
+                            <div class="col-12 text-center">
+                                <p class="text-muted" style="font-size: 12px; margin: 0;">
+                                    <t t-if="is_dutch">Dit rapport is gegenereerd op</t>
+                                    <t t-else="">This report generated on</t>
+                                    <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %H:%M:%S')"/>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_invoice_profit_wizard_user,invoice.profit.shareholder.report.wizard user,model_invoice_profit_shareholder_report_wizard,account.group_account_user,1,1,1,1
+access_invoice_profit_wizard_manager,invoice.profit.shareholder.report.wizard manager,model_invoice_profit_shareholder_report_wizard,account.group_account_manager,1,1,1,1
+access_invoice_profit_shareholder_option_user,invoice.profit.shareholder.option user,model_invoice_profit_shareholder_option,account.group_account_user,1,0,0,0
+access_invoice_profit_shareholder_option_manager,invoice.profit.shareholder.option manager,model_invoice_profit_shareholder_option,account.group_account_manager,1,1,1,1

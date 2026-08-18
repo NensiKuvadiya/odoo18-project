@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_vacation_edit_warning_wizard_form" model="ir.ui.view">
+        <field name="name">vacation.edit.warning.wizard.form</field>
+        <field name="model">vacation.edit.warning.wizard</field>
+        <field name="arch" type="xml">
+            <form string="⚠️ Warning — Confirmed Reservation">
+                <div class="alert alert-warning" role="alert">
+                    <h4 class="alert-heading">
+                        <i class="fa fa-exclamation-triangle"/> Confirmed Reservation — Edit Warning
+                    </h4>
+                    <field name="message" readonly="1" widget="html"/>
+                </div>
+
+                <!-- Hidden fields -->
+                <field name="reservation_id" invisible="1"/>
+                <field name="vals_json" invisible="1"/>
+
+                <footer>
+                    <button name="action_confirm_edit"
+                            string="Yes, Save Changes"
+                            type="object"
+                            class="btn-warning"/>
+                    <button string="Cancel — Don't Save"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

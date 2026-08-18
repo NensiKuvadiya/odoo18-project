@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Odoo Marketplace Connector</title>
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+      <!-- Header Section -->
+      <div class="bg-primary text-white py-5 mb-5">
+            <div class="container">
+                  <h1 class="display-4 fw-bold mb-3">Odoo Marketplace Connector</h1>
+                  <p class="lead fs-5">Unified Multi-Channel E-Commerce Integration for Odoo</p>
+                  <div class="mt-4">
+                        <span class="badge bg-warning text-dark fs-6">Version 1.0.0</span>
+                  </div>
+            </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="container bg-white rounded-3 shadow-sm p-5 mb-5">
+            class="mb-5">
+            <h2 class="border-bottom border-warning border-3 pb-3 mb-4 fs-2 fw-bold text-primary">Overview</h2>
+            <p class="fs-5 lh-lg text-secondary
+                  <h2 class=" section-title">Overview</h2>
+            <p style="font-size: 1.1rem; line-height: 1.8; color: #555; margin-bottom: 20px;">
+                  The Odoo Marketplace Connector is a comprehensive integration module that enables seamless
+                  synchronization
+                  of products, inventory, orders, and pricing across multiple marketplace platforms directly from
+                  your Odoo
+                  system. Manage all your marketplace channels from a single, unified dashboard.
+                  class="mb-5">
+            <h2 class="border-bottom border-warning border-3 pb-3 mb-4 fs-2 fw-bold text-primary">Supported Marketplaces
+            </h2>
+            <div class="mb-4">
+                  <span class="badge bg-warning text-dark me-2 mb-2 fs-6">Amazon</span>
+                  <span class="badge bg-primary text-white me-2 mb-2 fs-6">Flipkart</span>
+                  <span class="badge text-white me-2 mb-2 fs-6" style="background-color: #570A57;">Meesho</span>
+                  <span class="badge text-white me-2 mb-2 fs-6" style="background-color: #F1641E;">Etsy</span>
+                  <span class="badge text-white mb-2 fs-6" style="background-color: #E53238;">eBay</span>
+            </div>
+            <p class="text-secondarys=" marketplace-badge badge-meesho">Meesho</span>
+                  <span class="marketplace-badge badge-etsy">Etsy</span>
+                  <span class="marketplace-badge badge-ebay">eBay</span>
+      </div>
+      <p style="color: #666;">
+            Connect and manage all major e-commerce marketplaces with a single API integration layer.
+            Each marketplace has its own service module with custom API handlers.
+            class="mb-5">
+      <h2 class="border-bottom border-warning border-3 pb-3 mb-4 fs-2 fw-bold text-primary">Key Features</h2>
+      <div class="mb-4">
+            <div class="border-start border-4 border-warning bg-light p-4 mb-3 rounded-2">
+                  <h5 class="fw-bold text-dark mb-2">Multi-Channel Account Management</h5>
+                  <p class="text-secondary mb-0">Manage multiple marketplace accounts with different authentication
+                        credentials and configurations. Each account maintains its own state, API keys, and sync
+                        preferences.</p>
+            </div>
+            <div class="border-start border-4 border-warning bg-light p-4 mb-3 rounded-2">
+                  <h5 class="fw-bold text-dark mb-2">Real-time Order Synchronization</h5>
+                  <p class="text-secondary mb-0">Automatically import orders from all connected marketplaces into Odoo.
+                        Track order status, payment info, and customer details seamlessly.</p>
+            </div>
+            <div class="border-start border-4 border-warning bg-light p-4 mb-3 rounded-2">
+                  <h5 class="fw-bold text-dark mb-2">Intelligent Inventory Management</h5>
+                  <p class="text-secondary mb-0">Sync stock levels across marketplaces with buffer logic to prevent
+                        overselling. Automatic stock updates push Odoo inventory to marketplace listings.</p>
+            </div>
+            <div class="border-start border-4 border-warning bg-light p-4 mb-3 rounded-2">
+                  <h5 class="fw-bold text-dark mb-2">Dynamic Price Rules Engine</h5>
+                  <p class="text-secondary mb-0">Create channel-specific markup rules with percentage, fixed amount,
+                        formula-based, and fixed price strategies. Apply rules per marketplace with category-level
+                        targeting.</p>
+            </div>
+            <div class="border-start border-4 border-warning bg-light p-4 mb-3 rounded-2">
+                  <h5 class="fw-bold text-dark mb-2">Product Mapping</h5>
+                  <p class="text-secondary mb-0">Define SKU mappings between Odoo products and marketplace listings.
+                        Maintain product metadata, images, and category assignments per channel.</p>
+            </div>
+            <div class="border-start border-4 border-warning bg-light p-4 mb-3 rounded-2">
+                  <h5 class="fw-bold text-dark mb-2">Webhook Support</h5>
+                  <p class="text-secondary mb-0">Real-time webhook endpoints for order status updates, payment
+                        confirmations, and inventory notifications from marketplaces.</p>
+            </div>
+            <div class="border-start border-4 border-warning bg-light p-4 mb-3 rounded-2">
+                  <h5 class="fw-bold text-dark mb-2">Comprehensive Analytics Dashboard</h5>
+                  <p class="text-secondary mb-0">Interactive dashboard showing revenue trends, order volumes, product
+                        performance, and error tracking across all marketplace channels.</p>
+            </div>
+            <div class="border-start border-4 border-warning bg-light p-4 rounded-2">
+                  <h5 class="fw-bold text-dark mb-2">Centralized Audit Logging</h5>
+                  <p class="text-secondary mb-0" </div>
+                  <div class="feature-card">
+                        <div class="feature-title">Webhook Support</div>
+                        <p>Real-time webhook endpoints for order status updates, payment confirmations, and
+                              inventory notifications from marketplaces.</p>
+                  </div>
+                  class="mb-5">
+                  <h2 class="border-bottom border-warning border-3 pb-3 mb-4 fs-2 fw-bold text-primary">Module
+                        Statistics</h2>
+                  <div class="row g-3 mb-4">
+                        <div class="col-md-6 col-lg-3">
+                              <div class="card border-0 shadow-sm text-center">
+                                    <div class="card-body">
+                                          <h3 class="card-title text-warning fw-bold">5</h3>
+                                          <p class="card-text text-secondary">Integrated Marketplaces</p>
+                                    </div>
+                              </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                              <div class="card border-0 shadow-sm text-center">
+                                    <div class="card-body">
+                                          <h3 class="card-title text-warning fw-bold">9</h3>
+                                          <p class="card-text text-secondary">Core Models</p>
+                                    </div>
+                              </div>
+                        </div>
+                        <div class="col-12">
+                              <div class="card border-0 shadow-sm text-center">
+                                    <div class="card-body">
+                                          <h3 class="card-title text-warning fw-bold">7+</h3>
+                                          
+                                          <h2
+                                                class="border-bottom border-warning border-3 pb-3 mb-4 fs-2 fw-bold text-primary">
+                                                Core Data Models</h2>
+
+                                          <div class="bg-light p-4 mb-3 rounded-2 border border-secondary">
+                                                <h5 class="fw-bold text-dark mb-2">Marketplace Account
+                                                      (marketplace.account)</h5>
+                                                <p class="text-secondary mb-3">Store marketplace credentials and
+                                                      configurations for each integrated channel.</p>
+                                                <ul class="list-unstyled text-secondary">
+                                                      <li class="mb-2">• API Keys and Authentication Tokens</li>
+                                                      <li class="mb-2">• Account State Management (draft, connected,
+                                                            error)</li>
+                                                      <li class="mb-2">• Warehouse Association</li>
+                                                      <li class="mb-2">• Sync Preferences and Rate Limits</li>
+                                                      <li class="mb-2">• Currency and Language Settings</li>
+                                                </ul>
+                                          </div>
+
+                                          <div class="bg-light p-4 mb-3 rounded-2 border border-secondary">
+                                                <h5 class="fw-bold text-dark mb-2">Marketplace Order (marketplace.order)
+                                                </h5>
+                                                <p class="text-secondary mb-3">Consolidated order records imported from
+                                                      marketplace platforms.</p>
+                                                <ul class="list-unstyled text-secondary">
+                                                      <li class="mb-2">• Marketplace Order ID and Reference</li>
+                                                      <li class="mb-2">• Order Status Tracking</li>
+                                                      <li class="mb-2">• Line Items with SKU Mapping</li>
+                                                      <li class="mb-2">• Pricing and Discount Information</li>
+                                                      <li class="mb-2">• Automatic Odoo Sales Order Creation</li>
+                                                      <li class="mb-2">• Shipping and Tracking Details</li>
+                                                </ul>
+                                          </div>
+
+                                          <div class="bg-light p-4 mb-3 rounded-2 border border-secondary">
+                                                <h5 class="fw-bold text-dark mb-2">Marketplace Product
+                                                      (marketplace.product)</h5>
+                                                <p class="text-secondary mb-3">Product information and metadata per
+                                                      marketplace channel.</p>
+                                                <ul class="list-unstyled text-secondary">
+                                                      <li class="mb-2">• SKU Mapping (Odoo Product - Marketplace SKU)
+                                                      </li>
+                                                      <li class="mb-2">• Product Images and Descriptions</li>
+                                                      <li class="mb-2">• Price and Currency</li>
+                                                      <li class="mb-2">• Category and Attributes</li>
+                                                      <li class="mb-2">• Inventory Status</li>
+                                                </ul>
+                                          </div>
+
+                                          <div class="bg-light p-4 mb-3 rounded-2 border border-secondary">
+                                                <h5 class="fw-bold text-dark mb-2">Price Rule (marketplace.price.rule)
+                                                </h5>
+                                                <p class="text-secondary mb-3">Channel-specific pricing strategies and
+                                                      rules.</p>
+                                                <ul class="list-unstyled text-secondary">
+                                                      <li class="mb-2">• Percentage Markup Strategy</li>
+                                                      <li class="mb-2">• Fixed Amount Markup</li>
+                                                      <li class="mb-2">• Formula-based Pricing (Cost × Factor + Offset)
+                                                      </li>
+                                                      <li class="mb-2">• Fixed Price Override</li>
+                                                      <li class="mb-2">• Min/Max Price Constraints</li>
+                                                      <li class="mb-2">• Rounding Strategy (e.g., 0.99, 0.00)</li>
+                                                      <li class="mb-2">• Category-level Targeting</li>
+                                                </ul>
+                                          </div>
+
+                                          <div class="bg-light p-4 mb-3 rounded-2 border border-secondary">
+                                                <h5 class="fw-bold text-dark mb-2">Stock Sync (marketplace.stock.sync)
+                                                </h5>
+                                                <p class="text-secondary mb-3">Inventory synchronization history and
+                                                      buffer management.</p>
+                                                <ul class="list-unstyled text-secondary">
+                                                      <li class="mb-2">• Before/After Stock Levels</li>
+                                                      <li class="mb-2">• Buffer Logic (prevent overselling)</li>
+                                                      <li class="mb-2">• Sync Status and Error Tracking</li>
+                                                      <li class="mb-2">• Warehouse Association</li>
+                                                      <li class="mb-2">• Sync Date and Retry History</li>
+                                                </ul>
+                                          </div>
+
+                                          <div class="bg-light p-4 rounded-2 border border-secondary">
+                                                <h5 class="fw-bold text-dark mb-2">Marketplace Log (marketplace.log)
+                                                </h5>
+                                                <p class="text-secondary mb-3">Comprehensive audit trail for all
+                                                      operations.</p>
+                                                <ul class="list-unstyled text-secondary">
+                                                      <li class="mb-2">• Operation Type (order_sync, price_sync,
+                                                            stock_sync, etc.)</li>
+                                                      <li class="mb-2">• Log Level (info, warning, error, debug)</li>
+                                                      <li class="mb-2">• API Request/Response Data</li>
+                                                      <li class="mb-2">• Performance Metrics</li>
+                                                      <li class="mb-2">• Error Messages and Stack Traces</li>
+                                                      <li class="mb-2">• <ul class="field-list">
+                                                                  <li>Percentage Markup Strategy</li>
+                                                                  <li>Fixed Amount Markup</li>
+                                                                  <li>Formula-based Pricing (Cost × Factor + Offset)
+                                                                  </li>
+                                                                  <li>Fixed Price Override</li>
+                                                                  <li>Min/Max Price Constraints</li>
+                                                                  <li>Rounding Strategy (e.g., 0.99, 0.00)</li>
+                                                                  <li>Category-level Targeting</li>
+                                                            </ul>
+                                          </div>
+
+                                          <div class="model-section">
+                                                <div class="model-title">Stock Sync (marketplace.stock.sync)</div>
+                                                <div class="model-description">Inventory synchronization history and
+                                                      buffer management.</div>
+                                                <ul class="field-list">
+                                                      <li>Before/After Stock Levels</li>
+                                                      <li>Buffer Logic (prevent overselling)</li>
+                                                      <li>Sync Status and Error Tracking</li>
+                                                      <li>Warehouse Association</li>
+                                                      <li>Sync Date and Retry History</li>
+                                                </ul>
+                                          </div>
+
+                                          <div class="model-section">
+                                                <div class="model-title">Marketplace Log (marketplace.log)</div>
+                                                <div class="model-description">Comprehensive audit trail for all
+                                                      operations.</div>
+                                                <ul class="field-list">
+                                                      <li>Operation Type (order_sync, price_sync, stock_sync, etc.)</li>
+                                                      <li>Log Level (info, warning, error, debug)</li>
+                                                      <li>API Request/Response Data</li>
+                                                      <li>Performance Metrics</li>
+                                                      <li>Error Messages and Stack Traces</li>
+                                                      <li>HTTP Status Codes</li>
+                                                </ul>
+                                          </div>
+                                          </section>
+
+                                          <!-- Service Architecture -->
+                                          <section>
+                                                <h2 class="section-title">Service Architecture</h2>
+                                                <p style="margin-bottom: 20px; color: #666;">
+                                                      The module uses a service-oriented architecture with
+                                                      marketplace-specific implementations:
+                                                </p>
+                                                <table class="table table-features table-sm">
+                                                      <thead>
+                                                            <tr>
+                                                                  <th style="width: 25%;">Service</th>
+                                                                  <th style="width: 50%;">Responsibility</th>
+                                                                  <th style="width: 25%;">Marketplace</th>
+                                                            </tr>
+                                                      </thead>
+                                                      <tbody>
+                                                            <tr>
+                                                                  <td><strong>BaseService</strong></td>
+                                                                  <td>Abstract base class with common API patterns and
+                                                                        error handling</td>
+                                                                  <td>Core</td>
+                                                            </tr>
+                                                            <tr>
+                                                                  <td><strong>AmazonService</strong></td>
+                                                                  <td>Amazon Seller Central API integration with product
+                                                                        listings and orders</td>
+                                                                  <td>Amazon</td>
+                                                            </tr>
+                                                            <tr>
+                                                                  <td><strong>FlipkartService</strong></td>
+                                                                  <td>Flipkart API integration for Indian market</td>
+                                                                  <td>Flipkart</td>
+                                                            </tr>
+                                                            <tr>
+                                                                  <td><strong>MeeshoService</strong></td>
+                                                                  <td>Meesho API integration for reseller network</td>
+                                                                  <td>Meesho</td>
+                                                            </tr>
+                                                            <tr>
+                                                                  <td><strong>EtsyService</strong></td>
+                                                                  <td>Etsy Shop API for handmade and vintage sellers
+                                                                  </td>
+                                                                  <td>Etsy</td>
+                                                            </tr>
+                                                            <tr>
+                                                                  <td><strong>EbayService</strong></td>
+                                                                  <td>eBay Trading API for auctions and fixed price
+                                                                        listings</td>
+                                                                  <td>eBay</td>
+                                                            </tr>
+                                                      </tbody>
+                                                </table>
+                                          </section>
+
+                                          <!-- Controllers and Webhooks -->
+                                          <section>
+                                                <h2 class="section-title">Controllers and Webhooks</h2>
+                                                <div class="model-section">
+                                                      <div class="model-title">Webhook Controller
+                                                            (webhook_controller.py)</div>
+                                                      <div class="model-description">Receives real-time notifications
+                                                            from marketplace platforms</div>
+                                                      <ul class="field-list">
+                                                            <li>Order Status Update Webhooks</li>
+                                                            <li>Payment Confirmation Events</li>
+                                                            <li>Inventory Change Notifications</li>
+                                                            <li>Signature Verification for Security</li>
+                                                            <li>Async Processing Queue</li>
+                                                      </ul>
+                                                </div>
+                                          </section>
+
+                                          <!-- Data Files and Configuration -->
+                                          <section>
+                                                <h2 class="section-title">Data Files and Configuration</h2>
+                                                <div class="model-section">
+                                                      <div class="model-title">Marketplace Data (marketplace_data.xml)
+                                                      </div>
+                                                      <div class="model-description">Provides default marketplace
+                                                            configurations on module
+                                                            installation:</div>
+                                                      <ul class="field-list">
+                                                            <li>Default Market Accounts for each marketplace type</li>
+                                                            <li>Default Price Rules with channel-specific markups</li>
+                                                            <li>Pre-configured Sync Preferences</li>
+                                                      </ul>
+                                                </div>
+                                                <div class="model-section">
+                                                      <div class="model-title">Scheduled Jobs (cron.xml)</div>
+                                                      <div class="model-description">Automated synchronization tasks via
+                                                            Odoo's scheduler:</div>
+                                                      <ul class="field-list">
+                                                            <li>Hourly Order Synchronization</li>
+                                                            <li>Real-time Inventory Updates</li>
+                                                            <li>Daily Price Synchronization</li>
+                                                            <li>Periodic Log Cleanup (60+ days)</li>
+                                                      </ul>
+                                                </div>
+                                          </section>
+
+                                          <!-- Views and UI -->
+                                          <section>
+                                                <h2 class="section-title">User Interface Components</h2>
+                                                <div class="requirement-box"
+                                                      style="border-left-color: var(--success-color); background: #e8f5e9;">
+                                                      <strong>Dashboard Views:</strong> Interactive analytics dashboard
+                                                      showing revenue trends, order
+                                                      volumes, and performance metrics across all channels.
+                                                </div>
+                                                <div class="requirement-box"
+                                                      style="border-left-color: var(--info-color); background: #e3f2fd;">
+                                                      <strong>Account Management:</strong> Forms for configuring
+                                                      marketplace accounts with API
+                                                      credentials, sync preferences, and warehouse assignments.
+                                                </div>
+                                                <div class="requirement-box"
+                                                      style="border-left-color: #FF9900; background: #fff3e0;">
+                                                      <strong>Order Management:</strong> List and form views for
+                                                      imported marketplace orders with
+                                                      status tracking and reconciliation.
+                                                </div>
+                                                <div class="requirement-box"
+                                                      style="border-left-color: var(--secondary-color); background: #f3e5f5;">
+                                                      <strong>Product Mapping:</strong> SKU mapping interface for
+                                                      linking Odoo products to marketplace
+                                                      listings with metadata.
+                                                </div>
+                                                <div class="requirement-box"
+                                                      style="border-left-color: #27AE60; background: #e8f5e9;">
+                                                      <strong>Price Rules:</strong> Visual rule builder for creating and
+                                                      managing marketplace-specific
+                                                      pricing strategies.
+                                                </div>
+                                                <div class="requirement-box"
+                                                      style="border-left-color: #E74C3C; background: #ffebee;">
+                                                      <strong>Logs and Monitoring:</strong> Comprehensive logging
+                                                      interface for API requests,
+                                                      responses, and error tracking.
+                                                </div>
+                                          </section>
+
+                                          <!-- Security and Permissions -->
+                                          <section>
+                                                <h2 class="section-title">Security and Access Control</h2>
+                                                <p style="margin-bottom: 20px; color: #666;">
+                                                      Fine-grained access control is implemented via
+                                                      ir.model.access.csv:
+                                                </p>
+                                                <ul style="color: #666;">
+                                                      <li>Role-based access to marketplace accounts, orders, and
+                                                            products</li>
+                                                      <li>Separate permissions for viewing, creating, and modifying
+                                                            records</li>
+                                                      <li>API key encryption and secure credential storage</li>
+                                                      <li>Webhook signature verification for authenticity</li>
+                                                      <li>Audit trail logging for compliance requirements</li>
+                                                </ul>
+                                          </section>
+
+                                          <!-- Installation Requirements -->
+                                          <section>
+                                                <h2 class="section-title">Requirements</h2>
+                                                <div class="requirement-box">
+                                                      <strong>Odoo Version:</strong> 19.0 or compatible
+                                                </div>
+                                                <div class="requirement-box">
+                                                      <strong>Python Dependencies:</strong>
+                                                      <ul style="margin-bottom: 0;">
+                                                            <li>requests (HTTP client library)</li>
+                                                            <li>cryptography (signature verification)</li>
+                                                            <li>Standard library: json, logging, datetime, hashlib</li>
+                                                      </ul>
+                                                </div>
+                                                <div class="requirement-box">
+                                                      <strong>Database:</strong> PostgreSQL 12+ with JSON support
+                                                </div>
+                                                <div class="requirement-box">
+                                                      <strong>Marketplace APIs:</strong>
+                                                      <ul style="margin-bottom: 0;">
+                                                            <li>Amazon Seller Central API credentials</li>
+                                                            <li>Flipkart API access</li>
+                                                            <li>Meesho Seller API keys</li>
+                                                            <li>Etsy App API credentials</li>
+                                                            <li>eBay Trading API credentials</li>
+                                                      </ul>
+                                                </div>
+                                          </section>
+
+                                          <!-- Getting Started -->
+                                          <section>
+                                                <h2 class="section-title">Getting Started</h2>
+                                                <ol style="color: #666; line-height: 1.8;">
+                                                      <li>Install the Odoo Marketplace Connector module from your
+                                                            add-ons directory</li>
+                                                      <li>Navigate to Marketplace Connector > Accounts</li>
+                                                      <li>Create a new marketplace account and enter API credentials
+                                                      </li>
+                                                      <li>Set up warehouse associations for each account</li>
+                                                      <li>Configure price rules specific to each marketplace</li>
+                                                      <li>Map your Odoo products to marketplace SKUs</li>
+                                                      <li>Enable scheduled synchronization jobs from cron settings</li>
+                                                      <li>Monitor operations via the analytics dashboard</li>
+                                                </ol>
+                                          </section>
+
+                                          <!-- Support and API -->
+                                          <section>
+                                                <h2 class="section-title">API and Integration Points</h2>
+                                                <p style="color: #666; margin-bottom: 15px;">
+                                                      The module exposes multiple integration points for customization:
+                                                </p>
+                                                <ul style="color: #666;">
+                                                      <li><strong>Model Methods:</strong> compute_marketplace_price(),
+                                                            sync_inventory(),
+                                                            import_orders()</li>
+                                                      <li><strong>Webhook Endpoints:</strong>
+                                                            /marketplace/webhook/order, /marketplace/webhook/payment
+                                                      </li>
+                                                      <li><strong>Service Classes:</strong> Extend BaseService for
+                                                            custom marketplace implementations
+                                                      </li>
+                                                      <li><strong>Dashboard Data:</strong> get_dashboard_data() method
+                                                            for analytics</li>
+                                                      <li><strong>Cron Jobs:</strong> Extensible scheduled
+                                                            synchronization hooks</li>
+                                                </ul>
+                                          </section>
+
+                                          <!-- Troubleshooting -->
+                                          <section>
+                                                <h2 class="section-title">Troubleshooting</h2>
+                                                <div class="feature-card">
+                                                      <div class="feature-title">API Connection Errors</div>
+                                                      <p>Check API credentials, ensure IP whitelisting is configured on
+                                                            marketplace accounts, verify
+                                                            webhook secret keys, and review marketplace logs for
+                                                            detailed error messages.</p>
+                                                </div>
+                                                <div class="feature-card">
+                                                      <div class="feature-title">Sync Failures</div>
+                                                      <p>Review marketplace logs for specific operation failures, check
+                                                            network connectivity, verify
+                                                            warehouse and product configurations, and ensure rate limits
+                                                            are not exceeded.</p>
+                                                      <div class="bg-primary text-white py-5 mt-5">
+                                                            <div class="container text-center">
+                                                                  <p class="mb-2">
+                                                                        <strong>Odoo Marketplace Connector</strong> -
+                                                                        Version 1.0.0
+                                                                  </p>
+                                                                  <p class="mb-0 small">
+                                                                  <div class="feature-title">Performance Issues</div>
+                                                                  <p>Optimize price rule complexity, configure
+                                                                        appropriate sync intervals, monitor API response
+                                                                        times, clean up old logs periodically, and scale
+                                                                        database resources as needed.</p>
+                                                            </div>
+                                          </section>
+
+                                    </div>
+
+                                    <!-- Footer Section -->
+                                    <div class="footer-section">
+                                          <div class="container">
+                                                <p style="margin-bottom: 10px;">
+                                                      <strong>Odoo Marketplace Connector</strong> - Version 1.0.0
+                                                </p>
+                                                <p style="margin-bottom: 0; font-size: 0.9rem; opacity: 0.9;">
+                                                      Comprehensive multi-channel e-commerce integration for Odoo |
+                                                      Powered by Professional Developers
+                                                </p>
+                                          </div>
+                                    </div>
+
+                                    <script
+                                          src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

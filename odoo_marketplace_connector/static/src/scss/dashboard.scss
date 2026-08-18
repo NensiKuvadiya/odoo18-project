@@ -1,0 +1,67 @@
+/* ==========================================================
+   Marketplace Dashboard – SCSS
+   ========================================================== */
+
+.o_marketplace_dashboard {
+  background: #f8f9fa;
+  height: 100% !important;
+  overflow-y: scroll !important;
+  width: 100% !important;
+  .o_marketplace_dashboard_header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .card {
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &.cursor-pointer:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+    }
+  }
+
+  .cursor-pointer {
+    cursor: pointer;
+  }
+
+  // KPI cards
+  .card-body {
+    h3 {
+      font-weight: 700;
+    }
+  }
+
+  // Channel cards
+  .card .row.text-center {
+    .col-4 {
+      border-right: 1px solid #eee;
+
+      &:last-child {
+        border-right: none;
+      }
+    }
+  }
+
+  // Table styling
+  .table {
+    th {
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      vertical-align: middle;
+    }
+  }
+
+  // Bar chart
+  .bg-primary.rounded-top {
+    min-width: 8px;
+  }
+}

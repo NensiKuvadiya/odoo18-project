@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_inherit_currency" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.currency</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='order_line']/list/field[@name='name']" position="replace">
+                <field name="name" column_invisible="1" />
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="before">
+                <field name="x_name" optional="show" />
+            </xpath>
+            <!-- Add custom currency fields -->
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="after">
+                <field name="x_currency_id" string="Line Curr" optional="show"/>
+                <field name="x_price_unit" string="Line Price" optional="show"
+                       widget="monetary" options="{'currency_field': 'x_currency_id'}"/>
+                <field name="x_price_subtotal" string="Line Subtotal" optional="show"
+                       widget="monetary" options="{'currency_field': 'x_currency_id'}"/>
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="string">Unit Price</attribute>
+                <attribute name="readonly">1</attribute>
+                <attribute name="optional">hide</attribute>
+            </xpath>
+
+            <!-- Form view -->
+            <xpath expr="//field[@name='order_line']/form//field[@name='product_id']" position="after">
+                <field name="x_product_currency_id" invisible="1"/>
+                <field name="x_currency_id" string="Line Currency"/>
+                <field name="x_price_unit" string="Negotiated Price"
+                       widget="monetary" options="{'currency_field': 'x_currency_id'}"/>
+                <field name="x_price_subtotal" string="Subtotal"
+                       widget="monetary" options="{'currency_field': 'x_currency_id'}"/>
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="attributes">
+                <attribute name="string">Unit Price</attribute>
+                <attribute name="readonly">1</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Inherit sale.order.line readonly form view -->
+    <record id="sale_order_line_view_form_readonly_inherit_currency" model="ir.ui.view">
+        <field name="name">sale.order.line.form.readonly.inherit.currency</field>
+        <field name="model">sale.order.line</field>
+        <field name="inherit_id" ref="sale.sale_order_line_view_form_readonly"/>
+        <field name="arch" type="xml">
+
+            <!-- Add x_product_currency_id as invisible field -->
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="x_product_currency_id" invisible="1"/>
+            </xpath>
+
+            <!-- Add custom currency fields in the pricing group -->
+            <xpath expr="//field[@name='price_unit']" position="before">
+                <field name="x_currency_id" string="Line Currency"/>
+                <field name="x_price_unit" string="Negotiated Price"
+                       widget="monetary" options="{'currency_field': 'x_currency_id'}"/>
+                <field name="x_price_subtotal" string="Line Subtotal"
+                       widget="monetary" options="{'currency_field': 'x_currency_id'}"/>
+            </xpath>
+
+            <xpath expr="//field[@name='price_unit']" position="attributes">
+                <attribute name="string">Unit Price</attribute>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

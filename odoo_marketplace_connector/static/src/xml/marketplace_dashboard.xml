@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="odoo_marketplace_connector.MarketplaceDashboard">
+        <div class="o_marketplace_dashboard">
+                  <!-- Header -->
+            <div class="o_marketplace_dashboard_header d-flex justify-content-between align-items-center p-3 bg-white border-bottom">
+                <h2 class="mb-0">
+                    <i class="fa fa-globe me-2 text-primary"/>Marketplace Dashboard
+                </h2>
+                <div class="d-flex gap-2 align-items-center">
+                    <select class="form-select form-select-sm" style="width: auto;"
+                            t-on-change="onPeriodChange">
+                        <option value="7" t-att-selected="state.period === '7'">Last 7 days</option>
+                        <option value="30" t-att-selected="state.period === '30'">Last 30 days</option>
+                        <option value="90" t-att-selected="state.period === '90'">Last 90 days</option>
+                    </select>
+                    <button class="btn btn-sm btn-primary" t-on-click="loadDashboardData">
+                        <i class="fa fa-refresh"/> Refresh
+                    </button>
+                </div>
+            </div>
+
+                  <!-- Loading -->
+            <div t-if="state.loading" class="d-flex justify-content-center align-items-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+
+            <div t-if="!state.loading" class="o_marketplace_dashboard_content p-3">
+                        <!-- KPI Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="card border-0 shadow-sm h-100 cursor-pointer" t-on-click="onViewOrders">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <div class="text-muted small text-uppercase">Total Revenue</div>
+                                        <h3 class="mb-0 mt-1 text-success" t-out="formatCurrency(state.totals.total_revenue)"/>
+                                    </div>
+                                    <div class="display-6 text-success opacity-50">
+                                        <i class="fa fa-inr"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-0 shadow-sm h-100 cursor-pointer" t-on-click="onViewOrders">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <div class="text-muted small text-uppercase">Total Orders</div>
+                                        <h3 class="mb-0 mt-1 text-primary" t-out="state.totals.total_orders"/>
+                                    </div>
+                                    <div class="display-6 text-primary opacity-50">
+                                        <i class="fa fa-shopping-cart"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-0 shadow-sm h-100 cursor-pointer" t-on-click="onViewProducts">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <div class="text-muted small text-uppercase">Mapped Products</div>
+                                        <h3 class="mb-0 mt-1 text-info" t-out="state.totals.total_products"/>
+                                    </div>
+                                    <div class="display-6 text-info opacity-50">
+                                        <i class="fa fa-cube"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-0 shadow-sm h-100 cursor-pointer" t-on-click="onViewLogs">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <div class="text-muted small text-uppercase">Recent Errors</div>
+                                        <h3 class="mb-0 mt-1 text-danger" t-out="state.totals.total_errors"/>
+                                    </div>
+                                    <div class="display-6 text-danger opacity-50">
+                                        <i class="fa fa-exclamation-triangle"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                        <!-- Channel Cards -->
+                <h5 class="mb-3"><i class="fa fa-th-large me-2"/>Channel Performance</h5>
+                <div class="row g-3 mb-4">
+                    <t t-foreach="state.channels" t-as="channel" t-key="channel.marketplace_type">
+                        <div class="col-md-4 col-lg">
+                            <div class="card border-0 shadow-sm h-100 cursor-pointer"
+                                 t-on-click="() => this.onViewChannelOrders(channel.marketplace_type)">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i t-attf-class="fa #{getChannelIcon(channel.marketplace_type)} me-2"
+                                           t-attf-style="color: #{getChannelColor(channel.marketplace_type)}; font-size: 1.5em;"/>
+                                        <strong class="text-capitalize" t-out="channel.marketplace_type"/>
+                                    </div>
+                                    <div class="row text-center">
+                                        <div class="col-4">
+                                            <div class="small text-muted">Orders</div>
+                                            <strong t-out="channel.order_count"/>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="small text-muted">Revenue</div>
+                                            <strong t-out="formatCurrency(channel.revenue)"/>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="small text-muted">Products</div>
+                                            <strong t-out="channel.product_count"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                    <div t-if="!state.channels.length" class="col-12">
+                        <div class="alert alert-info text-center">
+                            <i class="fa fa-info-circle me-2"/>
+                            No marketplace accounts configured yet.
+                            <a href="#" class="alert-link" t-on-click.prevent="onViewAccounts">
+                                Add an account
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                              <!-- Top Products -->
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white border-bottom-0">
+                                <h6 class="mb-0"><i class="fa fa-star me-2 text-warning"/>Top Products</h6>
+                            </div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Product</th>
+                                            <th class="text-end">Orders</th>
+                                            <th class="text-end">Revenue</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.topProducts" t-as="product" t-key="product.product_name">
+                                            <tr>
+                                                <td t-out="product.product_name"/>
+                                                <td class="text-end" t-out="product.order_count"/>
+                                                <td class="text-end" t-out="formatCurrency(product.revenue)"/>
+                                            </tr>
+                                        </t>
+                                        <tr t-if="!state.topProducts.length">
+                                            <td colspan="3" class="text-center text-muted py-3">No data yet</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                              <!-- Recent Errors -->
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white border-bottom-0 d-flex justify-content-between">
+                                <h6 class="mb-0"><i class="fa fa-exclamation-circle me-2 text-danger"/>Recent Errors</h6>
+                                <a href="#" class="small" t-on-click.prevent="onViewLogs">View all</a>
+                            </div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>Account</th>
+                                            <th>Message</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.recentErrors" t-as="err" t-key="err_index">
+                                            <tr>
+                                                <td class="text-nowrap small" t-out="err.create_date"/>
+                                                <td t-out="err.account_name"/>
+                                                <td class="text-truncate" style="max-width:200px;" t-out="err.message"/>
+                                            </tr>
+                                        </t>
+                                        <tr t-if="!state.recentErrors.length">
+                                            <td colspan="3" class="text-center text-muted py-3">
+                                                <i class="fa fa-check-circle text-success me-1"/>No errors
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                        <!-- Daily Orders Chart placeholder -->
+                <div class="row g-3 mt-3" t-if="state.dailyOrders.length">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white border-bottom-0">
+                                <h6 class="mb-0"><i class="fa fa-line-chart me-2 text-primary"/>Daily Orders</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex align-items-end gap-1" style="height:120px;">
+                                    <t t-foreach="state.dailyOrders" t-as="day" t-key="day.date">
+                                        <div class="d-flex flex-column align-items-center flex-fill">
+                                            <small class="text-muted mb-1" t-out="day.count"/>
+                                            <div class="bg-primary rounded-top w-100"
+                                                 t-attf-style="height: #{Math.max(5, (day.count / Math.max(...state.dailyOrders.map(d => d.count || 1))) * 100)}px;"/>
+                                            <small class="text-muted mt-1" style="font-size:0.65rem;"
+                                                   t-out="day.date ? day.date.substring(5) : ''"/>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

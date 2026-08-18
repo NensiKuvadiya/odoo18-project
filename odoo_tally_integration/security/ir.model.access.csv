@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tally_config_manager,tally.config.manager,model_tally_config,account.group_account_manager,1,1,1,1
+access_tally_config_user,tally.config.user,model_tally_config,account.group_account_invoice,1,0,0,0
+access_tally_log_manager,tally.log.manager,model_tally_log,account.group_account_manager,1,1,1,1
+access_tally_log_user,tally.log.user,model_tally_log,account.group_account_invoice,1,0,0,0
+access_tally_sync_wizard_user,tally.sync.wizard.user,model_tally_sync_wizard,account.group_account_invoice,1,1,1,1

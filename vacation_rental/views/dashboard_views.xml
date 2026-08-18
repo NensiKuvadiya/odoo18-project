@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Unified Property Dashboard Kanban (Houses + Camping + Walk-in) with Capacity -->
+    <record id="view_vacation_house_dashboard_kanban" model="ir.ui.view">
+        <field name="name">vacation.house.dashboard.kanban</field>
+        <field name="model">vacation.house</field>
+        <field name="arch" type="xml">
+            <kanban class="o_vacation_rental_kanban" create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="property_type"/>
+                <field name="house_type"/>
+                <field name="capacity"/>
+                <field name="price"/>
+                <field name="is_recreation_hall"/>
+                <field name="is_walk_in"/>
+                <field name="current_reservation_id"/>
+                <field name="current_payment_state"/>
+                <field name="current_payment_color"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_vacation_house_card">
+
+                            <!-- Card Header -->
+                            <div class="o_kanban_card_header" t-attf-style="background: {{
+                                record.current_reservation_id.raw_value
+                                    ? (record.property_type.raw_value == 'camping'
+                                        ? record.current_payment_color.raw_value
+                                        : (record.current_payment_state.raw_value == 'partial'
+                                            ? 'linear-gradient(135deg, #fb8c00, #e65100)'
+                                            : 'linear-gradient(135deg, #e53935, #b71c1c)'))
+                                    : 'linear-gradient(135deg, #43a047, #1b5e20)'
+                            }};">
+                                <div class="o_kanban_card_header_title">
+                                    <div class="o_primary">
+                                        <strong><field name="name"/></strong>
+                                    </div>
+                                    <div style="color: rgba(255,255,255,0.8);">
+                                        <field name="code"/>
+                                    </div>
+                                    <div class="mt-1">
+                                        <span class="badge" style="background: rgba(255,255,255,0.25); color: white;">
+                                            <t t-if="record.property_type.raw_value == 'house'">
+                                                <i class="fa fa-home"/> House
+                                            </t>
+                                            <t t-elif="record.property_type.raw_value == 'camping'">
+                                                <i class="fa fa-tree"/> Camping
+                                            </t>
+                                            <t t-else="">
+                                                <i class="fa fa-male"/> Walk-in
+                                            </t>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="o_kanban_card_content">
+
+                                <!-- Capacity & Price -->
+                                <div class="row mb-2">
+                                    <div class="col-6">
+                                        <i class="fa fa-users text-muted"/> <field name="capacity"/> pers
+                                    </div>
+                                    <div class="col-6 text-right">
+                                        <strong><field name="price"/></strong>
+                                    </div>
+                                </div>
+
+                                <!-- Property Type Tag -->
+                                <div class="row mb-2">
+                                    <div class="col-12 text-center">
+                                        <t t-if="record.property_type.raw_value == 'house'">
+                                            <small class="text-muted">
+                                                <t t-if="record.house_type.raw_value == 'nh8'">NH-8 Middle House</t>
+                                                <t t-elif="record.house_type.raw_value == 'gh10'">GH-10 Large House</t>
+                                                <t t-elif="record.house_type.raw_value == 'mh7'">MH-7 Small House</t>
+                                                <t t-elif="record.house_type.raw_value == 'hw'">House Willy</t>
+                                            </small>
+                                        </t>
+                                        <t t-elif="record.property_type.raw_value == 'camping'">
+                                            <t t-if="record.is_recreation_hall.raw_value">
+                                                <span class="badge badge-primary">
+                                                    <i class="fa fa-building"/> Recreation Hall
+                                                </span>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="badge badge-success">
+                                                    <i class="fa fa-tree"/> Camping Spot
+                                                </span>
+                                            </t>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="badge badge-warning">
+                                                <i class="fa fa-male"/> Walk-in Only
+                                            </span>
+                                        </t>
+                                    </div>
+                                </div>
+
+                                <!-- Status Section -->
+                                <div class="row mt-2">
+                                    <div class="col-12">
+
+                                        <t t-if="record.current_reservation_id.raw_value">
+                                            <!-- OCCUPIED -->
+                                            <div class="text-center p-2 mb-2" t-attf-style="
+                                                background: {{
+                                                    record.property_type.raw_value == 'camping'
+                                                        ? (record.current_payment_color.raw_value + '20')
+                                                        : (record.current_payment_state.raw_value == 'partial'
+                                                            ? 'rgba(251,140,0,0.12)'
+                                                            : 'rgba(229,57,53,0.12)')
+                                                }};
+                                                border: 2px solid {{
+                                                    record.property_type.raw_value == 'camping'
+                                                        ? record.current_payment_color.raw_value
+                                                        : (record.current_payment_state.raw_value == 'partial'
+                                                            ? '#fb8c00'
+                                                            : '#e53935')
+                                                }};
+                                                border-radius: 8px;">
+                                                <div>
+                                                    <i class="fa fa-lock"/> <strong>Occupied</strong>
+                                                </div>
+                                                <div class="mt-1">
+                                                    <span t-if="record.current_payment_state.raw_value == 'not_paid'"
+                                                          class="badge"
+                                                          t-attf-style="background:{{ record.property_type.raw_value == 'camping' ? record.current_payment_color.raw_value : '#e53935' }} !important;color:white;font-size:11px;">
+                                                        <i class="fa fa-times-circle"/> NOT PAID
+                                                    </span>
+                                                    <span t-if="record.current_payment_state.raw_value == 'partial'"
+                                                          class="badge"
+                                                          t-attf-style="background:{{ record.property_type.raw_value == 'camping' ? record.current_payment_color.raw_value : '#fb8c00' }} !important;color:white;font-size:11px;">
+                                                        <i class="fa fa-adjust"/> PARTIAL
+                                                    </span>
+                                                    <span t-if="record.current_payment_state.raw_value == 'paid'"
+                                                          class="badge"
+                                                          t-attf-style="background:{{ record.property_type.raw_value == 'camping' ? record.current_payment_color.raw_value : '#e53935' }} !important;color:white;font-size:11px;">
+                                                        <i class="fa fa-check-circle"/> PAID
+                                                    </span>
+                                                    <span t-if="record.current_payment_state.raw_value == 'overpaid'"
+                                                          class="badge"
+                                                          t-attf-style="background:{{ record.property_type.raw_value == 'camping' ? record.current_payment_color.raw_value : '#e53935' }} !important;color:white;font-size:11px;">
+                                                        <i class="fa fa-info-circle"/> OVERPAID
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div class="text-center">
+                                                <button type="object" name="action_view_current_reservation"
+                                                        class="btn btn-sm btn-block"
+                                                        style="background:#1976d2;color:white;border:none;font-weight:600;">
+                                                    <i class="fa fa-eye"/> View Details
+                                                </button>
+                                            </div>
+                                        </t>
+
+                                        <t t-else="">
+                                            <!-- AVAILABLE -->
+                                            <div class="text-center p-2" style="
+                                                background: rgba(67,160,71,0.10);
+                                                border: 2px solid #43a047;
+                                                border-radius: 8px;">
+                                                <i class="fa fa-check-circle" style="font-size:22px;color:#43a047;"/>
+                                                <div class="mt-1">
+                                                    <strong style="color:#2e7d32;">Available</strong>
+                                                </div>
+                                                <small class="text-muted">Ready for booking</small>
+                                            </div>
+                                        </t>
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Dashboard Action - Unified (Shows All Properties) -->
+    <record id="action_vacation_house_dashboard" model="ir.actions.act_window">
+        <field name="name">Dashboard</field>
+        <field name="res_model">vacation.house</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_vacation_house_dashboard_kanban"/>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                All properties are configured
+            </p>
+        </field>
+    </record>
+
+    <!-- Dashboard Action - Houses Only -->
+    <record id="action_vacation_house_dashboard_houses" model="ir.actions.act_window">
+        <field name="name">Houses Dashboard</field>
+        <field name="res_model">vacation.house</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_vacation_house_dashboard_kanban"/>
+        <field name="domain">[('property_type', '=', 'house')]</field>
+        <field name="context">{'default_property_type': 'house', 'search_default_filter_houses': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                All houses are configured
+            </p>
+            <p>
+                View the status of vacation houses. Green = Available, Colored = Occupied with payment status.
+            </p>
+        </field>
+    </record>
+
+    <!-- Dashboard Action - Camping Only -->
+    <record id="action_vacation_camping_dashboard_camping" model="ir.actions.act_window">
+        <field name="name">Camping Dashboard</field>
+        <field name="res_model">vacation.house</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_vacation_house_dashboard_kanban"/>
+        <field name="domain">[('property_type', '=', 'camping')]</field>
+        <field name="context">{'default_property_type': 'camping', 'search_default_filter_camping': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                All camping spots are configured
+            </p>
+        </field>
+    </record>
+
+    <!-- Dashboard Action - Walk-in Only -->
+    <record id="action_vacation_walkin_dashboard" model="ir.actions.act_window">
+        <field name="name">Walk-in Dashboard</field>
+        <field name="res_model">vacation.house</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_vacation_house_dashboard_kanban"/>
+        <field name="domain">[('property_type', '=', 'walk_in')]</field>
+        <field name="context">{'default_property_type': 'walk_in', 'search_default_filter_walkin': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                All walk-in properties are configured
+            </p>
+        </field>
+    </record>
+
+</odoo>

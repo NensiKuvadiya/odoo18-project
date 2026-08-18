@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_inherit_point_of_sale" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.point_of_sale</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_inventory_section']" position="after">
+                <block title="Price and Discount Lock Configuration" name="pos_lock_setting_container">
+                    <setting string="Allow Pin Price Lock"
+                             help="Enable to lock the price in POS."
+                             id="pos_lock_setting1">
+                        <field name="lock_price"/>
+                        <field name="price_lock" widget="password" invisible="lock_price == False"/>
+                    </setting>
+
+                    <setting string="Allow Pin Discount Lock"
+                             help="Enable to lock the discount in POS."
+                             id="pos_lock_setting3">
+                        <field name="lock_discount"/>
+                        <field name="discount_lock" widget="password" invisible="lock_discount == False"/>
+                    </setting>
+
+                    <setting string="Allow Barcode Price Lock"
+                             help="Enable to lock the Barcode price in POS."
+                             id="pos_barcode_lock_setting1">
+                        <field name="allow_barcode_price_lock"/>
+                        <field name="price_lock_barcode_code" widget="password" invisible="allow_barcode_price_lock == False"/>
+                    </setting>
+
+                    <setting string="Allow Barcode Discount Lock"
+                             help="Enable to lock the Barcode discount in POS."
+                             id="pos_lock_barcode_setting3">
+                        <field name="allow_barcode_discount_lock"/>
+                        <field name="discount_lock_barcode_code" widget="password" invisible="allow_barcode_discount_lock == False"/>
+                    </setting>
+
+                    <setting string="Allow Manager Barcode Cart Lock"
+                             help="Manager Barcode to allow Remove item from Cart."
+                             id="pos_lock_remove_cart_barcode_setting3">
+                        <field name="allow_barcode_manager_lock"/>
+                        <field name="manager_lock_barcode_code" widget="password" invisible="allow_barcode_manager_lock == False"/>
+                    </setting>
+
+                    <!-- NEW: Refund Barcode Setting -->
+                    <setting string="Allow Manager Barcode for Refunds"
+                             help="Require manager barcode authentication for processing refunds."
+                             id="pos_lock_refund_barcode_setting">
+                        <field name="allow_barcode_refund_lock"/>
+                        <field name="refund_lock_barcode_code" widget="password" invisible="allow_barcode_refund_lock == False"/>
+                    </setting>
+
+                    <setting string="Choose Barcode Lock"
+                             help="Choose an option to generate barcode POS."
+                             id="pos_lock_choose_barcode_setting3">
+                        <field name="barcode_lock_option"/>
+                        <button name="action_download_barcode"
+                            type="object"
+                            string="Download Barcode PDF"
+                            class="btn-primary"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

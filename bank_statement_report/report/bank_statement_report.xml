@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_bank_statement" model="ir.actions.report">
+        <field name="name">Bank Statement</field>
+        <field name="model">account.bank.statement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">bank_statement_report.report_bank_statement_template</field>
+        <field name="report_file">bank_statement_report.report_bank_statement_template</field>
+        <field name="print_report_name">'Bank_Statement_' + (object.name or '')</field>
+        <field name="binding_model_id" ref="account.model_account_bank_statement"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

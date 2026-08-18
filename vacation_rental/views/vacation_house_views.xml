@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Property Form View (Merged - Houses & Camping) -->
+    <record id="view_vacation_house_form" model="ir.ui.view">
+        <field name="name">vacation.house.form</field>
+        <field name="model">vacation.house</field>
+        <field name="arch" type="xml">
+            <form string="Property">
+                <header>
+                    <button name="action_create_reservation" string="New Reservation"
+                            type="object" class="oe_highlight"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_reservations"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-calendar">
+                            <field name="reservation_ids" widget="statinfo" string="Reservations"/>
+                        </button>
+                    </div>
+                    <field name="active" widget="boolean_toggle"/>
+
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g., Middle House NH-8 or Camping Spot 1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="property_type" widget="radio" required="1"/>
+
+                            <!-- House-specific fields -->
+                            <field name="house_type"
+                                   invisible="property_type != 'house'"
+                                   required="property_type == 'house'"/>
+                            <field name="capacity"/>
+
+                            <!-- Base Price - Show for all types -->
+                            <field name="price"/>
+
+                            <!-- Camping-specific fields -->
+                            <field name="is_recreation_hall"
+                                   invisible="property_type != 'camping'"/>
+                            <field name="is_walk_in"
+                                   invisible="property_type != 'camping'"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="grid_row"/>
+                            <field name="grid_col"/>
+<!--                            <field name="current_reservation_id"/>-->
+                        </group>
+                    </group>
+
+                    <group>
+                        <field name="description" placeholder="Additional information about the property..."/>
+                    </group>
+
+                    <notebook>
+                        <page string="Reservations" name="reservations">
+                            <field name="reservation_ids" context="{'default_booking_type': property_type, 'default_house_id': id}">
+                                <list decoration-success="state == 'paid'"
+                                      decoration-warning="state == 'deposit_paid'">
+                                    <field name="name"/>
+                                    <field name="guest_name"/>
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                    <field name="total_amount"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="payment_state" widget="badge"
+                                           decoration-success="payment_state == 'paid'"
+                                           decoration-warning="payment_state == 'partial'"
+                                           decoration-danger="payment_state == 'not_paid'"
+                                           decoration-info="payment_state == 'overpaid'"/>
+
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Property List View (Merged) -->
+    <record id="view_vacation_house_tree" model="ir.ui.view">
+        <field name="name">vacation.house.tree</field>
+        <field name="model">vacation.house</field>
+        <field name="arch" type="xml">
+            <list string="Property"
+                  decoration-success="property_type == 'house'"
+                  decoration-warning="property_type == 'camping'"
+                  decoration-info="property_type == 'walk_in'">
+                <field name="sequence" widget="handle"/>
+                <!--                <field name="sequence" widget="handle"/>-->
+                <field name="name"/>
+                <field name="code"/>
+                <field name="property_type" widget="badge"
+                       decoration-success="property_type == 'house'"
+                       decoration-warning="property_type == 'camping'"
+                       decoration-info="property_type == 'walk_in'"/>
+                <field name="house_type" optional="show"/>
+                <field name="capacity" optional="show"/>
+                <field name="price" optional="show"/>
+                <field name="is_recreation_hall" optional="hide"/>
+                <field name="is_walk_in" optional="hide"/>
+<!--                <field name="current_reservation_id"/>-->
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Property Search View (with filters) -->
+    <record id="view_vacation_house_search" model="ir.ui.view">
+        <field name="name">vacation.house.search</field>
+        <field name="model">vacation.house</field>
+        <field name="arch" type="xml">
+            <search string="Search Properties">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="property_type"/>
+                <field name="house_type"/>
+
+                <!-- Filters -->
+                <filter string="Houses" name="filter_houses"
+                        domain="[('property_type', '=', 'house')]"/>
+                <filter string="Camping" name="filter_camping"
+                        domain="[('property_type', '=', 'camping')]"/>
+                <filter string="Walk-In" name="filter_walk-in"
+                        domain="[('property_type', '=', 'walk_in')]"/>
+                <separator/>
+                <filter string="Active" name="filter_active"
+                        domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="filter_archived"
+                        domain="[('active', '=', False)]"/>
+
+                <!-- Group By -->
+                <group expand="0" string="Group By">
+                    <filter string="Property Type" name="group_property_type"
+                            context="{'group_by': 'property_type'}"/>
+                    <filter string="House Type" name="group_house_type"
+                            context="{'group_by': 'house_type'}"/>
+                        <filter string="Day"
+                                name="group_day"
+                                context="{'group_by': 'reservation_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Property Kanban View (Merged) -->
+    <record id="view_vacation_house_kanban" model="ir.ui.view">
+        <field name="name">vacation.house.kanban</field>
+        <field name="model">vacation.house</field>
+        <field name="arch" type="xml">
+            <kanban string="Properties" class="o_kanban_mobile">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="property_type"/>
+                <field name="house_type"/>
+                <field name="capacity"/>
+                <field name="price"/>
+                <field name="is_recreation_hall"/>
+                <field name="is_walk_in"/>
+                <field name="current_reservation_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                    <span class="o_kanban_record_subtitle">
+                                        <field name="code"/>
+                                        <t t-if="record.property_type.raw_value == 'house'">
+                                            - <field name="capacity"/> persons
+                                        </t>
+                                    </span>
+                                </div>
+                                <div class="o_kanban_record_title">
+                                    <field name="price"/>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <span class="badge" t-attf-class="badge-{{
+                                        record.property_type.raw_value == 'house' ? 'success' :
+                                        (record.property_type.raw_value == 'camping' ? 'info' : 'warning')
+                                    }}">
+                                        <t t-if="record.property_type.raw_value == 'house'">House</t>
+                                        <t t-elif="record.property_type.raw_value == 'camping'">Camping</t>
+                                        <t t-else="">Walk-in</t>
+                                    </span>
+                                </div>
+                                <div class="oe_kanban_bottom_right">
+                                    <t t-if="record.current_reservation_id.value">
+                                        <span class="badge badge-warning">Occupied</span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="badge badge-success">Available</span>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Main Property Action (Unified) -->
+    <record id="action_vacation_house" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="res_model">vacation.house</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first property
+            </p>
+            <p>
+                Define vacation houses and camping spots available for rental.
+            </p>
+        </field>
+    </record>
+
+</odoo>

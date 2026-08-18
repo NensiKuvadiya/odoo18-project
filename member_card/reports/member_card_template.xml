@@ -1,0 +1,130 @@
+<odoo>
+    <template id="report_member_card_document">
+        <t t-call="web.html_container">
+            <style>
+                @page {
+                    margin: 0 !important;
+                    padding: 0 !important;
+                }
+                body {
+                    margin: 0 !important;
+                    padding: 0 !important;
+                }
+                .page {
+                    margin: 0 !important;
+                    padding: 0 !important;
+                }
+            </style>
+            <t t-foreach="docs" t-as="o">
+                <div class="page"
+                     t-att-style="'margin: 0; padding: 0;' + ('' if o_last else ' page-break-after: always;')">
+                    <div class="member-card-container"
+                         style="width: 110mm; height: 65mm; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column;">
+                        <!--   Blue/Red Header Section - 45% height   -->
+                        <div t-att-style="'background-color: ' + ('#bf5a5a' if o.is_manager else '#5DADE2') + '; height: 45%; width: 100%; position: relative; box-sizing: border-box; flex-shrink: 0; '">
+                            <!--   Photo on the left: fixed width, full header height minus small padding   -->
+                            <div style="position: absolute; left: 10px; top: 7px; bottom: 5px; width: 22mm; border: 1px solid #333; background-color: #888; overflow: hidden; z-index: 1;">
+                                <t t-if="o.photo">
+                                    <img t-att-src="image_data_uri(o.photo)"
+                                         style="width: 100%; height: 100%; object-fit: cover; display: block;"/>
+                                </t>
+                            </div>
+                            <!--   Right side content: 4 rows each on same line   -->
+                            <div style="position: absolute; left: 30mm; top: 13px; right: 8px; bottom: 8px; overflow: hidden;">
+                                <!-- Row 1: Lid no. (wrappable) + Vanaf RIGHT fixed -->
+                                <div style="position: relative; font-weight: bold; font-size: 7pt; line-height: 1.7; padding-right: 15mm; min-height: 1.3em;">
+                                    <span>Lid no.:
+                                        <t t-esc="o.lid_no or ''"/>
+                                    </span>
+                                    <span style="position: absolute; right: 2mm; top: 0; white-space: nowrap;">
+                                        Vanaf
+                                        <t t-esc="o.valid_from.strftime('%d-%m-%Y') if o.valid_from else ''"/>
+                                    </span>
+                                </div>
+
+                                <!-- Row 2 div -->
+                                <div style="position: relative; font-weight: bold; font-size: 7pt; line-height: 1.7; padding-right: 15mm; min-height: 1.3em; text-transform: uppercase;">
+                                    <span style="word-break: break-word; overflow-wrap: break-word; display: block;">
+                                        <t t-esc="o.member_name or ''"/>
+                                    </span>
+                                    <span style="position: absolute; right: 2mm; top: 0; white-space: nowrap; text-transform: none;">
+                                        Geb.:
+                                        <t t-esc="o.birth_date.strftime('%d-%m-%Y') if o.birth_date else ''"/>
+                                    </span>
+                                </div>
+                                <!-- Row 3: ID -->
+                                <div style="font-weight: bold; font-size: 7pt; line-height: 1.7; margin-bottom: 3px;">
+                                    ID.:
+                                    <t t-esc="o.member_id or ''"/>
+                                </div>
+                                <!-- Row 4: Afgifte -->
+                                <div style="font-weight: bold; font-size: 7pt; line-height: 1.7;">
+                                    Afgifte:
+                                    <t t-esc="o.issue_date.strftime('%d-%m-%Y') if o.issue_date else ''"/>
+                                    tot
+                                    <t t-esc="o.valid_until.strftime('%d-%m-%Y') if o.valid_until else ''"/>
+                                </div>
+                            </div>
+                        </div>
+                        <!--   White Bottom Section - 55% height   -->
+                        <div style="background-color: #FFF; height: 55%; width: 100%; padding: 4px 4px 3px 7px; box-sizing: border-box; overflow: hidden; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between;">
+                            <!--   Red declaration text   -->
+                            <div style="color: #E74C3C; font-weight: bold; font-size: 7pt; line-height: 1.3; padding-top: 2px; padding-left: 7px; padding-right: 5px;">
+                                Het bestuur verklaart dat de houder van deze kaart de navolgende vuurwapens t.b.v de
+                                schiet sport in zijn bezit heeft.
+                            </div>
+                            <!--   Firearm table   -->
+                            <div style="border: 1px solid #000; flex: 1; margin: 7px 5px 2px 7px; padding: 1px; overflow: hidden;">
+                                <table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px;">
+                                    <tbody>
+                                        <t t-foreach="o.firearm_lines" t-as="firearm">
+                                            <tr style="border-bottom: 1px solid #ccc;">
+                                                <td style="padding: 1px 2px; font-weight: bold; font-size: 11px; word-break: break-word; overflow: hidden;">
+                                                    <t t-esc="firearm.firearm_model or ''"/>
+                                                </td>
+                                                <td style="padding: 1px 2px; font-weight: bold; font-size: 11px; word-break: break-word; overflow: hidden;">
+                                                    <t t-esc="firearm.caliber or ''"/>
+                                                </td>
+                                                <td style="padding: 1px 2px; font-weight: bold; font-size: 11px; word-break: break-word; overflow: hidden;">
+                                                    <t t-esc="firearm.serial_number or ''"/>
+                                                </td>
+                                                <td style="padding: 1px 2px; font-weight: bold; font-size: 11px; word-break: break-word; overflow: hidden;">
+                                                    <t t-esc="firearm.permit_number or ''"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!--   Signatures section   -->
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end; font-size: 7pt; font-weight: bold; width: 100%; padding-top: 9px; padding-left: 7px;">
+                                <!--   Left: De houder   -->
+                                <span style="display: inline-block; width: 47%;">
+                                    <div style="margin-bottom: 2px;">De houder,</div>
+                                    <div style="height: 28px;"/>
+                                    <div style="border-top: 1px solid #000; width: 90%; padding-top: 1px;"/>
+                                </span>
+                                <!--   Right: De voorzitter   -->
+                                <span style="display: inline-block; width: 47%;">
+                                    <div style="margin-bottom: 2px;">
+                                        De voorzitter,
+                                        <t t-esc="o.chairman_name or ''"/>
+                                    </div>
+                                    <div style="height: 28px;">
+                                        <t t-set="chairman_sig"
+                                           t-value="env['menu.signature'].search([], limit=1).signature"/>
+                                        <t t-if="chairman_sig">
+                                            <img t-att-src="image_data_uri(chairman_sig)"
+                                                 style="max-height: 28px; max-width: 100%; object-fit: contain; display: block; filter: contrast(150%) brightness(90%);"/>
+                                        </t>
+                                    </div>
+                                    <div style="border-top: 1px solid #000; width: 90%; padding-top: 1px;"/>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_air_freight_package_user,air.freight.package.user,model_air_freight_package,stock.group_stock_user,1,1,1,1
+access_air_freight_package_manager,air.freight.package.manager,model_air_freight_package,stock.group_stock_manager,1,1,1,1
+access_air_freight_shipment_user,air.freight.shipment.user,model_air_freight_shipment,stock.group_stock_user,1,1,1,0
+access_air_freight_shipment_manager,air.freight.shipment.manager,model_air_freight_shipment,stock.group_stock_manager,1,1,1,1
+access_ship_packages_wizard_user,ship.packages.wizard.user,model_ship_packages_wizard,stock.group_stock_user,1,1,1,1
+access_ship_packages_wizard_manager,ship.packages.wizard.manager,model_ship_packages_wizard,stock.group_stock_manager,1,1,1,1
+access_scan_package_wizard_user,scan.package.wizard.user,model_scan_package_wizard,stock.group_stock_user,1,1,1,1
+access_scan_package_wizard_manager,scan.package.wizard.manager,model_scan_package_wizard,stock.group_stock_manager,1,1,1,1
+access_barcode_scanner_wizard_user,barcode.scanner.wizard.user,model_barcode_scanner_wizard,stock.group_stock_user,1,1,1,1
+access_barcode_scanner_wizard_manager,barcode.scanner.wizard.manager,model_barcode_scanner_wizard,stock.group_stock_manager,1,1,1,1
+access_freight_dashboard_user,freight.dashboard.user,model_freight_dashboard,stock.group_stock_user,1,0,0,0
+access_freight_dashboard_manager,freight.dashboard.manager,model_freight_dashboard,stock.group_stock_manager,1,0,0,0

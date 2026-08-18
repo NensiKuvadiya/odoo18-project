@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tally_log_form_view" model="ir.ui.view">
+        <field name="name">tally.log.form</field>
+        <field name="model">tally.log</field>
+        <field name="arch" type="xml">
+            <form string="Tally Sync Log" create="false" edit="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sync_type"/>
+                            <field name="record_type"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'success'"
+                                   decoration-danger="state == 'error'"
+                                   decoration-warning="state == 'warning'"/>
+                        </group>
+                        <group>
+                            <field name="sync_date"/>
+                            <field name="move_id"/>
+                        </group>
+                    </group>
+                    <group string="Message">
+                        <field name="message" nolabel="1" widget="text"/>
+                    </group>
+                    <notebook>
+                        <page string="XML Request Sent">
+                            <field name="xml_request" widget="text" nolabel="1"
+                                   style="font-family:monospace; font-size:12px;"/>
+                        </page>
+                        <page string="XML Response Received">
+                            <field name="xml_response" widget="text" nolabel="1"
+                                   style="font-family:monospace; font-size:12px;"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="tally_log_list_view" model="ir.ui.view">
+        <field name="name">tally.log.list</field>
+        <field name="model">tally.log</field>
+        <field name="arch" type="xml">
+            <list string="Tally Sync Logs" create="false" edit="false"
+                  decoration-danger="state == 'error'"
+                  decoration-success="state == 'success'">
+                <field name="sync_date"/>
+                <field name="name"/>
+                <field name="sync_type"/>
+                <field name="record_type"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'success'"
+                       decoration-danger="state == 'error'"
+                       decoration-warning="state == 'warning'"/>
+                <field name="message"/>
+                <field name="move_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tally_log_search_view" model="ir.ui.view">
+        <field name="name">tally.log.search</field>
+        <field name="model">tally.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="move_id"/>
+                <filter name="success" string="Success" domain="[('state','=','success')]"/>
+                <filter name="error" string="Errors" domain="[('state','=','error')]"/>
+                <filter name="odoo_to_tally" string="Odoo to Tally" domain="[('sync_type','=','odoo_to_tally')]"/>
+                <filter name="tally_to_odoo" string="Tally to Odoo" domain="[('sync_type','=','tally_to_odoo')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="by_state" string="Status" context="{'group_by':'state'}"/>
+                    <filter name="by_type" string="Sync Direction" context="{'group_by':'sync_type'}"/>
+                    <filter name="by_date" string="Date" context="{'group_by':'sync_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tally_logs" model="ir.actions.act_window">
+        <field name="name">Tally Sync Logs</field>
+        <field name="res_model">tally.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

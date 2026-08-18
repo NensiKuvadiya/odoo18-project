@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="beta_sale_order">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+
+                    <t t-set="doc" t-value="doc.with_context(lang=doc.partner_id.lang)"/>
+                    <t t-set="forced_vat"
+                       t-value="doc.fiscal_position_id.foreign_vat"/> <!-- So that it appears in the footer of the report instead of the company VAT if it's set -->
+
+                    <div style="text-align:center;color:black; font-weight:bold;">
+                        <h1>Voor Controle</h1>
+                    </div>
+
+                    <div class="row" style="margin-top:3rem;">
+                        <!--<div class="table-container" style="display: inline-block;width:50%;">-->
+
+                        <div class="col-6">
+                            <table style=" border:1px solid #808080 !important;width:80%;">
+                                <tr>
+                                    <td style="color:black;padding:10px;border:1px solid #808080 !important;">
+                                        <b>Naam &amp; Adres</b>
+                                    </td>
+                                </tr>
+                                <tr style="border-bottom:1px solid #808080 !important;">
+                                    <td style="color:black;padding:10px;">
+                                        <div t-field="doc.partner_id"
+                                             t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;], &quot;no_marker&quot;: True}"/>
+                                        <p t-if="doc.partner_id.vat">
+                                            <t
+                                                    t-out="doc.company_id.account_fiscal_country_id.vat_label or 'Tax ID'"/>
+                                            :
+                                            <span t-field="doc.partner_id.vat"/>
+                                        </p>
+                                    </td>
+                                </tr>
+                                <!-- Add more rows as needed -->
+                            </table>
+                            <!--</div>  -->
+                        </div>
+                        <div class="col-6">
+                            <!--<div class="table-container" style="display: inline-block;width:30%;">-->
+                            <table style="border:1px solid #808080 !important;margin-left:169px;margin-bottom:107px;width:60%;">
+                                <tr style="border-bottom:1px solid #808080 !important;">
+                                    <td style="color:black;padding:10px;border:1px solid #808080 !important;">
+                                        <b>Datum</b>
+                                    </td>
+                                    <td style="color:black;padding:10px;border:1px solid #808080 !important;">
+                                        <b>Offerte #</b>
+                                    </td>
+                                </tr>
+                                <tr style="border-bottom:1px solid #808080 !important;">
+                                    <td style="color:black;padding:10px;">
+                                        <p class="m-0" t-field="doc.date_order"
+                                           t-options="{&quot;widget&quot;: &quot;date&quot;}"/>
+                                    </td>
+                                    <td style="color:black;padding:10px;">
+                                        <span t-field="doc.name"/>
+                                    </td>
+                                </tr>
+                                <!-- Add more rows as needed -->
+                            </table>
+                        </div>
+                    </div>
+                    <!--</div>  -->
+                    <!--<t t-set="address">-->
+                    <!--<div t-field="doc.partner_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;], &quot;no_marker&quot;: True}"/>-->
+                    <!--<p t-if="doc.partner_id.vat"><t t-out="doc.company_id.account_fiscal_country_id.vat_label or 'Tax ID'"/>: <span t-field="doc.partner_id.vat"/></p>-->
+                    <!--</t>-->
+                    <!--<t t-if="doc.partner_shipping_id == doc.partner_invoice_id                              and doc.partner_invoice_id != doc.partner_id                              or doc.partner_shipping_id != doc.partner_invoice_id">-->
+                    <!--    <t t-set="information_block">-->
+                    <!--        <strong>-->
+                    <!--            <t t-if="doc.partner_shipping_id == doc.partner_invoice_id">-->
+                    <!--                Invoicing and Shipping Address:-->
+                    <!--            </t>-->
+                    <!--            <t t-else="">-->
+                    <!--                Invoicing Address:-->
+                    <!--            </t>-->
+                    <!--        </strong>-->
+                    <!--        <div t-field="doc.partner_invoice_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;, &quot;phone&quot;], &quot;no_marker&quot;: True, &quot;phone_icons&quot;: True}"/>-->
+                    <!--        <t t-if="doc.partner_shipping_id != doc.partner_invoice_id">-->
+                    <!--            <strong>Shipping Address:</strong>-->
+                    <!--            <div t-field="doc.partner_shipping_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;, &quot;phone&quot;], &quot;no_marker&quot;: True, &quot;phone_icons&quot;: True}"/>-->
+                    <!--        </t>-->
+                    <!--    </t>-->
+                    <!--</t>-->
+                    <div class="page">
+                        <div class="oe_structure"/>
+
+                        <!--<h2 class="mt-4">-->
+                        <!--    <span t-if="env.context.get('proforma', False) or is_pro_forma">Pro-Forma Invoice # </span>-->
+                        <!--    <span t-elif="doc.state in ['draft','sent']">Quotation # </span>-->
+                        <!--    <span t-else="">Order # </span>-->
+                        <!--    <span t-field="doc.name"/>-->
+                        <!--</h2>-->
+
+                        <!--<div class="row mt-4 mb-4" id="informations">-->
+                        <!--    <div t-if="doc.client_order_ref" class="col-auto col-3 mw-100 mb-2" name="informations_reference">-->
+                        <!--        <strong>Your Reference:</strong>-->
+                        <!--        <p class="m-0" t-field="doc.client_order_ref"/>-->
+                        <!--    </div>-->
+                        <!--    <div t-if="doc.date_order" class="col-auto col-3 mw-100 mb-2" name="informations_date">-->
+                        <!--        <strong t-if="doc.state in ['draft', 'sent']">Quotation Date:</strong>-->
+                        <!--        <strong t-else="">Order Date:</strong>-->
+                        <!--        <p class="m-0" t-field="doc.date_order" t-options="{&quot;widget&quot;: &quot;date&quot;}"/>-->
+                        <!--    </div>-->
+                        <div t-if="doc.validity_date and doc.state in ['draft', 'sent']"
+                             class="col-auto col-3 mw-100 mb-2" name="expiration_date">
+                            <!--        <strong>Expiration:</strong>-->
+                            <!--        <p class="m-0" t-field="doc.validity_date"/>-->
+                        </div>
+                        <!--    <div t-if="doc.user_id.name" class="col-auto col-3 mw-100 mb-2">-->
+                        <!--        <strong>Salesperson:</strong>-->
+                        <!--        <p class="m-0" t-field="doc.user_id"/>-->
+                        <!--    </div>-->
+                        <!--</div>-->
+                        <!-- Is there a discount on at least one line? -->
+                        <t t-set="lines_to_report" t-value="doc._get_order_lines_to_report()"/>
+                        <t t-set="display_discount" t-value="any(l.discount for l in lines_to_report)"/>
+                        <br/>
+                        <br/>
+
+
+                        <div class="row">
+
+                            <table style=" border:1px solid gray;margin-left:423px;width:50%;">
+                                <tr>
+                                    <td style="color:black;padding:10px;width:40%;">
+                                        <b>Project</b>
+                                    </td>
+                                    <td style="color:black;padding:10px;width:40%;">
+                                        <b>Geldigheid</b>
+                                    </td>
+                                    <!--<td style="color:black;padding:10px;"><b>Job </b></td>-->
+                                    <td style="color:black;padding:10px;">
+                                        <b>Rep</b>
+                                    </td>
+                                </tr>
+                                <tr style="border-bottom:1px solid #808080 !important;">
+                                    <td style="color:black;padding:10px;width:40%;">
+                                        <span t-field="doc.x_studio_project_omschrijving"/>
+                                    </td>
+                                    <!--<td style="color:black;padding:10px;width:40%;"> <span t-field="doc.x_studio_po_nummer"/></td>-->
+                                    <td style="color:black;padding:10px;">
+                                        <span t-field="doc.validity_date"/>
+                                    </td>
+                                    <td style="color:black;padding:10px;">
+                                        <span t-if="doc.user_id.partner_id">
+                                            <!-- Check if the partner has a name -->
+                                            <t t-set="user_name" t-value="doc.user_id.partner_id.name"/>
+                                            <t t-if="user_name">
+                                                <!-- Check if the name is not empty -->
+                                                <t t-set="initials"
+                                                   t-value="user_name.split()[0][0] + (user_name.split()[1][0] if len(user_name.split()) &gt; 1 else '')"/>
+                                                <t t-esc="initials"/>
+                                            </t>
+                                        </span>
+
+                                    </td>
+                                </tr>
+                                <!-- Add more rows as needed -->
+                            </table>
+
+
+                        </div>
+
+                        <table class="table table-sm o_main_table table-borderless mt-4">
+                            <!-- In case we want to repeat the header, remove "display: table-row-group" -->
+                            <thead style="display: table-row-group width:100%">
+                                <tr>
+                                    <th name="th_description" class="text-start" style="font-weight:bold">Omschrijving
+                                    </th>
+                                    <th name="th_description" class="text-start" style="font-weight:bold">Notities</th>
+                                    <th name="th_quantity" class="text-end" style="font-weight:bold">Aantal</th>
+                                    <th name="th_priceunit" class="text-end" style="font-weight:bold">Eenheid Prijs</th>
+                                    <th name="th_discount" t-if="display_discount" class="text-end"
+                                        style="font-weight:bold">
+                                        <span>Toeslag</span>
+                                    </th>
+                                    <!--<th name="th_taxes" class="text-end">BTW</th>-->
+                                    <th name="th_subtotal" class="text-end" style="font-weight:bold">
+                                        <span>BTW excl.</span>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="sale_tbody" style="width:100%">
+
+                                <t t-set="current_subtotal" t-value="0"/>
+
+                                <t t-foreach="lines_to_report" t-as="line">
+
+                                    <t t-set="current_subtotal" t-value="current_subtotal + line.price_subtotal"/>
+                                    <t t-set="current_total" t-value="current_subtotal + line.price_total"
+                                       t-if="doc.company_id.tax_calculation_rounding_method == 'round_per_line'"/>
+
+                                    <tr t-att-class="'bg-200 fw-bold o_line_section' if line.display_type == 'line_section' else 'fst-italic o_line_note' if line.display_type == 'line_note' else ''">
+                                        <t t-if="not line.display_type">
+                                            <td name="td_name">
+                                                <span t-field="line.name"/>
+                                            </td>
+                                                                                            <td>
+                                                                                                <span t-field="line.x_studio_notitie"/>
+                                                                                            </td>
+                                            <td name="td_quantity" class="text-end">
+                                                <span t-field="line.product_uom_qty"/>
+                                                <span t-field="line.product_uom"/>
+                                            </td>
+
+                                            <td name="td_priceunit" class="text-end">
+                                                <span t-field="line.price_unit"/>
+                                            </td>
+                                            <td t-if="display_discount" class="text-end">
+                                                <span t-field="line.discount"/>
+                                            </td>
+                                            <!--<td name="td_taxes" class="text-end">-->
+                                            <!--    <span t-out="', '.join(map(lambda x: (x.description or x.name), line.tax_id))"/>-->
+                                            <!--</td>-->
+                                            <td t-if="not line.is_downpayment" name="td_subtotal"
+                                                class="text-end o_price_total">
+                                                <span t-field="line.price_subtotal"/>
+                                            </td>
+                                            <td name="td_total" class="text-end o_price_total"
+                                                t-if="doc.company_id.tax_calculation_rounding_method == 'round_per_line'">
+                                                <span t-field="line.price_total"/>
+                                            </td>
+                                        </t>
+                                        <t t-elif="line.display_type == 'line_section'">
+                                            <td name="td_section_line" colspan="99">
+                                                <span t-field="line.name"/>
+                                            </td>
+                                            <t t-set="current_section" t-value="line"/>
+                                            <t t-set="current_subtotal" t-value="0"/>
+                                        </t>
+                                        <t t-elif="line.display_type == 'line_note'">
+                                            <td name="td_note_line" colspan="99">
+                                                <span t-field="line.name"/>
+                                            </td>
+                                        </t>
+                                    </tr>
+
+                                    <t t-if="current_section and (line_last or doc.order_line[line_index+1].display_type == 'line_section') and not line.is_downpayment">
+                                        <tr class="is-subtotal text-end">
+                                            <td name="td_section_subtotal" colspan="99">
+                                                <strong class="mr16">Subtotaal</strong>
+                                                <span t-out="current_subtotal"
+                                                      t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: doc.currency_id}"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <!--                            <table>-->
+                        <!--                                <thead style="display: table-row-group">-->
+
+                        <!--                                    <tr>-->
+                        <!--                                        <th t-if="doc.company_id.tax_calculation_rounding_method == 'round_per_line'"-->
+                        <!--                                            name="th_total">-->
+                        <!--                                            <span>Totaal</span>-->
+                        <!--                                        </th>-->
+                        <!--                                    </tr>-->
+
+                        <!--                                </thead>-->
+                        <!--                            </table>-->
+                        <div class="clearfix" name="so_total_summary" style="margin-top:1.5rem;">
+                            <div id="total" class="row mt-n3" name="total">
+                                <div t-attf-class="#{'col-6' if report_type != 'html' else 'col-sm-7 col-md-6'} ms-auto">
+                                    <table class="o_total_table table table-borderless">
+                                        <!-- Tax totals -->
+                                        <t t-call="sale.document_tax_totals">
+                                            <t t-set="tax_totals" t-value="doc.tax_totals"/>
+                                            <t t-set="currency" t-value="doc.currency_id"/>
+                                        </t>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix" name="so_total_summary">
+                            <div id="total" class="row" name="total">
+                                <div t-attf-class="#{'col-6' if report_type != 'html' else 'col-sm-7 col-md-6'} ms-auto">
+                                    <table class="table table-sm table-borderless">
+                                        <!-- Tax totals -->
+                                        <t t-set="tax_totals" t-value="doc.tax_totals"/>
+                                        <!--                                            <t t-call="sale.document_tax_totals"/>-->
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <p t-field="doc.note" name="order_note"/>
+
+                        </div>
+                        <br/>
+                        <p style="color:black;">
+                            <b>Indien u akkoord gaat met het bovenstaande, vragen wij u een getekende kopie aan ons
+                                te
+                                retourneren.
+                            </b>
+                        </p>
+                        <br/>
+                        <br/>
+                        <div class="row" style="page-break-inside:avoid; page-break-after:auto;">
+
+
+                            <div class="col-6">
+                                <p style="margin-left:70px;color:black;">Met vriendelijke groeten,</p>
+                                <br/>
+
+                                <br/>
+                                <div style="text-align:center;   border-bottom: 1px solid black;width:50%;margin-left:55px;">
+
+                                </div>
+                                <br/>
+                                <span style="margin-left:70px;color:black;">Ir. V.N.Jadnanansing</span>
+                                <br/>
+                                <span style="margin-left:70px;color:black;">Chief Executive Officer</span>
+                            </div>
+                            <div class="col-6" style="margin-top: 40px;">
+
+                                <br/>
+
+                                <br/>
+                                <div style="text-align:center;   border-bottom: 1px solid black;width:50%;margin-left:85px;">
+
+                                </div>
+                                <br/>
+                                <p style="text-align:center;color:black;">Voor akkoord</p>
+                            </div>
+
+                        </div>
+                        <!--<div t-if="doc.signature" class="mt-4 ml64 mr4" name="signature">-->
+                        <!--    <div class="offset-8">-->
+                        <!--        <strong>Signature</strong>-->
+                        <!--    </div>-->
+                        <!--    <div class="offset-8">-->
+                        <!--        <img t-att-src="image_data_uri(doc.signature)" style="max-height: 4cm; max-width: 8cm;"/>-->
+                        <!--    </div>-->
+                        <!--    <div class="offset-8 text-center">-->
+                        <!--        <p t-field="doc.signed_by"/>-->
+                        <!--    </div>-->
+                        <!--</div>-->
+
+                        <!--<div>-->
+                        <!--    <p t-field="doc.note" name="order_note"/>-->
+                        <!--    <p t-if="not is_html_empty(doc.payment_term_id.note)">-->
+                        <!--        <span t-field="doc.payment_term_id.note"/>-->
+                        <!--    </p>-->
+                        <!--    <p t-if="doc.fiscal_position_id and not is_html_empty(doc.fiscal_position_id.sudo().note)" id="fiscal_position_remark">-->
+                        <!--        <strong>Fiscal Position Remark:</strong>-->
+                        <!--        <span t-field="doc.fiscal_position_id.sudo().note"/>-->
+                        <!--    </p>-->
+                        <!--</div>-->
+                    </div>
+                </t>
+            </t>
+            <!--            </t>-->
+
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,245 @@
+/* ================================================================
+   Invoice Profit Dashboard — Internal Use Only
+   Odoo 18 Community
+   ================================================================ */
+
+.o_profit_dashboard_wizard .modal-dialog {
+    max-width: 90vw !important;
+    min-width: 800px;
+}
+
+.o_profit_dashboard_container {
+    font-family: 'Roboto', sans-serif;
+    padding: 0 4px;
+}
+
+/* ---------- Header ---------- */
+.o_profit_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #875A7B;
+}
+
+.o_profit_header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #875A7B;
+}
+
+.o_profit_badge {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #856404;
+    letter-spacing: 0.5px;
+}
+
+/* ---------- Invoice Info ---------- */
+.o_profit_invoice_info {
+    margin-top: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.o_profit_invoice_info span {
+    font-size: 12px;
+    color: #6c757d;
+    background: white;
+    padding: 6px 15px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #dee2e6;
+}
+
+.o_profit_invoice_info .o_invoice_number {
+    color: #875A7B;
+    font-weight: 600;
+    background: #f3e5f5;
+    border-color: #875A7B;
+}
+
+/* ---------- KPI Cards ---------- */
+.o_profit_kpi_row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.o_profit_kpi_card {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+    border-top: 4px solid #875A7B;
+    transition: box-shadow 0.2s;
+}
+
+.o_profit_kpi_card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.o_profit_kpi_card.positive {
+    border-top-color: #28a745;
+}
+
+.o_profit_kpi_card.negative {
+    border-top-color: #dc3545;
+}
+
+.o_profit_kpi_card.warning {
+    border-top-color: #ffc107;
+}
+
+.o_profit_kpi_card .kpi_label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #6c757d;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.o_profit_kpi_card .kpi_value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #212529;
+}
+
+.o_profit_kpi_card .kpi_value.green { color: #28a745; }
+.o_profit_kpi_card .kpi_value.red   { color: #dc3545; }
+.o_profit_kpi_card .kpi_value.amber { color: #856404; }
+
+/* ---------- Table Styles ---------- */
+.o_profit_table_wrapper {
+    overflow-x: auto;
+    max-height: 450px;
+    overflow-y: auto;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    margin-top: 10px;
+}
+
+.o_profit_lines_table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.o_profit_lines_table thead th {
+    background: #875A7B;
+    color: #fff;
+    padding: 12px;
+    text-align: right;
+    font-weight: 600;
+    font-size: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    white-space: nowrap;
+}
+
+.o_profit_lines_table thead th:first-child {
+    text-align: left;
+    border-radius: 6px 0 0 0;
+}
+
+.o_profit_lines_table thead th:last-child {
+    border-radius: 0 6px 0 0;
+}
+
+.o_profit_lines_table tbody tr {
+    border-bottom: 1px solid #f0f0f0;
+    transition: background 0.15s;
+}
+
+.o_profit_lines_table tbody tr:hover {
+    background: #f8f0fc;
+}
+
+.o_profit_lines_table tbody td {
+    padding: 10px 12px;
+    text-align: right;
+    color: #333;
+    vertical-align: middle;
+}
+
+.o_profit_lines_table tbody td:first-child {
+    text-align: left;
+    font-weight: 500;
+}
+
+.o_profit_lines_table tfoot tr {
+    background: #2d2d2d;
+    color: #fff;
+}
+
+.o_profit_lines_table tfoot td {
+    padding: 12px;
+    text-align: right;
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+}
+
+.o_profit_lines_table tfoot td:first-child {
+    text-align: left;
+    border-radius: 0 0 0 6px;
+}
+
+.o_profit_lines_table tfoot td:last-child {
+    border-radius: 0 0 6px 0;
+}
+
+/* Margin badge */
+.o_margin_badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 12px;
+    min-width: 50px;
+    text-align: center;
+}
+
+.o_margin_badge.high   { background: #d4edda; color: #155724; }
+.o_margin_badge.medium { background: #fff3cd; color: #856404; }
+.o_margin_badge.low    { background: #fde8e8; color: #842029; }
+.o_margin_badge.zero   { background: #e9ecef; color: #6c757d; }
+
+.o_profit_return_chip {
+    display: inline-block;
+    background: #fde8e8;
+    color: #842029;
+    border-radius: 10px;
+    font-size: 11px;
+    padding: 1px 7px;
+    margin-left: 4px;
+    font-weight: 600;
+}
+
+.o_profit_disclaimer {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 11px;
+    color: #aaa;
+    font-style: italic;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 6px;
+}

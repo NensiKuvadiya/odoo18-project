@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Add Profit Dashboard button to Customer Invoice form -->
+    <record id="view_move_form_profit_button" model="ir.ui.view">
+        <field name="name">account.move.form.profit.button</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_open_profit_dashboard"
+                    type="object"
+                    string="&#x1F4CA; Profit Dashboard"
+                    class="oe_stat_button"
+                    icon="fa-bar-chart"
+                    groups="account.group_account_invoice"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Profit Dashboard Wizard Form -->
+    <record id="view_invoice_profit_dashboard_wizard_form" model="ir.ui.view">
+        <field name="name">invoice.profit.dashboard.wizard.form</field>
+        <field name="model">invoice.profit.dashboard.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Profit Dashboard" class="o_profit_dashboard_wizard">
+                <sheet>
+                    <div class="o_profit_dashboard_container">
+                        <!-- JS will render everything here — no static placeholder -->
+                        <div id="profit_dashboard_render_target">
+                            <div style="padding: 40px; text-align: center; color: #875A7B;">
+                                <i class="fa fa-spinner fa-spin fa-2x"/>
+                                <div style="margin-top: 10px; font-size: 14px;">Loading...</div>
+                            </div>
+                        </div>
+
+                        <!-- Hidden data fields -->
+                        <field name="lines_data" invisible="1"/>
+                        <field name="invoice_id" invisible="1"/>
+                    </div>
+                </sheet>
+                <footer>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="machine_notes_report_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2 style="text-align: center; background-color: #FFA500; padding: 10px; color: white;">
+                        Machine Notes Report
+                    </h2>
+
+                    <table class="table table-bordered" style="margin-top: 20px;">
+                        <thead>
+                            <tr style="background-color: #ADD8E6;">
+                                <th style="text-align: center; width: 12%;">Date</th>
+                                <th style="text-align: center; width: 18%;">Machine Name</th>
+                                <th style="text-align: center; width: 15%;">Created By</th>
+                                <th style="text-align: center; width: 27.5%; background-color: #FFC0CB;">RAM 1 Notes</th>
+                                <th style="text-align: center; width: 27.5%; background-color: #FFC0CB;">RAM 2 Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="current_date" t-value="None"/>
+
+                            <t t-foreach="docs.sorted(key=lambda x: x.date)" t-as="note">
+                                <t t-set="date_str" t-value="note.date.strftime('%d-%b-%y') if note.date else ''"/>
+
+                                <!-- Date header row -->
+                                <t t-if="current_date != date_str">
+                                    <tr style="background-color: #00ffd5;">
+                                        <td colspan="5" style="font-weight: bold; text-align: center;">
+                                            <span t-esc="date_str"/>
+                                        </td>
+                                    </tr>
+                                    <t t-set="current_date" t-value="date_str"/>
+                                </t>
+
+                                <!-- Data row -->
+                                <tr>
+                                    <td style="background-color: #ADD8E6; text-align: center;">
+                                        <span t-esc="date_str"/>
+                                    </td>
+                                    <td style="background-color: #ADD8E6; text-align: center;">
+                                        <span t-esc="note.machine_name"/>
+                                    </td>
+                                    <td style="background-color: #ADD8E6; text-align: center;">
+                                        <span t-esc="note.created_by.name if note.created_by else ''"/>
+                                    </td>
+                                    <td style="background-color: #FFC0CB; vertical-align: top; padding: 10px;">
+                                        <div t-if="note.ram1_notes" t-raw="note.ram1_notes"/>
+                                        <span t-else="">-</span>
+                                    </td>
+                                    <td style="background-color: #FFC0CB; vertical-align: top; padding: 10px;">
+                                        <div t-if="note.ram2_notes" t-raw="note.ram2_notes"/>
+                                        <span t-else="">-</span>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_machine_notes_report_pdf" model="ir.actions.report">
+        <field name="name">Print PDF</field>
+        <field name="model">machine.notes</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">machine_notes.machine_notes_report_template</field>
+        <field name="report_file">machine_notes.machine_notes_report_template</field>
+        <field name="binding_model_id" ref="model_machine_notes"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>

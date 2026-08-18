@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_bank_statement_line_list_custom" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.list.custom</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="arch" type="xml">
+            <list string="Bank Transactions"
+                  decoration-success="is_reconciled == True"
+                  decoration-warning="is_reconciled == False"
+                  create="true"
+                  delete="true">
+
+                <field name="date" string="Date"/>
+                <field name="payment_ref" string="Label / Description"/>
+                <field name="ref" string="Reference" optional="show"/>
+                <field name="partner_id" string="Partner" optional="show"/>
+                <field name="amount" string="Amount"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount_residual" string="Remaining" readonly="1" optional="show"/>
+                <field name="is_reconciled" string="Reconciled"
+                       widget="boolean_toggle" readonly="1"/>
+
+                <button name="action_reconcile_line"
+                        string="Reconcile"
+                        type="object"
+                        icon="fa-exchange"
+                        invisible="is_reconciled == True"
+                        class="btn-sm btn-primary"/>
+
+                <button name="action_undo_reconciliation"
+                        string="Undo"
+                        type="object"
+                        icon="fa-undo"
+                        invisible="is_reconciled == False"
+                        class="btn-sm btn-warning"/>
+
+            </list>
+        </field>
+    </record>
+</odoo>

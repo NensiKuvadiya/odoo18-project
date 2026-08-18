@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════
+         ACTION MUST BE DEFINED BEFORE MENUITEM REFERENCES IT
+         Odoo 18: action_tally_sync_wizard PAHELA define karo
+    ══════════════════════════════════════════════════════════ -->
+
+    <!-- 1. Wizard Form View -->
+    <record id="view_tally_sync_wizard_form" model="ir.ui.view">
+        <field name="name">tally.sync.wizard.form</field>
+        <field name="model">tally.sync.wizard</field>
+        <field name="arch" type="xml">
+            <form string="🔄 Tally ERP 9 Sync">
+                <group>
+                    <group string="Sync Options">
+                        <field name="sync_direction" widget="radio"/>
+                        <field name="sync_what"/>
+                    </group>
+                    <group string="Date Range (Invoices/Vouchers mate)">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <div class="alert alert-warning" role="alert">
+                    <strong>📋 Correct Sync Order:</strong><br/>
+                    Odoo → Tally: <b>1. Customers → 2. Invoices → 3. Payments</b><br/>
+                    Tally → Odoo: <b>1. Ledgers → 2. Vouchers (DRAFT thashe - review karo)</b>
+                </div>
+                <footer>
+                    <button name="action_sync"
+                            string="🚀 Start Sync"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- 2. Wizard Action - target="new" popup mate -->
+    <record id="action_tally_sync_wizard" model="ir.actions.act_window">
+        <field name="name">🔄 Sync with Tally ERP 9</field>
+        <field name="res_model">tally.sync.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="view_id" ref="view_tally_sync_wizard_form"/>
+    </record>
+
+    <!-- 3. Sync Log List View -->
+    <record id="view_tally_sync_list" model="ir.ui.view">
+        <field name="name">tally.sync.list</field>
+        <field name="model">tally.sync</field>
+        <field name="arch" type="xml">
+            <list string="Tally Sync Logs"
+                  decoration-success="status == 'success'"
+                  decoration-danger="status == 'failed'"
+                  decoration-warning="status == 'partial'">
+                <field name="name"/>
+                <field name="sync_type"/>
+                <field name="data_type"/>
+                <field name="status" widget="badge"/>
+                <field name="record_count"/>
+                <field name="error_count"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- 4. Sync Log Action -->
+    <record id="action_tally_sync_log" model="ir.actions.act_window">
+        <field name="name">Sync Logs</field>
+        <field name="res_model">tally.sync</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

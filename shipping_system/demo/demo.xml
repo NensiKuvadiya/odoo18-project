@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Air Freight Package Sequence -->
+    <record id="seq_air_freight_package" model="ir.sequence">
+        <field name="name">Air Freight Package Sequence</field>
+        <field name="code">air.freight.package</field>
+        <field name="prefix">48</field>
+        <field name="padding">3</field>
+        <field name="number_increment">1</field>
+    </record>
+
+    <!-- Ocean Freight Package Sequence -->
+    <record id="seq_ocean_freight_package" model="ir.sequence">
+        <field name="name">Ocean Freight Package Sequence</field>
+        <field name="code">ocean.freight.package</field>
+        <field name="prefix">48</field>
+        <field name="padding">3</field>
+        <field name="number_increment">1</field>
+    </record>
+
+    <!-- Air Freight Shipment Sequence -->
+    <record id="seq_air_freight_shipment" model="ir.sequence">
+        <field name="name">Air Freight Shipment Sequence</field>
+        <field name="code">air.freight.shipment</field>
+        <field name="prefix">Air Freight </field>
+        <field name="padding">0</field>
+        <field name="number_increment">1</field>
+    </record>
+
+    <!-- Ocean Freight Shipment Sequence -->
+    <record id="seq_ocean_freight_shipment" model="ir.sequence">
+        <field name="name">Ocean Freight Shipment Sequence</field>
+        <field name="code">ocean.freight.shipment</field>
+        <field name="prefix">Ocean Freight </field>
+        <field name="padding">0</field>
+        <field name="number_increment">1</field>
+    </record>
+</odoo>

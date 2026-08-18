@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="account.menu_action_bank_statement_tree" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="action_custom_bank_statement" model="ir.actions.act_window">
+        <field name="name">Bank Statements</field>
+        <field name="res_model">account.bank.statement</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('journal_id.type', 'in', ['bank', 'cash', 'credit'])]</field>
+        <field name="search_view_id" ref="account.view_bank_statement_search"/>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('account.view_bank_statement_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('bank_statement_report.view_bank_statement_form_custom')}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register a bank statement</p>
+            <p>A bank statement is a summary of all financial transactions
+               occurring over a given period of time on a bank account.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_custom_bank_statement_top"
+        name="Bank Statements"
+        parent="account.menu_finance_entries"
+        action="action_custom_bank_statement"
+        sequence="2"/>
+
+</odoo>
+
+<!--<?xml version="1.0" encoding="utf-8"?>-->
+<!--<odoo>-->
+
+<!--    <record id="om_account_accountant.menu_accounting_statement_bank" model="ir.ui.menu">-->
+<!--        <field name="active" eval="False"/>-->
+<!--    </record>-->
+
+<!--    <record id="action_custom_bank_statement" model="ir.actions.act_window">-->
+<!--        <field name="name">Bank Statements</field>-->
+<!--        <field name="res_model">account.bank.statement</field>-->
+<!--        <field name="view_mode">list,form</field>-->
+<!--        <field name="domain">[('journal_id.type', 'in', ['bank', 'cash', 'credit'])]</field>-->
+<!--        <field name="search_view_id" ref="account.view_bank_statement_search"/>-->
+<!--        <field name="view_ids" eval="[-->
+<!--            (5, 0, 0),-->
+<!--            (0, 0, {'view_mode': 'list', 'view_id': ref('account.view_bank_statement_tree')}),-->
+<!--            (0, 0, {'view_mode': 'form', 'view_id': ref('bank_statement_report.view_bank_statement_form_custom')}),-->
+<!--        ]"/>-->
+<!--        <field name="help" type="html">-->
+<!--            <p class="o_view_nocontent_smiling_face">Register a bank statement</p>-->
+<!--            <p>A bank statement is a summary of all financial transactions-->
+<!--               occurring over a given period of time on a bank account.</p>-->
+<!--        </field>-->
+<!--    </record>-->
+
+<!--    <menuitem id="menu_custom_bank_statement_top"-->
+<!--              name="Bank Statements"-->
+<!--              parent="om_account_accountant.menu_accounting_bank_and_cash"-->
+<!--              action="action_custom_bank_statement"-->
+<!--              sequence="2"/>-->
+
+<!--</odoo>-->

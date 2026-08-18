@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_machine_notes_user,machine.notes.user,model_machine_notes,base.group_user,1,1,1,1
+access_log_notes,log.notes,model_machine_log_notes,base.group_user,1,1,1,1
+access_houtsoort,houtsoort,model_houtsoort_master,base.group_user,1,1,1,1
+access_timber_measurements,access.timber.measurements,model_timber_measurements,base.group_user,1,1,1,1

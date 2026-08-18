@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_session_form_custom_report" model="ir.ui.view">
+        <field name="name">pos.session.form.custom.report</field>
+        <field name="model">pos.session</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_session_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+
+                <!-- Session Report -->
+                <button name="%(action_report_pos_session)d"
+                        string="Print Session Report"
+                        type="action"
+                        class="oe_highlight"/>
+
+                <!-- Receipt Report -->
+                <button name="%(action_report_pos_session_receipt)d"
+                        string="Print Receipt Format"
+                        type="action"/>
+
+            </xpath>
+        </field>
+    </record>
+</odoo>

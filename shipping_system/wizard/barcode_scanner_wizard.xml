@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Barcode Scanner Wizard Form View - WORKING CAMERA VERSION -->
+    <record id="view_barcode_scanner_wizard_form" model="ir.ui.view">
+        <field name="name">barcode.scanner.wizard.form</field>
+        <field name="model">barcode.scanner.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Scan Package Barcode">
+                <sheet>
+                    <field name="step" invisible="1"/>
+
+                    <!-- Step 1: Select Method -->
+                    <group invisible="step != 'select_method'">
+                        <group col="1" style="text-align: center;">
+                            <h2>How would you like to scan the package?</h2>
+                            <div style="margin: 30px 0;">
+                                <button name="action_scan_camera"
+                                        type="object"
+                                        string="Scan with Camera"
+                                        class="btn-primary btn-lg"
+                                        style="margin: 10px; padding: 20px 40px; font-size: 16px;"
+                                        icon="fa-camera"/>
+                            </div>
+                            <div style="margin: 30px 0;">
+                                <button name="action_enter_manual"
+                                        type="object"
+                                        string="Enter Manually"
+                                        class="btn-secondary btn-lg"
+                                        style="margin: 10px; padding: 20px 40px; font-size: 16px;"
+                                        icon="fa-keyboard-o"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <!-- Step 2: Camera Scanner - WITH WIDGET -->
+                    <group invisible="step != 'scan_camera'">
+                        <group col="1">
+                            <h3 style="text-align: center; margin-bottom: 20px;">Scan Package Barcode with Camera</h3>
+
+                            <!-- Camera Widget -->
+                            <widget name="barcode_scanner_camera"/>
+
+                            <!-- Scanned Barcode Field (auto-updated by widget) -->
+                            <field name="barcode"
+                                   placeholder="Barcode will appear here automatically..."
+                                   readonly="1"
+                                   class="o_barcode_input"
+                                   style="font-size: 20px; text-align: center; padding: 15px; font-weight: bold; border: 2px solid #4CAF50; margin-top: 20px;"/>
+
+                            <div style="text-align: center; margin-top: 10px; color: #666; font-size: 14px;">
+                                <p><strong>Tips:</strong></p>
+                                <ul style="text-align: left; display: inline-block;">
+                                    <li>Allow camera permissions when prompted</li>
+                                    <li>Hold barcode steady and well-lit</li>
+                                    <li>Keep barcode within camera frame</li>
+                                    <li>Barcode will be detected automatically</li>
+                                </ul>
+                            </div>
+                        </group>
+                    </group>
+
+                    <!-- Step 3: Manual Entry -->
+                    <group invisible="step != 'enter_manual'">
+                        <group col="1">
+                            <h3 style="text-align: center;">Enter Package Barcode Manually</h3>
+                            <field name="barcode"
+                                   placeholder="Enter Package ID or Tracking Number..."
+                                   required="step == 'enter_manual'"
+                                   style="font-size: 20px; text-align: center; padding: 20px; margin: 30px 0; border: 2px solid #2196F3;"/>
+                            <p style="text-align: center; color: #666; font-size: 14px;">
+                                Enter the warehouse receipt number, barcode, or tracking number
+                            </p>
+                        </group>
+                    </group>
+                </sheet>
+
+                <footer>
+                    <!-- Select Method Footer -->
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"
+                            invisible="step != 'select_method'"/>
+
+                    <!-- Camera Scanner Footer -->
+                    <button string="Process Barcode"
+                            name="action_process_barcode"
+                            type="object"
+                            class="btn-primary"
+                            invisible="step != 'scan_camera' or not barcode"/>
+                    <button string="Back"
+                            name="action_back_to_method"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="step != 'scan_camera'"
+                            icon="fa-arrow-left"/>
+
+                    <!-- Manual Entry Footer -->
+                    <button string="Open Package"
+                            name="action_process_barcode"
+                            type="object"
+                            class="btn-primary"
+                            invisible="step != 'enter_manual'"/>
+                    <button string="Back"
+                            name="action_back_to_method"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="step != 'enter_manual'"
+                            icon="fa-arrow-left"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for Barcode Scanner -->
+    <record id="action_barcode_scanner" model="ir.actions.act_window">
+        <field name="name">Scan Package Barcode</field>
+        <field name="res_model">barcode.scanner.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_step': 'select_method'}</field>
+    </record>
+
+    <!-- Menu Item -->
+<!--    <menuitem id="menu_barcode_scanner"-->
+<!--              name="Scan Package"-->
+<!--              parent="menu_air_freight_root"-->
+<!--              action="action_barcode_scanner"-->
+<!--              sequence="5"/>-->
+
+</odoo>

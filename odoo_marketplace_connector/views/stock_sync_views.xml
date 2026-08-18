@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      <!-- ============================================================ -->
+      <!--  Marketplace Stock Sync Views                                -->
+      <!-- ============================================================ -->
+
+      <!-- Form View -->
+      <record id="stock_sync_view_form" model="ir.ui.view">
+            <field name="name">marketplace.stock.sync.form</field>
+            <field name="model">marketplace.stock.sync</field>
+            <field name="arch" type="xml">
+                  <form string="Stock Sync Record" create="0" edit="0">
+                        <sheet>
+                              <group>
+                                    <group>
+                                          <field name="account_id" />
+                                          <field name="product_id" />
+                                          <field name="warehouse_id" />
+                                          <field name="create_date" />
+                                    </group>
+                                    <group>
+                                          <field name="odoo_stock_before" />
+                                          <field name="odoo_stock_after" />
+                                          <field name="marketplace_stock_before" />
+                                          <field name="marketplace_stock_pushed" />
+                                          <field name="buffer_applied" />
+                                    </group>
+                              </group>
+                              <group>
+                                    <field name="sync_result" widget="badge"
+                                          decoration-success="sync_result == 'success'"
+                                          decoration-danger="sync_result == 'error'" />
+                                    <field name="error_message" invisible="sync_result != 'error'" />
+                              </group>
+                        </sheet>
+                  </form>
+            </field>
+      </record>
+
+      <!-- List View -->
+      <record id="stock_sync_view_list" model="ir.ui.view">
+            <field name="name">marketplace.stock.sync.list</field>
+            <field name="model">marketplace.stock.sync</field>
+            <field name="arch" type="xml">
+                  <list string="Stock Sync History" create="0" edit="0"
+                        decoration-danger="sync_result == 'error'"
+                        default_order="create_date desc">
+                        <field name="create_date" />
+                        <field name="account_id" />
+                        <field name="product_id" />
+                        <field name="odoo_stock_before" />
+                        <field name="odoo_stock_after" />
+                        <field name="marketplace_stock_before" optional="show" />
+                        <field name="marketplace_stock_pushed" />
+                        <field name="buffer_applied" />
+                        <field name="sync_result" widget="badge"
+                              decoration-success="sync_result == 'success'"
+                              decoration-danger="sync_result == 'error'" />
+                  </list>
+            </field>
+      </record>
+
+      <!-- Search View -->
+      <record id="stock_sync_view_search" model="ir.ui.view">
+            <field name="name">marketplace.stock.sync.search</field>
+            <field name="model">marketplace.stock.sync</field>
+            <field name="arch" type="xml">
+                  <search string="Stock Sync History">
+                        <field name="product_id" />
+                        <field name="account_id" />
+                    
+                  </search>
+            </field>
+      </record>
+
+      <!-- Action -->
+      <record id="stock_sync_action" model="ir.actions.act_window">
+            <field name="name">Stock Sync History</field>
+            <field name="res_model">marketplace.stock.sync</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="stock_sync_view_search" />
+      </record>
+</odoo>

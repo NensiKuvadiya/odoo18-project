@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_invoice_profit_shareholder_report" model="ir.actions.report">
+        <field name="name">Invoice Profit Shareholder Report</field>
+        <field name="model">invoice.profit.shareholder.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">invoice_profit_report_shareholder.report_template</field>
+        <field name="binding_model_id" ref="model_invoice_profit_shareholder_report_wizard"/>
+    </record>
+
+    <template id="report_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div style="text-align:center;">
+                        <h2>Invoice Profit Report</h2>
+                        <p>Period: <t t-esc="date_from"/> to <t t-esc="date_to"/></p>
+                    </div>
+
+                    <t t-if="not invoice_lines">
+                        <div style="text-align:center; padding:20px;">
+                            <strong>No invoice records found for the selected date range.</strong>
+                        </div>
+                    </t>
+
+                    <t t-if="invoice_lines">
+                        <table class="table table-condensed" style="width:100%; border-collapse:collapse;">
+                            <thead>
+                                <tr style="background-color:#ddd;">
+                                    <th style="border:1px solid #000; padding:5px;">Date</th>
+                                    <th style="border:1px solid #000; padding:5px;">Customer</th>
+                                    <th style="border:1px solid #000; padding:5px;">Item</th>
+                                    <th style="border:1px solid #000; padding:5px;">Invoice#</th>
+                                    <th style="border:1px solid #000; padding:5px; text-align:right;">Paid</th>
+                                    <th style="border:1px solid #000; padding:5px; text-align:right;">VAT</th>
+                                    <th style="border:1px solid #000; padding:5px;">Payment Date</th>
+                                    <th style="border:1px solid #000; padding:5px; text-align:right;">Amount Due</th>
+                                    <th style="border:1px solid #000; padding:5px; text-align:right;">Cost</th>
+                                    <!-- Only show columns that user selected -->
+                                    <t t-if="'10' in selected_shareholders">
+                                        <th style="border:1px solid #000; padding:5px; text-align:right;">10%</th>
+                                    </t>
+                                    <t t-if="'20' in selected_shareholders">
+                                        <th style="border:1px solid #000; padding:5px; text-align:right;">20%</th>
+                                    </t>
+                                    <t t-if="'35a' in selected_shareholders">
+                                        <th style="border:1px solid #000; padding:5px; text-align:right;">35% (S3)</th>
+                                    </t>
+                                    <t t-if="'35b' in selected_shareholders">
+                                        <th style="border:1px solid #000; padding:5px; text-align:right;">35% (S4)</th>
+                                    </t>
+                                    <t t-if="'100' in selected_shareholders">
+                                        <th style="border:1px solid #000; padding:5px; text-align:right;">100%</th>
+                                    </t>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="invoice_lines" t-as="line">
+                                    <tr>
+                                        <td style="border:1px solid #ccc; padding:5px;"><t t-esc="line['invoice_date']"/></td>
+                                        <td style="border:1px solid #ccc; padding:5px;"><t t-esc="line['customer_name']"/></td>
+                                        <td style="border:1px solid #ccc; padding:5px;"><t t-esc="line['item_name']"/></td>
+                                        <td style="border:1px solid #ccc; padding:5px;"><t t-esc="line['invoice_number']"/></td>
+                                        <td style="border:1px solid #ccc; padding:5px; text-align:right;"><t t-esc="line['cur_symbol']"/> <t t-esc="line['paid']"/></td>
+                                        <td style="border:1px solid #ccc; padding:5px; text-align:right;"><t t-esc="line['cur_symbol']"/> <t t-esc="line['vat']"/></td>
+                                        <td style="border:1px solid #ccc; padding:5px;"><t t-esc="line['payment_date']"/></td>
+                                        <td style="border:1px solid #ccc; padding:5px; text-align:right;"><t t-esc="line['cur_symbol']"/> <t t-esc="line['amount_due']"/></td>
+                                        <td style="border:1px solid #ccc; padding:5px; text-align:right;"><t t-esc="line['cur_symbol']"/> <t t-esc="line['cost']"/></td>
+                                        <!-- Only show cells that user selected -->
+                                        <t t-if="'10' in selected_shareholders">
+                                            <td style="border:1px solid #ccc; padding:5px; text-align:right;"><t t-esc="line['cur_symbol']"/> <t t-esc="line['pct_10']"/></td>
+                                        </t>
+                                        <t t-if="'20' in selected_shareholders">
+                                            <td style="border:1px solid #ccc; padding:5px; text-align:right;"><t t-esc="line['cur_symbol']"/> <t t-esc="line['pct_20']"/></td>
+                                        </t>
+                                        <t t-if="'35a' in selected_shareholders">
+                                            <td style="border:1px solid #ccc; padding:5px; text-align:right;"><t t-esc="line['cur_symbol']"/> <t t-esc="line['pct_35a']"/></td>
+                                        </t>
+                                        <t t-if="'35b' in selected_shareholders">
+                                            <td style="border:1px solid #ccc; padding:5px; text-align:right;"><t t-esc="line['cur_symbol']"/> <t t-esc="line['pct_35b']"/></td>
+                                        </t>
+                                        <t t-if="'100' in selected_shareholders">
+                                            <td style="border:1px solid #ccc; padding:5px; text-align:right;"><t t-esc="line['cur_symbol']"/> <t t-esc="line['pct_100']"/></td>
+                                        </t>
+                                    </tr>
+                                </t>
+
+                                <!-- Total row -->
+                                <tr style="background-color:#eee; font-weight:bold;">
+                                    <td colspan="4" style="border:1px solid #000; padding:5px; text-align:right;">TOTAL</td>
+                                    <td style="border:1px solid #000; padding:5px; text-align:right;"><t t-esc="cur_symbol"/> <t t-esc="total_paid"/></td>
+                                    <td style="border:1px solid #000; padding:5px; text-align:right;"><t t-esc="cur_symbol"/> <t t-esc="total_vat"/></td>
+                                    <td style="border:1px solid #000; padding:5px;"></td>
+                                    <td style="border:1px solid #000; padding:5px; text-align:right;"><t t-esc="cur_symbol"/> <t t-esc="total_amount_due"/></td>
+                                    <td style="border:1px solid #000; padding:5px;"></td>
+                                    <!-- Only show totals that user selected -->
+                                    <t t-if="'10' in selected_shareholders">
+                                        <td style="border:1px solid #000; padding:5px; text-align:right;"><t t-esc="cur_symbol"/> <t t-esc="total_10"/></td>
+                                    </t>
+                                    <t t-if="'20' in selected_shareholders">
+                                        <td style="border:1px solid #000; padding:5px; text-align:right;"><t t-esc="cur_symbol"/> <t t-esc="total_20"/></td>
+                                    </t>
+                                    <t t-if="'35a' in selected_shareholders">
+                                        <td style="border:1px solid #000; padding:5px; text-align:right;"><t t-esc="cur_symbol"/> <t t-esc="total_35a"/></td>
+                                    </t>
+                                    <t t-if="'35b' in selected_shareholders">
+                                        <td style="border:1px solid #000; padding:5px; text-align:right;"><t t-esc="cur_symbol"/> <t t-esc="total_35b"/></td>
+                                    </t>
+                                    <t t-if="'100' in selected_shareholders">
+                                        <td style="border:1px solid #000; padding:5px; text-align:right;"><t t-esc="cur_symbol"/> <t t-esc="total_100"/></td>
+                                    </t>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

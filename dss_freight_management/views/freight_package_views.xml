@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Package list View (list) -->
+        <record id="view_freight_package_list" model="ir.ui.view">
+            <field name="name">freight.package.list</field>
+            <field name="model">freight.package</field>
+            <field name="arch" type="xml">
+                <list string="Packages" multi_edit="1" sample="1">
+                    <field name="name" string="Id"/>
+                    <field name="register_date" string="Date"/>
+                    <field name="consignee_id" string="Consignee"/>
+                    <field name="description" string="Description"/>
+                    <field name="volume" string="Volume (in³)"/>
+                    <field name="weight" string="Weight (lb)"/>
+                    <field name="tracking_number" string="Tracking Number" optional="hide"/>
+                    <field name="carrier_type" string="Carrier Type"/>
+                    <field name="shipping_status" string="Shipping Status" 
+                           decoration-success="shipping_status == 'shipped'"
+                           decoration-info="shipping_status == 'in_warehouse'"
+                           decoration-warning="shipping_status == 'on_hold'"
+                           decoration-muted="shipping_status == 'received'"
+                           widget="badge"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Package Form View -->
+        <record id="view_freight_package_form" model="ir.ui.view">
+            <field name="name">freight.package.form</field>
+            <field name="model">freight.package</field>
+            <field name="arch" type="xml">
+                <form string="Package">
+                    <header>
+                        <button name="action_ship_package" string="Ship Package" 
+                                type="object" class="oe_highlight"
+                                invisible="shipping_status != 'in_warehouse'"/>
+                        <button name="action_print_label" string="Print Label" 
+                                type="object" class="btn-primary"/>
+                        <button name="action_set_on_hold" string="Set On Hold" 
+                                type="object"
+                                invisible="shipping_status != 'in_warehouse'"/>
+                        <button name="action_release_from_hold" string="Release from Hold" 
+                                type="object"
+                                invisible="shipping_status != 'on_hold'"/>
+                        <button name="action_mark_received" string="Mark as Received" 
+                                type="object"
+                                invisible="shipping_status != 'shipped'"/>
+                        <field name="shipping_status" widget="statusbar" 
+                               statusbar_visible="in_warehouse,shipped,received"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_shipment" type="object" 
+                                    class="oe_stat_button" icon="fa-ship"
+                                    invisible="not shipment_id">
+                                <field name="shipment_id" string="Shipment" widget="statinfo"/>
+                            </button>
+                        </div>
+                        
+                        <group>
+                            <group string="BASIC INFORMATION">
+                                <field name="name" readonly="1"/>
+                                <field name="register_date"/>
+                                <field name="consignee_id" options="{'no_create': True}"/>
+                                <field name="description"/>
+                            </group>
+                            
+                            <group string="SHIPPING DETAILS">
+                                <field name="carrier_id" options="{'no_create': True}"/>
+                                <field name="supplier_id" options="{'no_create': True}"/>
+                                <field name="tracking_number"/>
+                                <field name="send_email"/>
+                            </group>
+                        </group>
+
+                        <group>
+                            <group string="PACKAGE DETAILS">
+                                <label for="length"/>
+                                <div class="o_row">
+                                    <field name="length" class="oe_inline"/>
+                                    <span class="oe_inline">x</span>
+                                    <field name="width" class="oe_inline"/>
+                                    <span class="oe_inline">x</span>
+                                    <field name="height" class="oe_inline"/>
+                                    <span class="oe_inline">in</span>
+                                </div>
+                                <field name="dimensions" readonly="1"/>
+                                <field name="weight"/>
+                                <field name="volumetric_weight" readonly="1"/>
+                                <field name="cubic_feet" readonly="1"/>
+                                <field name="package_type"/>
+                                <field name="carrier_type"/>
+                            </group>
+                            
+                            <group string="STATUS &amp; SHIPMENT">
+                                <field name="volume" readonly="1"/>
+                                <field name="shipment_id" readonly="1" 
+                                       options="{'no_create': True}"/>
+                                <field name="pallet_id" readonly="1" 
+                                       options="{'no_create': True}"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page string="Remarks" name="remarks">
+                                <field name="remarks" placeholder="Enter any special notes or remarks..."/>
+                            </page>
+                            <page string="Images" name="images">
+                                <field name="image_ids" widget="many2many_binary" 
+                                       class="oe_avatar" 
+                                       />
+                            </page>
+                            <page string="Barcode" name="barcode">
+                                <group>
+                                    <field name="barcode_data" readonly="1"/>
+                                    <field name="barcode_image" widget="image" readonly="1"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Package Search View -->
+        <record id="view_freight_package_search" model="ir.ui.view">
+            <field name="name">freight.package.search</field>
+            <field name="model">freight.package</field>
+            <field name="arch" type="xml">
+                <search string="Search Packages">
+                    <field name="name" string="ID / Warehouse Receipt Number" 
+                           filter_domain="[('name', 'ilike', self)]"/>
+                    <field name="consignee_id"/>
+                    <field name="description"/>
+                    <field name="tracking_number"/>
+                    
+                    <filter string="In Warehouse" name="in_warehouse" 
+                            domain="[('shipping_status', '=', 'in_warehouse')]"/>
+                    <filter string="Already Shipped" name="shipped" 
+                            domain="[('shipping_status', '=', 'shipped')]"/>
+                    <filter string="On Hold" name="on_hold" 
+                            domain="[('shipping_status', '=', 'on_hold')]"/>
+                    <filter string="Received" name="received" 
+                            domain="[('shipping_status', '=', 'received')]"/>
+                    
+                    <separator/>
+                    <filter string="Air Freight" name="air_freight" 
+                            domain="[('carrier_type', '=', 'air')]"/>
+                    <filter string="Ocean Freight" name="ocean_freight" 
+                            domain="[('carrier_type', '=', 'ocean')]"/>
+                    
+                    <separator/>
+                    <filter string="Today" name="today" 
+                            domain="[('register_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                    <filter string="This Week" name="this_week" 
+                            domain="[('register_date', '&gt;=', (context_today() - relativedelta(weeks=1)).strftime('%Y-%m-%d'))]"/>
+                    <filter string="This Month" name="this_month" 
+                            domain="[('register_date', '&gt;=', (context_today() - relativedelta(months=1)).strftime('%Y-%m-%d'))]"/>
+                    
+                    <group expand="0" string="Group By">
+                        <filter string="Consignee" name="group_consignee" 
+                                context="{'group_by': 'consignee_id'}"/>
+                        <filter string="Carrier Type" name="group_carrier_type" 
+                                context="{'group_by': 'carrier_type'}"/>
+                        <filter string="Status" name="group_status" 
+                                context="{'group_by': 'shipping_status'}"/>
+                        <filter string="Register Date" name="group_date" 
+                                context="{'group_by': 'register_date'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Package Kanban View -->
+        <record id="view_freight_package_kanban" model="ir.ui.view">
+            <field name="name">freight.package.kanban</field>
+            <field name="model">freight.package</field>
+            <field name="arch" type="xml">
+                <kanban class="o_kanban_mobile" sample="1">
+                    <field name="name"/>
+                    <field name="consignee_id"/>
+                    <field name="description"/>
+                    <field name="weight"/>
+                    <field name="shipping_status"/>
+                    <field name="carrier_type"/>
+                    <templates>
+                        <t t-name="card">
+                            <div class="oe_kanban_global_click">
+                                <div class="o_kanban_record_top">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title">
+                                            <field name="name"/>
+                                        </strong>
+                                    </div>
+                                    <span class="badge badge-pill" 
+                                          t-att-class="record.shipping_status.raw_value === 'shipped' ? 'badge-success' : 
+                                                       record.shipping_status.raw_value === 'in_warehouse' ? 'badge-info' : 
+                                                       record.shipping_status.raw_value === 'on_hold' ? 'badge-warning' : 'badge-secondary'">
+                                        <field name="shipping_status"/>
+                                    </span>
+                                </div>
+                                <div class="o_kanban_record_body">
+                                    <field name="consignee_id"/>
+                                    <div t-if="record.description.raw_value">
+                                        <field name="description"/>
+                                    </div>
+                                    <div>
+                                        <i class="fa fa-balance-scale"/> <field name="weight"/> lb
+                                        | <i class="fa fa-plane"/> <field name="carrier_type"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Package Actions -->
+        <record id="action_freight_package" model="ir.actions.act_window">
+            <field name="name">Packages</field>
+            <field name="res_model">freight.package</field>
+            <field name="view_mode">list,kanban,form</field>
+            <field name="search_view_id" ref="view_freight_package_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No packages found. Let's register one!
+                </p>
+                <p>
+                    Click the Create button to register a new package.
+                </p>
+            </field>
+        </record>
+
+        <!-- Air Freight Packages In Warehouse -->
+        <record id="action_air_freight_package_warehouse" model="ir.actions.act_window">
+            <field name="name">Air Freight Packages In Warehouse</field>
+            <field name="res_model">freight.package</field>
+            <field name="view_mode">list,kanban,form</field>
+            <field name="domain">[('carrier_type', '=', 'air'), ('shipping_status', '=', 'in_warehouse')]</field>
+            <field name="context">{'default_carrier_type': 'air', 'default_shipping_status': 'in_warehouse'}</field>
+        </record>
+
+        <!-- Air Freight Packages Already Shipped -->
+        <record id="action_air_freight_package_shipped" model="ir.actions.act_window">
+            <field name="name">Air Freight Packages Already Shipped</field>
+            <field name="res_model">freight.package</field>
+            <field name="view_mode">list,kanban,form</field>
+            <field name="domain">[('carrier_type', '=', 'air'), ('shipping_status', '=', 'shipped')]</field>
+            <field name="context">{'default_carrier_type': 'air', 'default_shipping_status': 'shipped'}</field>
+        </record>
+
+        <!-- Ocean Freight Packages In Warehouse -->
+        <record id="action_ocean_freight_package_warehouse" model="ir.actions.act_window">
+            <field name="name">Ocean Freight Packages In Warehouse</field>
+            <field name="res_model">freight.package</field>
+            <field name="view_mode">list,kanban,form</field>
+            <field name="domain">[('carrier_type', '=', 'ocean'), ('shipping_status', '=', 'in_warehouse')]</field>
+            <field name="context">{'default_carrier_type': 'ocean', 'default_shipping_status': 'in_warehouse'}</field>
+        </record>
+
+        <!-- Ocean Freight Packages Already Shipped -->
+        <record id="action_ocean_freight_package_shipped" model="ir.actions.act_window">
+            <field name="name">Ocean Freight Packages Already Shipped</field>
+            <field name="res_model">freight.package</field>
+            <field name="view_mode">list,kanban,form</field>
+            <field name="domain">[('carrier_type', '=', 'ocean'), ('shipping_status', '=', 'shipped')]</field>
+            <field name="context">{'default_carrier_type': 'ocean', 'default_shipping_status': 'shipped'}</field>
+        </record>
+
+        <!-- Packages On Hold -->
+        <record id="action_freight_package_on_hold" model="ir.actions.act_window">
+            <field name="name">Packages On Hold</field>
+            <field name="res_model">freight.package</field>
+            <field name="view_mode">list,kanban,form</field>
+            <field name="domain">[('shipping_status', '=', 'on_hold')]</field>
+            <field name="context">{'default_shipping_status': 'on_hold'}</field>
+        </record>
+<!--        <record id="action_freight_dashboard" model="ir.actions.client">-->
+<!--            <field name="name">Dashboard</field>-->
+<!--            <field name="tag">freight_dashboard</field>-->
+<!--        </record>-->
+
+    </data>
+</odoo>

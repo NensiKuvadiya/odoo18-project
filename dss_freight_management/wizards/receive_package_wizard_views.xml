@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Receive Package Wizard Form View -->
+        <record id="view_receive_package_wizard_form" model="ir.ui.view">
+            <field name="name">receive.package.wizard.form</field>
+            <field name="model">receive.package.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Receive Packages">
+                    <group>
+                        <field name="package_ids" widget="many2many_tags" readonly="1"/>
+                        <field name="receive_date"/>
+                    </group>
+                    
+                    <group>
+                        <field name="notes" placeholder="Add any notes about the received packages..."/>
+                    </group>
+                    
+                    <footer>
+                        <button string="Receive Packages" name="action_receive_packages" 
+                                type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+    </data>
+</odoo>

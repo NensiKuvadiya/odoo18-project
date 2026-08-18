@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_invoice_profit_landscape" model="report.paperformat">
+        <field name="name">Invoice Profit Landscape</field>
+        <field name="default">False</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">55</field>
+        <field name="margin_bottom">20</field>
+        <field name="margin_left">6</field>
+        <field name="margin_right">6</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">54</field>
+    </record>
+
+    <record id="action_invoice_profit_report" model="ir.actions.report">
+        <field name="name">Invoice Profit Report</field>
+        <field name="model">invoice.profit.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">invoice_profit_report.report_invoice_profit_template</field>
+        <field name="report_file">invoice_profit_report.report_invoice_profit_template</field>
+        <field name="print_report_name">'Invoice_Profit_Report'</field>
+        <field name="paperformat_id" ref="paperformat_invoice_profit_landscape"/>
+    </record>
+</odoo>

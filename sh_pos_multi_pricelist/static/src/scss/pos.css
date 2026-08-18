@@ -1,0 +1,175 @@
+.pos .payment-screen .paymentlines-container .sh_payment_pricelist_div {
+  padding-top: 7px;
+  padding-left: 5px;
+  padding-bottom: 7px;
+  display: flex;
+  align-items: center;
+}
+
+.pos .payment-screen .paymentlines-container .tgl {
+  display: none;
+}
+.pos .payment-screen .paymentlines-container .tgl, .pos .payment-screen .paymentlines-container .tgl:after, .pos .payment-screen .paymentlines-container .tgl:before, .pos .payment-screen .paymentlines-container .tgl *, .pos .payment-screen .paymentlines-container .tgl *:after, .pos .payment-screen .paymentlines-container .tgl *:before, .pos .payment-screen .paymentlines-container .tgl + .tgl-btn {
+  box-sizing: border-box;
+}
+.pos .payment-screen .paymentlines-container .tgl::-moz-selection, .pos .payment-screen .paymentlines-container .tgl:after::-moz-selection, .pos .payment-screen .paymentlines-container .tgl:before::-moz-selection, .pos .payment-screen .paymentlines-container .tgl *::-moz-selection, .pos .payment-screen .paymentlines-container .tgl *:after::-moz-selection, .pos .payment-screen .paymentlines-container .tgl *:before::-moz-selection, .pos .payment-screen .paymentlines-container .tgl + .tgl-btn::-moz-selection {
+  background: none;
+}
+.pos .payment-screen .paymentlines-container .tgl::selection, .pos .payment-screen .paymentlines-container .tgl:after::selection, .pos .payment-screen .paymentlines-container .tgl:before::selection, .pos .payment-screen .paymentlines-container .tgl *::selection, .pos .payment-screen .paymentlines-container .tgl *:after::selection, .pos .payment-screen .paymentlines-container .tgl *:before::selection, .pos .payment-screen .paymentlines-container .tgl + .tgl-btn::selection {
+  background: none;
+}
+.pos .payment-screen .paymentlines-container .tgl + .tgl-btn {
+  outline: 0;
+  display: block;
+  width: 4em;
+  height: 2em;
+  position: relative;
+  cursor: pointer;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+.pos .payment-screen .paymentlines-container .tgl + .tgl-btn:after, .pos .payment-screen .paymentlines-container .tgl + .tgl-btn:before {
+  position: relative;
+  display: block;
+  content: "";
+  width: 50%;
+  height: 100%;
+}
+.pos .payment-screen .paymentlines-container .tgl + .tgl-btn:after {
+  left: 0;
+}
+.pos .payment-screen .paymentlines-container .tgl + .tgl-btn:before {
+  display: none;
+}
+.pos .payment-screen .paymentlines-container .tgl:checked + .tgl-btn:after {
+  left: 50%;
+}
+
+.tgl-flat + .tgl-btn {
+  padding: 2px;
+  transition: all 0.2s ease;
+  background: #fff;
+  border: 3px solid #e1e1e1;
+  border-radius: 2em;
+}
+.tgl-flat + .tgl-btn:after {
+  transition: all 0.2s ease;
+  background: #e1e1e1;
+  content: "";
+  border-radius: 1em;
+}
+.tgl-flat:checked + .tgl-btn {
+  border: 3px solid #43996E;
+}
+.tgl-flat:checked + .tgl-btn:after {
+  left: 50%;
+  background: #43996E;
+}
+
+.pos .payment-screen .paymentlines-container .rounding_label {
+  padding-top: 3px;
+  display: inline-block;
+  font-size: 13px;
+}
+
+@media only screen and (max-width: 767.98px) {
+  .pos .payment-screen .paymentlines-container .sh_payment_pricelist_div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pos .payment-screen .paymentlines-container .tgl + .tgl-btn {
+    float: unset !important;
+    margin-right: 0px !important;
+  }
+  .pos .payment-screen .paymentlines-container .rounding_label {
+    padding-right: 5px;
+  }
+}
+.pos .popups .popup .session_payment_detail .session_payment_detail_header {
+  padding: 10px 0 8px;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.pos .popups .popup .session_payment_detail .session_payment_detail_data {
+  max-height: 100px;
+  overflow: auto;
+  padding: 0 0 10px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.pos .popups .popup .session_payment_detail .session_payment_detail_data .currency_each_detail {
+  padding: 2px 0;
+}
+
+.pos .popups .popup .session_payment_detail .session_payment_detail_data .currency_each_detail .currency_name {
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.pos .payment-screen .paymentlines-container .tgl + .tgl-btn {
+  margin: 5px 10px 0;
+}
+
+.pos .pos-content .main-content .right-content .payment-controls .sh_payment_currency_div {
+  padding: 10px 15px;
+  font-size: 15px;
+}
+
+.pos .pos-content .main-content .right-content .payment-controls .sh_update_rate_btn_div {
+  padding: 10px 15px;
+}
+
+.pos .pos-content .main-content .right-content .payment-controls .sh_update_rate_btn_div .sh_update_rate_btn {
+  padding: 10px;
+  font-size: 14px;
+}
+
+.pos .pos-content .main-content .right-content .payment-controls .sh_update_rate_btn_div .sh_update_rate_btn:hover {
+  background-color: o-color(o-color-3);
+}
+
+.pos .popups .sh_update_rate_popup .change_rate_div {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.pos .popups .sh_update_rate_popup .change_rate_div .base_currency_span {
+  width: 20%;
+}
+
+.pos .popups .sh_update_rate_popup .change_rate_div .change_rate_text {
+  width: 60%;
+}
+
+.pos .popups .sh_update_rate_popup .change_rate_div .change_rate_text .change_rate_textbox {
+  width: 100% !important;
+  box-shadow: none !important;
+  border: 1px solid #E0E2E6;
+  transition: 0.5s all;
+}
+
+.pos .popups .sh_update_rate_popup .change_rate_div .change_rate_text .change_rate_textbox:hover {
+  border-color: o-color(o-color-1);
+}
+
+.pos .popups .sh_update_rate_popup .change_rate_div .pricelist_currency_rate_name {
+  width: 20%;
+}
+
+.pos .popups .sh_update_rate_popup .upderate_popup_body {
+  padding: 0 10px 15px;
+}
+
+.pos .popups .sh_update_rate_popup .upderate_popup_body .update_rate_lbl {
+  font-weight: 600;
+}
+
+.pos .popups .sh_update_rate_popup .footer .button:hover {
+  background-color: o-color(o-color-3);
+  color: o-color(o-color-1);
+}/*# sourceMappingURL=pos.css.map */

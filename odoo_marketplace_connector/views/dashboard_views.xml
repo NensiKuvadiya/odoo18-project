@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      <!-- ============================================================ -->
+      <!--  Marketplace Dashboard – server action + client action       -->
+      <!-- ============================================================ -->
+
+      <!-- Dashboard Client Action (OWL component) -->
+      <record id="marketplace_dashboard_action" model="ir.actions.client">
+            <field name="name">Marketplace Dashboard</field>
+            <field name="tag">marketplace_dashboard</field>
+      </record>
+</odoo>

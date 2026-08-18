@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_bank_statement_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="stmt">
+                <t t-set="co_banks"    t-value="stmt.company_id.partner_id.bank_ids"/>
+                <t t-set="co_bank"     t-value="co_banks[0] if co_banks else False"/>
+                <t t-set="bank_master" t-value="co_bank.bank_id if co_bank else False"/>
+                <t t-set="all_lines"   t-value="stmt.line_ids"/>
+                <t t-set="max_first"   t-value="18"/>
+                <t t-set="max_other"   t-value="25"/>
+                <t t-set="total_lines" t-value="len(all_lines)"/>
+                <t t-set="total_pages" t-value="1"/>
+                <t t-if="total_lines > max_first">
+                    <t t-set="remaining"   t-value="total_lines - max_first"/>
+                    <t t-set="extra_pages" t-value="(remaining + max_other - 1) // max_other"/>
+                    <t t-set="total_pages" t-value="1 + extra_pages"/>
+                </t>
+                <t t-set="total_debit"  t-value="sum(abs(l.amount) for l in all_lines if (l.amount or 0.0) &lt; 0)"/>
+                <t t-set="total_credit" t-value="sum(l.amount for l in all_lines if (l.amount or 0.0) >= 0)"/>
+                <t t-set="debit_count"  t-value="len([l for l in all_lines if (l.amount or 0.0) &lt; 0])"/>
+                <t t-set="credit_count" t-value="len([l for l in all_lines if (l.amount or 0.0) >= 0])"/>
+                <style>
+                    @page {
+                        size: A4;
+                        margin: 10mm 15mm 10mm 15mm;
+                    }
+                    html, body {
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        font-family: Cambria, Georgia, serif;
+                        font-size: 11pt;
+                        color: #000;
+                        background: #fff;
+                    }
+                    .page {
+                        width: 100%;
+                        padding-left: 25mm;
+                        padding-right: 25mm;
+                        padding-top: 0;
+                        padding-bottom: 0;
+                        box-sizing: border-box;
+                        page-break-after: always;
+                    }
+                    .page:last-child { page-break-after: avoid; }
+                    .t { width: 100%; border-collapse: collapse; margin-top: 10px;}
+
+                    .bank-name {
+                        font-size: 24pt;
+                        font-weight: 900;
+                        color: #003399;
+                        font-family: "Arial Black", Arial, sans-serif;
+                        letter-spacing: 1px;
+                        line-height: 1;
+                        margin: 0; padding: 0;
+                    }
+
+                    .hr-thin { border: none; border-top: 1px solid #aaa; margin: 4px 0 6px 0; }
+                    .hr-bold { border: none; border-top: 2px solid #000; margin: 0; }
+
+                    .ml {
+                        border: 1px solid #aaa;
+                        background: #efefef;
+                        padding: 3px 7px;
+                        font-weight: bold;
+                        font-size: 10pt;
+                        width: 54%;
+                    }
+                    .mv {
+                        border: 1px solid #aaa;
+                        border-left: none;
+                        padding: 3px 7px;
+                        font-size: 10pt;
+                    }
+                    .nt { border-top: none; }
+
+                    .th-blk {
+                        background: #000;
+                        color: #fff;
+                        padding: 5px 8px;
+                        font-size: 10pt;
+                        font-weight: bold;
+                    }
+
+                    .txn-th {
+                        padding: 5px 6px;
+                        font-weight: bold;
+                        font-size: 10pt;
+                        vertical-align: bottom;
+                        border-bottom: 1px solid #000;
+                    }
+                    .txn-td {
+                        padding: 10px 6px;
+                        font-size: 10.5pt;
+                        border-bottom: 1px solid #e5e5e5;
+                        font-weight: normal;
+                    }
+                    .txn-td-bold {
+                        padding: 10px 6px;
+                        font-size: 10.5pt;
+                        border-bottom: 1px solid #e5e5e5;
+                    }
+
+                    .sum-box {
+                        border: 1px solid #aaa;
+                        padding: 6px 12px 8px 12px;
+                        margin-top: 20px;
+                    }
+                    .sl {
+                        border: 1px solid #aaa;
+                        background: #efefef;
+                        padding: 5px 7px;
+                        font-weight: bold;
+                        font-size: 10pt;
+                        text-align: center;
+                    }
+                    .sv {
+                        border: 1px solid #aaa;
+                        padding: 6px 7px;
+                        font-size: 10.5pt;
+                        text-align: center;
+                    }
+                    .sop {
+                        font-size: 13pt;
+                        font-weight: bold;
+                        text-align: center;
+                        width: 3%;
+                        border: none;
+                        background: #fff;
+                        padding: 0 2px;
+                    }
+
+                    .note-box {
+                        width: 100%;
+                        border-collapse: collapse;
+                        border: 1px solid #aaa;
+                        margin-top: 20px;
+                        table-layout: fixed;
+                    }
+                    .note-cell {
+                        padding: 4px 8px;
+                        width: 50%;
+                        vertical-align: top;
+                        line-height: 1.5;
+                        font-size: 8pt;
+                        color: #333;
+                        word-wrap: break-word;
+                    }
+
+                    .pgf {
+                        width: 100%;
+                        border-collapse: collapse;
+                        font-size: 8.5pt;
+                        color: #444;
+                        margin-top: 5px;
+                        border-top: 1px solid #aaa;
+                    }
+                </style>
+
+                <t t-set="run_bal" t-value="stmt.balance_start or 0.0"/>
+
+                <t t-foreach="range(total_pages)" t-as="pg">
+
+                    <t t-set="pg_start" t-value="0 if pg == 0 else max_first + (pg - 1) * max_other"/>
+                    <t t-set="pg_end"   t-value="max_first if pg == 0 else max_first + pg * max_other"/>
+                    <t t-set="pg_lines" t-value="all_lines[pg_start:pg_end]"/>
+                    <t t-set="is_first" t-value="pg == 0"/>
+                    <t t-set="is_last"  t-value="pg == total_pages - 1"/>
+                    <t t-set="cur_page" t-value="pg + 1"/>
+
+                    <div class="page">
+
+                        <t t-if="is_first">
+                            <table class="t" style="margin-bottom:0; line-height:1;">
+                                <tr>
+                                    <td style="width:55%; vertical-align:middle; padding:0;">
+                                        <div class="bank-name">
+                                            <t t-if="bank_master and bank_master.name">
+                                                <t t-esc="bank_master.name"/>
+                                            </t>
+                                            <t t-elif="co_bank and co_bank.bank_name">
+                                                <t t-esc="co_bank.bank_name"/>
+                                            </t>
+                                            <t t-else="">
+                                                <t t-esc="stmt.journal_id.name or 'BANK'"/>
+                                            </t>
+                                        </div>
+                                    </td>
+                                    <td style="width:45%; vertical-align:top; text-align:right;
+                                               font-size:8.5pt; line-height:1.6; color:#222; padding:0;">
+                                        <t t-if="bank_master">
+                                            <t t-if="bank_master.bic">
+                                                SWIFT address: <b><t t-esc="bank_master.bic"/></b><br/>
+                                            </t>
+                                            <t t-if="bank_master.street">
+                                                HEAD OFFICE: <t t-esc="bank_master.street"/><br/>
+                                            </t>
+                                            <t t-if="bank_master.phone">
+                                                <t t-esc="bank_master.phone"/><br/>
+                                            </t>
+                                        </t>
+                                        <t t-if="stmt.company_id.website">
+                                            <b><t t-esc="stmt.company_id.website"/></b>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </table>
+                            <hr class="hr-thin"/>
+
+                            <table class="t" style="margin-bottom:8px;">
+                                <tr>
+                                    <td style="width:50%; vertical-align:top; padding-right:12px;
+                                               font-size:10pt; line-height:1.7;">
+                                        <div style="font-weight:bold; font-size:11pt; margin-bottom:2px;">
+                                            <t t-esc="stmt.company_id.name"/>
+                                        </div>
+                                        <t t-if="stmt.company_id.street">
+                                            <div><t t-esc="stmt.company_id.street"/></div>
+                                        </t>
+                                        <t t-if="stmt.company_id.street2">
+                                            <div><t t-esc="stmt.company_id.street2"/></div>
+                                        </t>
+                                        <t t-if="stmt.company_id.city">
+                                            <div>
+                                                <t t-esc="stmt.company_id.city"/>
+                                                <t t-if="stmt.company_id.state_id">, <t t-esc="stmt.company_id.state_id.name"/></t>
+                                            </div>
+                                        </t>
+                                        <t t-if="stmt.company_id.country_id">
+                                            <div><t t-esc="stmt.company_id.country_id.name"/></div>
+                                        </t>
+                                    </td>
+                                    <td style="width:50%; vertical-align:top;">
+                                        <table class="t">
+                                            <tr>
+                                                <td class="ml">Statement Number</td>
+                                                <td class="mv"><t t-esc="stmt.name or ''"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="ml nt">Page</td>
+                                                <td class="mv nt"><t t-esc="cur_page"/> of <t t-esc="total_pages"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="ml nt">Statement Date</td>
+                                                <td class="mv nt">
+                                                    <t t-if="stmt.date">
+                                                        <t t-esc="stmt.date.strftime('%d %b %Y').upper()"/>
+                                                    </t>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="ml nt">Currency</td>
+                                                <td class="mv nt">
+                                                    <t t-esc="stmt.currency_id.name if stmt.currency_id else stmt.company_id.currency_id.name"/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="ml nt">Closing Balance</td>
+                                                <td class="mv nt" style="font-weight:bold;">
+                                                    <t t-esc="'{:,.2f}'.format(stmt.balance_end_real or 0.0)"/>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <div style="text-align:center; margin-bottom:6px;">
+                                <div style="font-size:24pt; font-weight:300; letter-spacing:4px; margin-bottom:4px; margin-top: 20px;">
+                                    Statement of Account
+                                </div>
+                                <hr class="hr-bold"/>
+                            </div>
+
+                            <table class="t" style="margin-bottom:8px;">
+                                <thead>
+                                    <tr>
+                                        <th class="th-blk" style="width:55%; text-align:left;">Account Name</th>
+                                        <th class="th-blk" style="width:45%; text-align:right;">Account Number</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="padding:5px 8px; font-size:10.5pt; font-weight:bold;
+                                                   border-left:1px solid #aaa; border-bottom:1px solid #aaa;">
+                                            <t t-esc="stmt.company_id.name"/>
+                                        </td>
+                                        <td style="padding:5px 8px; font-size:10.5pt; text-align:right;
+                                                   border-right:1px solid #aaa; border-bottom:1px solid #aaa;">
+                                            <t t-if="stmt.journal_id.bank_account_id">
+                                                <t t-esc="stmt.journal_id.bank_account_id.acc_number or ''"/>
+                                            </t>
+                                            <t t-else="">
+                                                <t t-esc="stmt.journal_id.name or ''"/>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <t t-if="not is_first">
+                            <table class="t" style="margin-bottom:5px;">
+                                <tr>
+                                    <td style="font-size:10pt;">
+                                        <b><t t-esc="stmt.company_id.name"/></b> — <t t-esc="stmt.name or ''"/> (Continued)
+                                    </td>
+                                    <td style="text-align:right; font-size:10pt;">
+                                        Page <t t-esc="cur_page"/> of <t t-esc="total_pages"/>
+                                    </td>
+                                </tr>
+                            </table>
+                            <hr class="hr-bold" style="margin-bottom:6px;"/>
+                        </t>
+
+                        <div style="font-size:10.5pt; font-weight:bold; margin-bottom:2px;">Transaction Details</div>
+                        <hr class="hr-bold"/>
+
+                        <table class="t">
+                            <thead>
+                                <tr>
+                                    <th class="txn-th" style="width:8%;  text-align:left;">Date<br/>Posted</th>
+                                    <th class="txn-th" style="width:8%;  text-align:left;">Value<br/>Date</th>
+                                    <th class="txn-th" style="width:12%; text-align:left;">Cheque<br/>Number</th>
+                                    <th class="txn-th" style="width:37%; text-align:left;">Description</th>
+                                    <th class="txn-th" style="width:11%; text-align:right;">Debit</th>
+                                    <th class="txn-th" style="width:11%; text-align:right;">Credit</th>
+                                    <th class="txn-th" style="width:13%; text-align:right;">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                <t t-if="is_first">
+                                    <tr>
+                                        <td class="txn-td">
+                                            <t t-if="all_lines">
+                                                <t t-esc="all_lines[0].date.strftime('%d %b').upper()"/>
+                                            </t>
+                                            <t t-elif="stmt.date">
+                                                <t t-esc="stmt.date.strftime('%d %b').upper()"/>
+                                            </t>
+                                        </td>
+                                        <td class="txn-td"></td>
+                                        <td class="txn-td"></td>
+                                        <td class="txn-td-bold">Balance B/FWD</td>
+                                        <td class="txn-td"></td>
+                                        <td class="txn-td"></td>
+                                        <td class="txn-td-bold" style="text-align:right;">
+                                            <t t-esc="'{:,.2f}'.format(stmt.balance_start or 0.0)"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <t t-foreach="pg_lines" t-as="line">
+                                    <t t-set="run_bal" t-value="run_bal + (line.amount or 0.0)"/>
+                                    <tr>
+                                        <!-- Posted Date -->
+                                        <td class="txn-td">
+                                            <t t-if="line.date"><t t-esc="line.date.strftime('%d %b').upper()"/></t>
+                                        </td>
+                                        <!-- Value Date — same as transaction date in Odoo 18 -->
+                                        <td class="txn-td">
+                                            <t t-if="line.date">
+                                                <t t-esc="line.date.strftime('%d %b').upper()"/>
+                                            </t>
+                                        </td>
+                                        <!-- Cheque / Ref Number — use ref field (Odoo 18) -->
+                                        <td class="txn-td" style="font-size:9pt;">
+                                            <t t-esc="(line.ref or line.payment_ref or '')[:18]"/>
+                                        </td>
+                                        <!-- Description -->
+                                        <td class="txn-td">
+                                            <t t-if="line.move_id and line.move_id.narration">
+                                                <t t-esc="line.move_id.narration"/>
+                                            </t>
+                                            <t t-elif="line.move_id and line.move_id.ref and line.move_id.ref != (line.payment_ref or '')">
+                                                <t t-esc="line.move_id.ref"/>
+                                            </t>
+                                            <t t-elif="line.name and line.name != (line.payment_ref or '')">
+                                                <t t-esc="line.name"/>
+                                            </t>
+                                            <t t-else="">
+                                                <t t-esc="line.payment_ref or ''"/>
+                                            </t>
+                                        </td>
+                                        <!-- Debit -->
+                                        <td class="txn-td" style="text-align:right;">
+                                            <t t-if="(line.amount or 0.0) &lt; 0">
+                                                <t t-esc="'{:,.2f}'.format(abs(line.amount))"/>
+                                            </t>
+                                        </td>
+                                        <!-- Credit -->
+                                        <td class="txn-td" style="text-align:right;">
+                                            <t t-if="(line.amount or 0.0) >= 0">
+                                                <t t-esc="'{:,.2f}'.format(line.amount)"/>
+                                            </t>
+                                        </td>
+                                        <!-- Running Balance -->
+                                        <td class="txn-td" style="text-align:right;">
+                                            <t t-esc="'{:,.2f}'.format(run_bal)"/>
+                                        </td>
+                                    </tr>
+                                </t>
+
+                            </tbody>
+                        </table>
+
+                        <t t-if="is_last">
+                            <div class="sum-box">
+                                <div style="font-size:10.5pt; font-weight:bold; margin-bottom:4px;">
+                                    Account Summary As At
+                                    <t t-if="stmt.date">
+                                        <t t-esc="stmt.date.strftime('%d %b %Y').upper()"/>
+                                    </t>
+                                </div>
+                                <hr class="hr-bold" style="margin-bottom:7px;"/>
+                                <table class="t" style="text-align:center; margin-bottom:7px;">
+                                    <thead>
+                                        <tr>
+                                            <th class="sl">Opening Balance</th>
+                                            <th class="sop"></th>
+                                            <th class="sl">Total Debits</th>
+                                            <th class="sop"></th>
+                                            <th class="sl">Total Credits</th>
+                                            <th class="sop"></th>
+                                            <th class="sl">Closing Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="sv"><t t-esc="'{:,.2f}'.format(stmt.balance_start or 0.0)"/></td>
+                                            <td class="sop">-</td>
+                                            <td class="sv"><t t-esc="'{:,.2f}'.format(total_debit)"/></td>
+                                            <td class="sop">+</td>
+                                            <td class="sv"><t t-esc="'{:,.2f}'.format(total_credit)"/></td>
+                                            <td class="sop">=</td>
+                                            <td class="sv" style="font-weight:bold;">
+                                                <t t-esc="'{:,.2f}'.format(stmt.balance_end_real or 0.0)"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <hr class="hr-bold" style="margin-bottom:6px;"/>
+                                <table class="t" style="font-size:10pt;">
+                                    <tr>
+                                        <td><b>Number of Debit Transactions</b> <t t-esc="debit_count"/></td>
+                                        <td style="text-align:right;"><b>Number of Credit Transactions</b> <t t-esc="credit_count"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <table class="note-box">
+                                <tr>
+                                    <td class="note-cell" style="border-right:1px solid #aaa;">
+                                        Please keep this statement in a safe place, as we cannot provide you with a duplicate. Please submit any comments or complaints to our Domestic Department within 7 days.
+                                    </td>
+                                    <td class="note-cell">
+                                        File carefully, as separate from this statement of account extract will not be supplied. Please send your remarks and claims within 7 days to our Domestic department.
+                                    </td>
+                                </tr>
+                            </table>
+                        </t>
+
+                        <table class="pgf">
+                            <tr>
+                                <td style="width:33%; text-align:left; padding-top:4px;">
+                                    Statement Number <t t-esc="stmt.name or ''"/>
+                                </td>
+                                <td style="width:34%; text-align:center; padding-top:4px;">
+                                    <t t-if="stmt.company_id.website">
+                                        <b style="color:#003399;"><t t-esc="stmt.company_id.website"/></b>
+                                    </t>
+                                </td>
+                                <td style="width:33%; text-align:right; padding-top:4px;">
+                                    Page <t t-esc="cur_page"/> of <t t-esc="total_pages"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

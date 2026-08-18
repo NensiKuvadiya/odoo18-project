@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_delivery_cost_temp_tree" model="ir.ui.view">
+        <field name="name">delivery.cost.temp.tree</field>
+        <field name="model">delivery.cost.temp</field>
+        <field name="arch" type="xml">
+            <list string="Temporary Delivery Costs">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="product_id"/>
+                <field name="product_type"/>
+                <field name="quantity" digits="[16,6]"/>
+                <!-- Use widget='float' to show full precision instead of currency widget -->
+                <field name="cost" widget="float" digits="[16,6]"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="sale_line_id"/>
+                <field name="picking_id"/>
+                <field name="invoice_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_delivery_cost_temp" model="ir.actions.act_window">
+        <field name="name">Temporary Delivery Costs</field>
+        <field name="res_model">delivery.cost.temp</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

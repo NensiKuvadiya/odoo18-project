@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      <!-- ============================================================ -->
+      <!--  Scheduled Actions (Crons) for Marketplace Connector         -->
+      <!-- ============================================================ -->
+
+      <!-- Order Sync – every 15 minutes -->
+      <record id="ir_cron_marketplace_sync_orders" model="ir.cron">
+            <field name="name">Marketplace: Sync Orders</field>
+            <field name="model_id" ref="model_marketplace_account" />
+            <field name="state">code</field>
+            <field name="code">model._cron_sync_orders()</field>
+            <field name="interval_number">15</field>
+            <field name="interval_type">minutes</field>
+            <field name="active">True</field>
+      </record>
+
+      <!-- Stock Sync – every 30 minutes -->
+      <record id="ir_cron_marketplace_sync_stock" model="ir.cron">
+            <field name="name">Marketplace: Sync Stock</field>
+            <field name="model_id" ref="model_marketplace_account" />
+            <field name="state">code</field>
+            <field name="code">model._cron_sync_stock()</field>
+            <field name="interval_number">30</field>
+            <field name="interval_type">minutes</field>
+            <field name="active">True</field>
+      </record>
+
+      <!-- Price Sync – every 60 minutes -->
+      <record id="ir_cron_marketplace_sync_prices" model="ir.cron">
+            <field name="name">Marketplace: Sync Prices</field>
+            <field name="model_id" ref="model_marketplace_account" />
+            <field name="state">code</field>
+            <field name="code">model._cron_sync_prices()</field>
+            <field name="interval_number">60</field>
+            <field name="interval_type">minutes</field>
+            <field name="active">True</field>
+      </record>
+
+      <!-- Log Cleanup – daily -->
+      <record id="ir_cron_marketplace_cleanup_logs" model="ir.cron">
+            <field name="name">Marketplace: Cleanup Old Logs</field>
+            <field name="model_id" ref="model_marketplace_log" />
+            <field name="state">code</field>
+            <field name="code">model._cron_cleanup_old_logs()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active">True</field>
+      </record>
+</odoo>

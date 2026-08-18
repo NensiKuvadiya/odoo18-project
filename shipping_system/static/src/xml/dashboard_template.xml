@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+    <t t-name="shipping_system.Dashboard" owl="1">
+        <div class="o_freight_dashboard">
+            <!-- Compact Header -->
+            <div class="dashboard-header">
+                <div class="container-fluid">
+                    <h3 class="fw-bold mb-0" style="color: #7c3aed; font-size: 1.4rem;">
+                        Freight Management Dashboard
+                    </h3>
+                    <p class="text-muted mb-0" style="font-size: 0.8rem;">Real-time overview</p>
+                </div>
+            </div>
+
+            <!-- Cards Grid with Scrolling -->
+            <div class="dashboard-content">
+                <div class="container-fluid">
+                    <!-- Row 1 -->
+                    <div class="row g-3 mb-3">
+
+                        <!-- Air Warehouse -->
+                        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6">
+                            <div class="stat-card stat-card--purple" t-on-click="() => this.onCardClick('air_warehouse')">
+                                <span class="stat-badge" style="background-color: #ede9fe; color: #7c3aed;">Active</span>
+                                <div class="stat-icon-wrap stat-icon-wrap--purple">
+                                    <img src="/shipping_system/static/src/img/Air_warehouse.png"
+                                         class="stat-img" alt="Air Warehouse"/>
+                                </div>
+                                <h2 class="stat-number" style="color: #7c3aed;" t-esc="state.data.air_warehouse"/>
+                                <h6 class="stat-title">Air Warehouse</h6>
+                                <p class="stat-desc">Ready to ship</p>
+                            </div>
+                        </div>
+
+                        <!-- Air Shipped -->
+                        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6">
+                            <div class="stat-card stat-card--green" t-on-click="() => this.onCardClick('air_shipped')">
+                                <span class="stat-badge" style="background-color: #d1fae5; color: #10b981;">Shipped</span>
+                                <div class="stat-icon-wrap stat-icon-wrap--green">
+                                    <img src="/shipping_system/static/src/img/Air_Shipped.png"
+                                         class="stat-img" alt="Air Shipped"/>
+                                </div>
+                                <h2 class="stat-number" style="color: #10b981;" t-esc="state.data.air_shipped"/>
+                                <h6 class="stat-title">Air Shipped</h6>
+                                <p class="stat-desc">In transit</p>
+                            </div>
+                        </div>
+
+                        <!-- Ocean Warehouse -->
+                        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6">
+                            <div class="stat-card stat-card--cyan" t-on-click="() => this.onCardClick('ocean_warehouse')">
+                                <span class="stat-badge" style="background-color: #cffafe; color: #06b6d4;">Active</span>
+                                <div class="stat-icon-wrap stat-icon-wrap--cyan">
+                                    <img src="/shipping_system/static/src/img/Ocean_warehouse.png"
+                                         class="stat-img" alt="Ocean Warehouse"/>
+                                </div>
+                                <h2 class="stat-number" style="color: #06b6d4;" t-esc="state.data.ocean_warehouse"/>
+                                <h6 class="stat-title">Ocean Warehouse</h6>
+                                <p class="stat-desc">Ready to ship</p>
+                            </div>
+                        </div>
+
+                        <!-- Ocean Shipped -->
+                        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6">
+                            <div class="stat-card stat-card--indigo" t-on-click="() => this.onCardClick('ocean_shipped')">
+                                <span class="stat-badge" style="background-color: #e0e7ff; color: #6366f1;">Shipped</span>
+                                <div class="stat-icon-wrap stat-icon-wrap--indigo">
+                                    <img src="/shipping_system/static/src/img/ocean_shipped.png"
+                                         class="stat-img" alt="Ocean Shipped"/>
+                                </div>
+                                <h2 class="stat-number" style="color: #6366f1;" t-esc="state.data.ocean_shipped"/>
+                                <h6 class="stat-title">Ocean Shipped</h6>
+                                <p class="stat-desc">In transit</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div class="row g-3 mb-3">
+
+                        <!-- On Hold -->
+                        <div class="col-xl-4 col-lg-4 col-md-6">
+                            <div class="stat-card stat-card--pink" t-on-click="() => this.onCardClick('on_hold')">
+                                <span class="stat-badge" style="background-color: #fce7f3; color: #ec4899;">On Hold</span>
+                                <div class="stat-icon-wrap stat-icon-wrap--pink">
+                                    <img src="/shipping_system/static/src/img/On_hold.png"
+                                         class="stat-img" alt="On Hold"/>
+                                </div>
+                                <h2 class="stat-number" style="color: #ec4899;" t-esc="state.data.on_hold"/>
+                                <h6 class="stat-title">On Hold</h6>
+                                <p class="stat-desc">Awaiting clearance</p>
+                            </div>
+                        </div>
+
+                        <!-- Manifests -->
+                        <div class="col-xl-4 col-lg-4 col-md-6">
+                            <div class="stat-card stat-card--orange" t-on-click="() => this.onCardClick('manifests')">
+                                <span class="stat-badge" style="background-color: #fed7aa; color: #f97316;">Total</span>
+                                <div class="stat-icon-wrap stat-icon-wrap--orange">
+                                    <img src="/shipping_system/static/src/img/Manifest.png"
+                                         class="stat-img" alt="Manifests"/>
+                                </div>
+                                <h2 class="stat-number" style="color: #f97316;" t-esc="state.data.manifests"/>
+                                <h6 class="stat-title">Manifests</h6>
+                                <p class="stat-desc">Shipment records</p>
+                            </div>
+                        </div>
+
+                        <!-- All Packages -->
+                        <div class="col-xl-4 col-lg-4 col-md-6">
+                            <div class="stat-card stat-card--violet" t-on-click="() => this.onCardClick('all_packages')">
+                                <span class="stat-badge" style="background-color: #ddd6fe; color: #8b5cf6;">All</span>
+                                <div class="stat-icon-wrap stat-icon-wrap--violet">
+                                    <img src="/shipping_system/static/src/img/Packages.png"
+                                         class="stat-img" alt="Packages"/>
+                                </div>
+                                <h2 class="stat-number" style="color: #8b5cf6;" t-esc="state.data.total_packages"/>
+                                <h6 class="stat-title">All Packages</h6>
+                                <p class="stat-desc">Total in system</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <style>
+            .o_freight_dashboard {
+                background: #f9fafb;
+                min-height: 100vh;
+            }
+
+            .dashboard-header {
+                background: white;
+                padding: 16px 20px;
+                border-bottom: 1px solid #e5e7eb;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+
+            .dashboard-content {
+                padding: 20px;
+                overflow-y: auto;
+                max-height: calc(100vh - 100px);
+            }
+            .dashboard-content::-webkit-scrollbar { width: 6px; }
+            .dashboard-content::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+            .dashboard-content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+            .dashboard-content::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+            .stat-card {
+                background: white;
+                border-radius: 14px;
+                padding: 20px 18px 16px;
+                box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+                cursor: pointer;
+                transition: transform 0.25s ease, box-shadow 0.25s ease;
+                position: relative;
+                min-height: 180px;
+                display: flex;
+                flex-direction: column;
+                border-top: 3px solid transparent;
+            }
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 28px rgba(0,0,0,0.13);
+            }
+
+            .stat-card--purple { border-top-color: #7c3aed; }
+            .stat-card--green  { border-top-color: #10b981; }
+            .stat-card--cyan   { border-top-color: #06b6d4; }
+            .stat-card--indigo { border-top-color: #6366f1; }
+            .stat-card--pink   { border-top-color: #ec4899; }
+            .stat-card--orange { border-top-color: #f97316; }
+            .stat-card--violet { border-top-color: #8b5cf6; }
+
+            .stat-icon-wrap {
+                width: 56px;
+                height: 56px;
+                border-radius: 50%;          /* ← round shape */
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 14px;
+                flex-shrink: 0;
+                transition: transform 0.3s ease;
+            }
+            .stat-card:hover .stat-icon-wrap {
+                transform: scale(1.08);
+            }
+
+            .stat-img {
+                width: 30px;
+                height: 30px;
+                object-fit: contain;
+            }
+
+            /* Per-color circle backgrounds */
+            .stat-icon-wrap--purple { background-color: #ede9fe; }
+            .stat-icon-wrap--green  { background-color: #d1fae5; }
+            .stat-icon-wrap--cyan   { background-color: #cffafe; }
+            .stat-icon-wrap--indigo { background-color: #e0e7ff; }
+            .stat-icon-wrap--pink   { background-color: #fce7f3; }
+            .stat-icon-wrap--orange { background-color: #fed7aa; }
+            .stat-icon-wrap--violet { background-color: #ddd6fe; }
+
+            .stat-badge {
+                position: absolute;
+                top: 16px;
+                right: 16px;
+                padding: 4px 10px;
+                border-radius: 6px;
+                font-size: 0.72rem;
+                font-weight: 600;
+                letter-spacing: 0.4px;
+            }
+
+            .stat-number {
+                font-size: 2.2rem;
+                font-weight: 700;
+                margin: 0 0 4px 0;
+                line-height: 1;
+            }
+            .stat-title {
+                font-size: 0.95rem;
+                font-weight: 600;
+                color: #1f2937;
+                margin: 6px 0 3px 0;
+            }
+
+            .stat-desc {
+                font-size: 0.8rem;
+                color: #6b7280;
+                margin: 0;
+            }
+
+            @keyframes fadeInUp {
+                from { opacity: 0; transform: translateY(14px); }
+                to   { opacity: 1; transform: translateY(0);    }
+            }
+            .stat-card {
+                animation: fadeInUp 0.45s ease-out both;
+            }
+            .row > div:nth-child(1) .stat-card { animation-delay: 0.04s; }
+            .row > div:nth-child(2) .stat-card { animation-delay: 0.09s; }
+            .row > div:nth-child(3) .stat-card { animation-delay: 0.14s; }
+            .row > div:nth-child(4) .stat-card { animation-delay: 0.19s; }
+
+            @media (max-width: 768px) {
+                .stat-card { min-height: 160px; }
+                .stat-number { font-size: 1.8rem; }
+                .stat-icon-wrap { width: 48px; height: 48px; }
+                .stat-img { width: 24px; height: 24px; }
+            }
+        </style>
+    </t>
+</templates>

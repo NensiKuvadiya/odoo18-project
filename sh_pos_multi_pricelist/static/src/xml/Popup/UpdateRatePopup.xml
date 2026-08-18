@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="UpdateRatePopup" owl="1">
+        <div role="dialog" class="modal-dialog">
+                <div class="popup sh_update_rate_popup">
+                    <div class="title">
+                        Update Rate
+                    </div>
+                    <main class="body">
+                        <div class="upderate_popup_body">
+                            <span class="update_rate_lbl">
+                                Current Rate : 
+                            </span>
+                            <span class="current_rate_div">
+                                1 <t t-esc="env.pos.db.currency_by_id[env.pos.config.currency_id[0]].name"/> = <t t-esc="(env.pos.convert_currency(env.pos.db.currency_by_id[env.pos.config.currency_id[0]],env.pos.db.currency_by_id[env.pos.get_order().pricelist.currency_id[0]],1 )).toFixed(2)"/> <t t-esc="env.pos.db.currency_by_id[env.pos.get_order().pricelist.currency_id[0]].name"/>
+                            </span>
+                        </div>
+                        <div class="change_rate_div">
+                            <span class="base_currency_span">
+                                1 <t t-esc="env.pos.db.currency_by_id[env.pos.config.currency_id[0]].name"/> =
+                            </span>
+                            <span class="change_rate_text">
+                                <input type="text" class="change_rate_textbox" t-on-keypress="keyPressOnTextBox"/>
+                            </span>
+                            <span class="pricelist_currency_rate_name">
+                                <t t-esc="env.pos.db.currency_by_id[env.pos.get_order().pricelist.currency_id[0]].name"/>
+                            </span>
+                        </div>
+                    </main>
+                    <footer class="footer">
+                        <div class="button confirm" t-on-click="confirm">
+                            Confirm
+                        </div>
+                        <div class="button cancel" t-on-click="cancel">
+                            Cancel
+                        </div>
+                    </footer>
+                </div>
+        </div>
+    </t>
+</templates>

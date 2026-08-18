@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_barcode_membership" model="ir.ui.view">
+        <field name="name">res.partner.form.barcode.membership</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='membership']//field[@name='membership_stop']" position="after">
+                <label for="barcode"/>
+                <div class="o_row">
+                    <field name="barcode"/>
+                    <button
+                            string="Generate"
+                            class="btn btn-link"
+                            type="object"
+                            name="generate_random_barcode"
+                            invisible="barcode"/>
+                    <button
+                            name="%(whatsapp_template.action_report_partner_badge)d"
+                            string="Print Badge"
+                            class="btn btn-link"
+                            type="action"
+                            invisible="not barcode"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

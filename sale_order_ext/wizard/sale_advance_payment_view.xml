@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_sale_advance_payment_ext_inherit" model="ir.ui.view">
+        <field name="name">sale.advance.payment.inv.form.inherit</field>
+        <field name="model">sale.advance.payment.inv</field>
+        <field name="inherit_id" ref="sale.view_sale_advance_payment_inv"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='down_payment_specification']" position="after">
+                <group>
+                    <field name="downpayment_type"
+                           invisible="advance_payment_method not in ['fixed', 'percentage']"/>
+                    <field name="services_amount"
+                           invisible="downpayment_type not in ['product_delivered', 'product_ordered'] or advance_payment_method not in ['fixed', 'percentage']"/>
+                    <field name="material_amount"
+                           invisible="downpayment_type not in ['product_delivered', 'product_ordered'] or advance_payment_method not in ['fixed', 'percentage']"/>
+                </group>
+
+            </xpath>
+            <xpath expr="//label[@for='amount']" position="attributes">
+                <attribute name="invisible">advance_payment_method not in ['fixed', 'percentage']</attribute>
+            </xpath>
+            <!--             Make the entire group invisible -->
+            <xpath expr="//group[@name='down_payment_specification']" position="attributes">
+                <attribute name="invisible">downpayment_type in ['product_delivered', 'product_ordered']</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

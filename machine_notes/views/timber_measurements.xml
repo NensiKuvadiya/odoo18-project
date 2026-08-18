@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="view_timber_measurements_tree" model="ir.ui.view">
+        <field name="name">timber.measurements.tree</field>
+        <field name="model">timber.measurements</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date"/>
+                <field name="terno"/>
+                <field name="vvb"/>
+                <field name="kente_ken"/>
+                <field name="chauffeur_id"/>
+                <field name="label_number"/>
+                <field name="species_id"/>
+                <field name="voet_1"/>
+                <field name="voet_2"/>
+                <field name="top_1"/>
+                <field name="top_2"/>
+                <field name="length"/>
+                <field name="average_diameter"/>
+                <field name="volume"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_timber_measurements_form" model="ir.ui.view">
+        <field name="name">timber.measurements.form</field>
+        <field name="model">timber.measurements</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Basic Information">
+                            <field name="date"/>
+                            <field name="terno"/>
+                            <field name="vvb"/>
+                            <field name="kente_ken"/>
+                            <field name="chauffeur_id"/>
+                        </group>
+                        <group string="Identification">
+                            <field name="label_number"/>
+                            <field name="species_id"/>
+                            <field name="h"/>
+                            <field name="r"/>
+                            <field name="lc"/>
+                        </group>
+                    </group>
+
+                    <group string="Measurements">
+                        <group string="Voet (Feet)">
+                            <field name="voet_1"/>
+                            <field name="voet_2"/>
+                        </group>
+                        <group string="Top">
+                            <field name="top_1"/>
+                            <field name="top_2"/>
+                        </group>
+                    </group>
+
+                    <group string="Results">
+                        <group>
+                            <field name="length"/>
+                            <field name="average_diameter" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="volume" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_timber_measurements_search" model="ir.ui.view">
+        <field name="name">timber.measurements.search</field>
+        <field name="model">timber.measurements</field>
+        <field name="arch" type="xml">
+            <search string="Search Timber Measurements">
+                <!-- Quick Search Fields -->
+                <field name="label_number" string="Label Number"/>
+                <field name="species_id" string="Species"/>
+                <field name="chauffeur_id" string="Chauffeur"/>
+                <field name="date" string="Date"/>
+                <field name="terno" string="Terno"/>
+                <!-- Filters -->
+                <filter string="Today" name="today"
+                        domain="[('date', '=', context_today())]"/>
+                <filter string="This Week" name="this_week"
+                        domain="[('date', '&gt;=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter string="This Month" name="this_month"
+                        domain="[('date', '&gt;=', (context_today().strftime('%Y-%m-01')))]"/>
+                <separator/>
+                <!-- Group By -->
+                <group expand="0" string="Group By">
+                    <filter string="Species" name="group_species"
+                            context="{'group_by': 'species_id'}"/>
+                    <filter string="Chauffeur" name="group_chauffeur"
+                            context="{'group_by': 'chauffeur_id'}"/>
+                    <filter string="Date" name="group_date"
+                            context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_timber_measurements" model="ir.actions.act_window">
+        <field name="name">Timber Measurements</field>
+        <field name="res_model">timber.measurements</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_timber_measurements_search"/>
+    </record>
+
+    <!-- Server Action for Excel Export -->
+    <record id="action_timber_measurements_excel" model="ir.actions.server">
+        <field name="name">Print Excel</field>
+        <field name="model_id" ref="model_timber_measurements"/>
+        <field name="binding_model_id" ref="model_timber_measurements"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+action = {
+    'type': 'ir.actions.act_url',
+    'url': '/timber_measurements/excel_report?ids=%s' % ','.join(map(str, records.ids)),
+    'target': 'self',
+}
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_timber_measurements"
+              name="Timber Measurements"
+              parent="menu_machine_notes_root"
+              action="action_timber_measurements"
+              sequence="15"/>
+</odoo>

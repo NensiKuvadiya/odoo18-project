@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Pallet list View -->
+        <record id="view_freight_pallet_list" model="ir.ui.view">
+            <field name="name">freight.pallet.list</field>
+            <field name="model">freight.pallet</field>
+            <field name="arch" type="xml">
+                <list string="Pallets" sample="1">
+                    <field name="name"/>
+                    <field name="shipment_id"/>
+                    <field name="package_count" sum="Total Packages"/>
+                    <field name="total_weight" sum="Total Weight"/>
+                    <field name="total_volume" sum="Total Volume"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Pallet Form View -->
+        <record id="view_freight_pallet_form" model="ir.ui.view">
+            <field name="name">freight.pallet.form</field>
+            <field name="model">freight.pallet</field>
+            <field name="arch" type="xml">
+                <form string="Pallet">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_packages" type="object" 
+                                    class="oe_stat_button" icon="fa-cube">
+                                <field name="package_count" string="Packages" widget="statinfo"/>
+                            </button>
+                        </div>
+                        
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="shipment_id"/>
+                            </group>
+                            <group>
+                                <field name="total_weight"/>
+                                <field name="total_volume"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page string="Packages" name="packages">
+                                <field name="package_ids" readonly="1">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="consignee_id"/>
+                                        <field name="description"/>
+                                        <field name="weight" sum="Total"/>
+                                        <field name="cubic_feet" sum="Total"/>
+                                        <field name="shipping_status" widget="badge"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Notes" name="notes">
+                                <field name="notes" placeholder="Pallet notes..."/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+    </data>
+</odoo>

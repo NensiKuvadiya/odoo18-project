@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Dashboard Kanban View -->
+    <record id="view_freight_dashboard_kanban" model="ir.ui.view">
+        <field name="name">freight.dashboard.kanban</field>
+        <field name="model">air.freight.package</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_dashboard o_freight_dashboard" create="false" edit="false">
+                <field name="id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_kanban_record_has_image_fill">
+                            <div class="o_kanban_card_header">
+                                <div class="o_kanban_card_header_title">
+                                    <div class="o_primary">
+                                        <strong>
+                                            <a type="action" name="%(action_air_freight_warehouse)d">
+                                                Air Warehouse
+                                            </a>
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="container o_kanban_card_content">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <button class="btn btn-primary" name="%(action_air_freight_warehouse)d" type="action">
+                                            <i class="fa fa-plane"/> Air Warehouse
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Dashboard Action -->
+    <record id="action_freight_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard</field>
+        <field name="tag">shipping_system.dashboard</field>
+    </record>
+</odoo>

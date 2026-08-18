@@ -1,0 +1,576 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         Report Action — replaces / adds a Z-report print action on the
+         POS session wizard (same model: pos.session).
+         ═══════════════════════════════════════════════════════════════════ -->
+    <record id="action_report_pos_session_z" model="ir.actions.report">
+        <field name="name">Daily Sales Report Z</field>
+        <field name="model">pos.session</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pos_sale.report_pos_session_z</field>
+        <field name="report_file">pos_sale.report_pos_session_z</field>
+        <field name="print_report_name">'Daily Sales Report Z - ' + object.name</field>
+        <field name="binding_model_id" ref="point_of_sale.model_pos_session"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         QWeb Template
+         ═══════════════════════════════════════════════════════════════════ -->
+    <template id="report_pos_session_z">
+        <t t-call="web.html_container">
+            <t t-foreach="data" t-as="d">
+                <t t-call="web.external_layout">
+                    <t t-set="o" t-value="d['session']"/>
+
+                    <div class="page" style="font-family: Arial, sans-serif; font-size: 11px;">
+
+                        <!-- ─── Header ─────────────────────────────────────────── -->
+                        <div style="text-align:center; margin-bottom:12px;">
+                            <h2 style="margin:0; font-size:15px;">
+                                <t t-esc="o.config_id.company_id.name"/>
+                            </h2>
+                            <p style="margin:2px 0;"><t t-esc="o.config_id.company_id.street or ''"/></p>
+                            <p style="margin:2px 0;"><t t-esc="o.config_id.company_id.city or ''"/></p>
+                            <br/>
+                            <h3 style="margin:4px 0;">
+                                <t t-if="o.env.lang and 'nl' in o.env.lang">Dagelijks verkooprapport Z</t>
+                                <t t-else="">Daily Sales Report Z</t>
+                            </h3>
+                            <p style="margin:2px 0;">
+                                <strong>
+                                    <t t-if="o.env.lang and 'nl' in o.env.lang">Sessie ID:</t>
+                                    <t t-else="">Session ID:</t>
+                                </strong>
+                                <t t-esc="o.name"/>
+                            </p>
+                            <t t-if="o.env.lang and 'nl' in o.env.lang">
+                                <p style="margin:2px 0;">
+                                    <t t-esc="o.start_at" t-options='{"widget": "datetime", "format": "dd-MM-yyyy HH:mm:ss"}'/>
+                                    -
+                                    <t t-esc="o.stop_at" t-options='{"widget": "datetime", "format": "dd-MM-yyyy HH:mm:ss"}'/>
+                                </p>
+                            </t>
+                            <t t-else="">
+                                <p style="margin:2px 0;">
+                                    <t t-esc="o.start_at" t-options='{"widget": "datetime", "format": "MM/dd/yyyy HH:mm:ss"}'/>
+                                    -
+                                    <t t-esc="o.stop_at" t-options='{"widget": "datetime", "format": "MM/dd/yyyy HH:mm:ss"}'/>
+                                </p>
+                            </t>
+                        </div>
+
+                        <!-- ─── SALES ─────────────────────────────────────────── -->
+                        <h4 style="border-bottom:1px solid #000; padding-bottom:3px;">
+                            <t t-if="o.env.lang and 'nl' in o.env.lang">Verkoop</t>
+                            <t t-else="">Sales</t>
+                        </h4>
+                        <table width="100%" style="border-collapse:collapse; margin-bottom:8px;">
+                            <thead>
+                                <tr style="font-weight:bold; border-bottom:1px solid #ccc;">
+                                    <td width="35%">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Productcategorie</t>
+                                        <t t-else="">Product Category</t>
+                                    </td>
+                                    <td width="35%">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Product</t>
+                                        <t t-else="">Product</t>
+                                    </td>
+                                    <td width="15%" style="text-align:right;">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Hoeveelheid</t>
+                                        <t t-else="">Quantity</t>
+                                    </td>
+                                    <td width="15%" style="text-align:right;">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Totaal (excl. BTW)</t>
+                                        <t t-else="">Total (Tax excluded)</t>
+                                    </td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="d['sales_by_category']" t-as="cat">
+                                    <tr>
+                                        <td style="font-weight:bold;"><t t-esc="cat['category']"/></td>
+                                        <td></td>
+                                        <td style="text-align:right; font-weight:bold;">
+                                            <t t-esc="'%.1f' % cat['qty']"/>
+                                        </td>
+                                        <td style="text-align:right; font-weight:bold;">
+                                            <t t-esc="'%.2f' % cat['total']"/>
+                                            <t t-esc="d['currency'].name"/>
+                                        </td>
+                                    </tr>
+                                    <t t-foreach="cat['products']" t-as="prod">
+                                        <tr>
+                                            <td></td>
+                                            <td style="padding-left:10px;"><t t-esc="prod['name']"/></td>
+                                            <td style="text-align:right;">
+                                                <t t-esc="'%.1f' % prod['qty']"/>
+                                            </td>
+                                            <td style="text-align:right;">
+                                                <t t-esc="'%.2f' % prod['total']"/>
+                                                <t t-esc="d['currency'].name"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </t>
+                                <tr style="font-weight:bold; border-top:1px solid #000;">
+                                    <td>
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Totaal</t>
+                                        <t t-else="">Total</t>
+                                    </td>
+                                    <td></td>
+                                    <td style="text-align:right;">
+                                        <t t-esc="'%.1f' % d['total_qty']"/>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <t t-esc="'%.2f' % d['total_sales']"/>
+                                        <t t-esc="d['currency'].name"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- ─── TAXES ON SALES ────────────────────────────────── -->
+                        <h4 style="border-bottom:1px solid #000; padding-bottom:3px;">
+                            <t t-if="o.env.lang and 'nl' in o.env.lang">BTW op verkopen</t>
+                            <t t-else="">Taxes on sales</t>
+                        </h4>
+                        <table width="100%" style="border-collapse:collapse; margin-bottom:8px;">
+                            <thead>
+                                <tr style="font-weight:bold; border-bottom:1px solid #ccc;">
+                                    <td width="50%">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Naam</t>
+                                        <t t-else="">Name</t>
+                                    </td>
+                                    <td width="25%" style="text-align:right;">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">BTW bedrag</t>
+                                        <t t-else="">Tax Amount</t>
+                                    </td>
+                                    <td width="25%" style="text-align:right;">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Grondslag</t>
+                                        <t t-else="">Base Amount</t>
+                                    </td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="d['taxes']" t-as="tax">
+                                    <tr>
+                                        <td><t t-esc="tax['name']"/></td>
+                                        <td style="text-align:right;">
+                                            <t t-esc="'%.2f' % tax['tax_amount']"/>
+                                            <t t-esc="d['currency'].name"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <t t-esc="'%.2f' % tax['base_amount']"/>
+                                            <t t-esc="d['currency'].name"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr style="font-weight:bold; border-top:1px solid #000;">
+                                    <td>
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Totaal</t>
+                                        <t t-else="">Total</t>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <t t-esc="'%.2f' % sum(t['tax_amount'] for t in d['taxes'])"/>
+                                        <t t-esc="d['currency'].name"/>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <t t-esc="'%.2f' % sum(t['base_amount'] for t in d['taxes'])"/>
+                                        <t t-esc="d['currency'].name"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- ─── REFUNDS (only if there are any) ──────────────── -->
+                        <t t-if="d['refunds_by_category']">
+                            <h4 style="border-bottom:1px solid #000; padding-bottom:3px;">
+                                <t t-if="o.env.lang and 'nl' in o.env.lang">Terugbetalingen</t>
+                                <t t-else="">Refunds</t>
+                            </h4>
+                            <table width="100%" style="border-collapse:collapse; margin-bottom:8px;">
+                                <thead>
+                                    <tr style="font-weight:bold; border-bottom:1px solid #ccc;">
+                                        <td width="35%">
+                                            <t t-if="o.env.lang and 'nl' in o.env.lang">Productcategorie</t>
+                                            <t t-else="">Product Category</t>
+                                        </td>
+                                        <td width="35%">Product</td>
+                                        <td width="15%" style="text-align:right;">
+                                            <t t-if="o.env.lang and 'nl' in o.env.lang">Hoeveelheid</t>
+                                            <t t-else="">Quantity</t>
+                                        </td>
+                                        <td width="15%" style="text-align:right;">
+                                            <t t-if="o.env.lang and 'nl' in o.env.lang">Totaal (excl. BTW)</t>
+                                            <t t-else="">Total (Tax excluded)</t>
+                                        </td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="d['refunds_by_category']" t-as="cat">
+                                        <tr>
+                                            <td style="font-weight:bold;"><t t-esc="cat['category']"/></td>
+                                            <td></td>
+                                            <td style="text-align:right; font-weight:bold;">
+                                                <t t-esc="'%.1f' % cat['qty']"/>
+                                            </td>
+                                            <td style="text-align:right; font-weight:bold;">
+                                                <t t-esc="'%.2f' % cat['total']"/>
+                                                <t t-esc="d['currency'].name"/>
+                                            </td>
+                                        </tr>
+                                        <t t-foreach="cat['products']" t-as="prod">
+                                            <tr>
+                                                <td></td>
+                                                <td style="padding-left:10px;"><t t-esc="prod['name']"/></td>
+                                                <td style="text-align:right;">
+                                                    <t t-esc="'%.1f' % prod['qty']"/>
+                                                </td>
+                                                <td style="text-align:right;">
+                                                    <t t-esc="'%.2f' % prod['total']"/>
+                                                    <t t-esc="d['currency'].name"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                    <tr style="font-weight:bold; border-top:1px solid #000;">
+                                        <td>Total</td>
+                                        <td></td>
+                                        <td style="text-align:right;">
+                                            <t t-esc="'%.1f' % d['total_refund_qty']"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <t t-esc="'%.2f' % d['total_refund']"/>
+                                            <t t-esc="d['currency'].name"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <!-- Taxes on refunds -->
+                            <t t-if="d['refund_taxes']">
+                                <h4 style="border-bottom:1px solid #000; padding-bottom:3px;">
+                                    <t t-if="o.env.lang and 'nl' in o.env.lang">BTW op terugbetalingen</t>
+                                    <t t-else="">Taxes on refunds</t>
+                                </h4>
+                                <table width="100%" style="border-collapse:collapse; margin-bottom:8px;">
+                                    <thead>
+                                        <tr style="font-weight:bold; border-bottom:1px solid #ccc;">
+                                            <td width="50%">
+                                                <t t-if="o.env.lang and 'nl' in o.env.lang">Naam</t>
+                                                <t t-else="">Name</t>
+                                            </td>
+                                            <td width="25%" style="text-align:right;">
+                                                <t t-if="o.env.lang and 'nl' in o.env.lang">BTW bedrag</t>
+                                                <t t-else="">Tax Amount</t>
+                                            </td>
+                                            <td width="25%" style="text-align:right;">
+                                                <t t-if="o.env.lang and 'nl' in o.env.lang">Grondslag</t>
+                                                <t t-else="">Base Amount</t>
+                                            </td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="d['refund_taxes']" t-as="tax">
+                                            <tr>
+                                                <td><t t-esc="tax['name']"/></td>
+                                                <td style="text-align:right;">
+                                                    <t t-esc="'%.2f' % tax['tax_amount']"/>
+                                                    <t t-esc="d['currency'].name"/>
+                                                </td>
+                                                <td style="text-align:right;">
+                                                    <t t-esc="'%.2f' % tax['base_amount']"/>
+                                                    <t t-esc="d['currency'].name"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <tr style="font-weight:bold; border-top:1px solid #000;">
+                                            <td>Total</td>
+                                            <td style="text-align:right;">
+                                                <t t-esc="'%.2f' % sum(t['tax_amount'] for t in d['refund_taxes'])"/>
+                                                <t t-esc="d['currency'].name"/>
+                                            </td>
+                                            <td style="text-align:right;">
+                                                <t t-esc="'%.2f' % sum(t['base_amount'] for t in d['refund_taxes'])"/>
+                                                <t t-esc="d['currency'].name"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+                        </t>
+
+                        <!-- ─── PAYMENTS ──────────────────────────────────────── -->
+                        <h4 style="border-bottom:1px solid #000; padding-bottom:3px;">
+                            <t t-if="o.env.lang and 'nl' in o.env.lang">Betalingen</t>
+                            <t t-else="">Payments</t>
+                        </h4>
+                        <table width="100%" style="border-collapse:collapse; margin-bottom:8px;">
+                            <thead>
+                                <tr style="font-weight:bold; border-bottom:1px solid #ccc;">
+                                    <td width="70%">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Naam</t>
+                                        <t t-else="">Name</t>
+                                    </td>
+                                    <td width="30%" style="text-align:right;">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Totaal</t>
+                                        <t t-else="">Total</t>
+                                    </td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="d['payments']" t-as="pay">
+                                    <tr>
+                                        <td><t t-esc="pay['name']"/> <t t-esc="o.name"/></td>
+                                        <td style="text-align:right;">
+                                            <t t-esc="'%.2f' % pay['total']"/>
+                                            <t t-esc="d['currency'].name"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <!-- ─── DISCOUNTS ─────────────────────────────────────── -->
+                        <div style="margin-bottom:8px;">
+                            <strong>
+                                <t t-if="o.env.lang and 'nl' in o.env.lang">Kortingen:</t>
+                                <t t-else="">Discounts:</t>
+                            </strong><br/>
+                            <t t-if="o.env.lang and 'nl' in o.env.lang">Aantal kortingen :</t>
+                            <t t-else="">Number of discounts:</t>
+                            <t t-esc="d['discount_count']"/><br/>
+                            <t t-if="o.env.lang and 'nl' in o.env.lang">Totaal bedrag kortingen:</t>
+                            <t t-else="">Amount of discounts:</t>
+                            <t t-esc="d['currency'].symbol or d['currency'].name"/>
+                            <t t-esc="'%.2f' % d['discount_amount']"/>
+                        </div>
+
+                        <!-- ─── SESSION CONTROL ───────────────────────────────── -->
+                        <h4 style="border-bottom:1px solid #000; padding-bottom:3px;">
+                            <t t-if="o.env.lang and 'nl' in o.env.lang">Sessie controle</t>
+                            <t t-else="">Session Control</t>
+                        </h4>
+                        <div style="margin-bottom:8px;">
+                            <strong>
+                                <t t-if="o.env.lang and 'nl' in o.env.lang">Totaal:</t>
+                                <t t-else="">Total:</t>
+                            </strong>
+                            <t t-esc="'%.2f' % d['session_total']"/>
+                            <t t-esc="d['currency'].name"/><br/>
+                            <strong>
+                                <t t-if="o.env.lang and 'nl' in o.env.lang">Aantal transacties:</t>
+                                <t t-else="">Number of transactions:</t>
+                            </strong>
+                            <t t-esc="d['nb_transactions']"/>
+                        </div>
+
+                        <!-- ─── CASH IN/OUT DETAILS ───────────────────────────── -->
+                        <h4 style="border-bottom:1px solid #000; padding-bottom:3px;">Cash In/Out Details</h4>
+                        <table width="100%" style="border-collapse:collapse; margin-bottom:4px;">
+                            <thead>
+                                <tr style="font-weight:bold; border-bottom:1px solid #ccc;">
+                                    <td width="33%">Credit</td>
+                                    <td width="33%">Debit</td>
+                                    <td width="34%">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Reden</t>
+                                        <t t-else="">Reason</t>
+                                    </td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-if="d['cash_in_out']">
+                                    <t t-foreach="d['cash_in_out']" t-as="move">
+                                        <tr>
+                                            <td>
+                                                <t t-if="move['credit'] > 0">
+                                                    <t t-esc="'%.2f' % move['credit']"/>
+                                                    <t t-esc="d['currency'].name"/>
+                                                </t>
+                                                <t t-else="">-</t>
+                                            </td>
+                                            <td>
+                                                <t t-if="move['debit'] > 0">
+                                                    <t t-esc="'%.2f' % move['debit']"/>
+                                                    <t t-esc="d['currency'].name"/>
+                                                </t>
+                                                <t t-else="">-</t>
+                                            </td>
+                                            <td><t t-esc="move['reason']"/></td>
+                                        </tr>
+                                    </t>
+                                </t>
+                                <t t-else="">
+                                    <tr><td colspan="3" style="color:#888;">-</td></tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <div style="margin-bottom:2px;">
+                            <strong>Total Cash In :</strong>
+                            <t t-esc="'%.2f' % d['total_cash_in']"/>
+                            <t t-esc="d['currency'].name"/>
+                        </div>
+                        <div style="margin-bottom:2px;">
+                            <strong>Total Cash Out :</strong>
+                            <t t-esc="'%.2f' % d['total_cash_out']"/>
+                            <t t-esc="d['currency'].name"/>
+                        </div>
+                        <div style="margin-bottom:2px;">
+                            <strong>Starting Balance :</strong>
+                            <t t-esc="'%.2f' % d['cash_balance_start']"/>
+                            <t t-esc="d['currency'].name"/>
+                        </div>
+                        <div style="margin-bottom:2px;">
+                            <strong>Ending Balance :</strong>
+                            <t t-esc="'%.2f' % d['cash_balance_end']"/>
+                            <t t-esc="d['currency'].name"/>
+                        </div>
+                        <div style="margin-bottom:8px;">
+                            <strong>Transferred Amount :</strong>
+                            <t t-esc="'%.2f' % d['transferred_amount']"/>
+                            <t t-esc="d['currency'].name"/>
+                        </div>
+
+                        <!-- ─── EXPECTED / COUNTED / DIFFERENCE ──────────────── -->
+                        <table width="100%" style="border-collapse:collapse; margin-bottom:8px;">
+                            <thead>
+                                <tr style="font-weight:bold; border-bottom:1px solid #ccc;">
+                                    <td width="40%">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Naam</t>
+                                        <t t-else="">Name</t>
+                                    </td>
+                                    <td width="20%" style="text-align:right;">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Verwacht</t>
+                                        <t t-else="">Expected</t>
+                                    </td>
+                                    <td width="20%" style="text-align:right;">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Geteld</t>
+                                        <t t-else="">Counted</t>
+                                    </td>
+                                    <td width="20%" style="text-align:right;">
+                                        <t t-if="o.env.lang and 'nl' in o.env.lang">Verschil</t>
+                                        <t t-else="">Difference</t>
+                                    </td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="d['statement_lines']" t-as="sl">
+                                    <tr>
+                                        <td><t t-esc="sl['name']"/></td>
+                                        <td style="text-align:right;">
+                                            <t t-esc="'%.2f' % sl['expected']"/>
+                                            <t t-esc="d['currency'].name"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <t t-esc="'%.2f' % sl['counted']"/>
+                                            <t t-esc="d['currency'].name"/>
+                                        </td>
+                                        <td style="text-align:right;">
+                                            <t t-esc="'%.2f' % sl['difference']"/>
+                                            <t t-esc="d['currency'].name"/>
+                                        </td>
+                                    </tr>
+                                    <!-- Cash breakdown lines -->
+                                    <t t-if="sl.get('is_cash')">
+                                        <tr>
+                                            <td style="padding-left:15px; color:#555;">
+                                                <t t-if="o.env.lang and 'nl' in o.env.lang">Geld openen</t>
+                                                <t t-else="">Cash Opening</t>
+                                            </td>
+                                            <td style="text-align:right; color:#555;">
+                                                <t t-esc="'%.2f' % sl['opening']"/>
+                                                <t t-esc="d['currency'].name"/>
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                        <t t-foreach="sl.get('transactions', [])" t-as="tx">
+                                            <tr>
+                                                <td style="padding-left:15px; color:#555;">
+                                                    <t t-esc="tx['name']"/>
+                                                </td>
+                                                <td style="text-align:right; color:#555;">
+                                                    <t t-esc="'%.2f' % tx['amount']"/>
+                                                    <t t-esc="d['currency'].name"/>
+                                                </td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                        </t>
+                                        <t t-foreach="sl.get('cash_moves', [])" t-as="cm">
+                                            <tr>
+                                                <td style="padding-left:15px; color:#555;">
+                                                    <t t-esc="o.name"/>-out-<t t-esc="cm['reason']"/>
+                                                </td>
+                                                <td style="text-align:right; color:#555;">
+                                                    <t t-if="cm['debit'] > 0">
+                                                        -<t t-esc="'%.2f' % cm['debit']"/>
+                                                        <t t-esc="d['currency'].name"/>
+                                                    </t>
+                                                    <t t-elif="cm['credit'] > 0">
+                                                        <t t-esc="'%.2f' % cm['credit']"/>
+                                                        <t t-esc="d['currency'].name"/>
+                                                    </t>
+                                                </td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <!-- ─── OPENING NOTE / DENOMINATION ──────────────────── -->
+                        <t t-if="d['opening_denominations']">
+                            <div style="margin-bottom:6px;">
+                                <strong>
+                                    <t t-if="o.env.lang and 'nl' in o.env.lang">Notitie bij het openen van de sessie: Money details:</t>
+                                    <t t-else="">Opening of session note: Money details:</t>
+                                </strong><br/>
+                                <t t-foreach="d['opening_denominations']" t-as="denom">
+                                    - <t t-esc="denom['count']"/> x <t t-esc="denom['value']"/><br/>
+                                </t>
+                            </div>
+                        </t>
+                        <t t-elif="d['opening_notes']">
+                            <div style="margin-bottom:6px;">
+                                <strong>
+                                    <t t-if="o.env.lang and 'nl' in o.env.lang">Notitie bij het openen van de sessie:</t>
+                                    <t t-else="">Opening of session note:</t>
+                                </strong><br/>
+                                <t t-esc="d['opening_notes']"/>
+                            </div>
+                        </t>
+
+                        <!-- ─── CLOSING NOTE / DENOMINATION ──────────────────── -->
+                        <t t-if="d['closing_denominations']">
+                            <div style="margin-bottom:6px;">
+                                <strong>
+                                    <t t-if="o.env.lang and 'nl' in o.env.lang">Notitie bij het afsluiten van de sessie: Money details:</t>
+                                    <t t-else="">End of session note: Money details:</t>
+                                </strong><br/>
+                                <t t-foreach="d['closing_denominations']" t-as="denom">
+                                    - <t t-esc="denom['count']"/> x <t t-esc="denom['value']"/><br/>
+                                </t>
+                            </div>
+                        </t>
+                        <t t-elif="d['closing_notes']">
+                            <div style="margin-bottom:6px;">
+                                <strong>
+                                    <t t-if="o.env.lang and 'nl' in o.env.lang">Notitie bij het afsluiten van de sessie:</t>
+                                    <t t-else="">End of session note:</t>
+                                </strong><br/>
+                                <t t-esc="d['closing_notes']"/>
+                            </div>
+                        </t>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

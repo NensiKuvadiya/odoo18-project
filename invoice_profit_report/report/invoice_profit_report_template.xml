@@ -1,0 +1,217 @@
+<odoo>
+    <template id="report_invoice_profit_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page" style="font-family: Cambria; font-size: 12pt; color: #222; padding-top: 40px;">
+                    <!--  ===== TITLE =====  -->
+                    <div style="text-align:center; margin:0 0 10px 0; line-height:1.2;">
+                        <div style="font-size:25pt; font-weight:bold; color:#111;">Invoice Profit Report</div>
+                        <div style="font-size:10pt; color:#555; margin-top:4px;">
+                            Period:
+                            <b>
+                                <t t-esc="date_from"/>
+                            </b>
+                            to
+                            <b>
+                                <t t-esc="date_to"/>
+                            </b>
+                        </div>
+                    </div>
+                    <!--  ===== CUSTOMER INFO =====  -->
+                    <t t-if="partner_name">
+                        <div style="text-align:right; margin-bottom:10px; padding-bottom:6px; border-bottom:2px solid #333;">
+                            <div style="font-size:9.5pt; font-weight:bold;">
+                                <t t-esc="partner_name"/>
+                            </div>
+                            <t t-if="partner_street">
+                                <div style="font-size:8.5pt; color:#555;">
+                                    <t t-esc="partner_street"/>
+                                </div>
+                            </t>
+                            <t t-if="partner_city">
+                                <div style="font-size:8.5pt; color:#555;">
+                                    <t t-esc="partner_city"/>
+                                </div>
+                            </t>
+                            <t t-if="partner_phone">
+                                <div style="font-size:8.5pt; color:#555;">
+                                    Tel:
+                                    <t t-esc="partner_phone"/>
+                                </div>
+                            </t>
+                            <t t-if="partner_email">
+                                <div style="font-size:8.5pt; color:#333;">
+                                    <t t-esc="partner_email"/>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                    <!--  ===== TABLE =====  -->
+                    <!--
+                                            Column layout (13 cols, Landscape A4):
+                                            Invoice date | Invoice Item | Invoice# | Paid | VAT | Payment date | Amount Due | Cost | 10% | 20% | 35% | 50% | 100%
+                                         -->
+                    <table style="width:100%; border-collapse:collapse; font-size:8.5pt; table-layout:fixed;">
+                        <colgroup>
+                            <col style="width:6%;"/>
+                            <col style="width:9%;"/>
+                            <col style="width:12%;"/>
+                            <col style="width:7%;"/>
+                            <col style="width:7%;"/>
+                            <col style="width:6%;"/>
+                            <col style="width:7%;"/>
+                            <col style="width:7%;"/>
+                            <col style="width:7%;"/>
+                            <col style="width:7%;"/>
+                            <col style="width:7%;"/>
+                            <col style="width:7%;"/>
+                            <col style="width:7%;"/>
+                            <col style="width:7%;"/>
+                        </colgroup>
+                        <thead>
+                            <tr style="font-weight:bold; background-color:#f5f5f5;">
+                                <th style="border:1px solid #333; padding:5px 4px; text-align:center;">Invoice date</th>
+                                <th style="border:1px solid #333; padding:5px 4px; text-align:center;">Customer</th>
+                                <th style="border:1px solid #333; padding:5px 6px; text-align:left;">Invoice Item</th>
+                                <th style="border:1px solid #333; padding:5px 4px; text-align:center;">Invoice#</th>
+                                <th style="border:1px solid #333; padding:5px 4px; text-align:right;">Paid</th>
+                                <th style="border:1px solid #333; padding:5px 4px; text-align:right;">VAT</th>
+                                <th style="border:1px solid #333; padding:5px 4px; text-align:center;">Payment date</th>
+                                <th style="border:1px solid #333; padding:5px 4px; text-align:right;">Amount Due</th>
+                                <th style="border:1px solid #333; padding:5px 4px; text-align:right;">Cost</th>
+                                <th style="border:1px solid #333; padding:5px 4px; text-align:right;">10%</th>
+                                <th style="border:1px solid #333; padding:5px 4px; text-align:right;">20%</th>
+                                <th style="border:1px solid #333; padding:5px 4px; text-align:right;">35%</th>
+                                <th style="border:1px solid #333; padding:5px 4px; text-align:right;">35%</th>
+                                <th style="border:1px solid #333; padding:5px 4px; text-align:right;">100%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-if="invoice_lines">
+                                <t t-foreach="invoice_lines" t-as="line">
+                                    <tr>
+                                        <td style="border:1px solid #ccc; padding:4px; text-align:center;">
+                                            <t t-esc="line['invoice_date']"/>
+                                        </td>
+                                        <td style="border:1px solid #ccc; padding:4px; text-align:center;">
+                                            <t t-esc="line['customer_name']"/>
+                                        </td>
+                                        <td style="border:1px solid #ccc; padding:4px; word-wrap:break-word; word-break:break-word;">
+                                            <t t-esc="line['item_name']"/>
+                                        </td>
+                                        <td style="border:1px solid #ccc; padding:4px; text-align:center;">
+                                            <t t-esc="line['invoice_number']"/>
+                                        </td>
+                                        <td style="border:1px solid #ccc; padding:4px; text-align:right;">
+                                            <t t-esc="line['cur_symbol']"/>
+                                            <t t-esc="line['paid']"/>
+                                        </td>
+                                        <td style="border:1px solid #ccc; padding:4px; text-align:right;">
+                                            <t t-esc="line['cur_symbol']"/>
+                                            <t t-esc="line['vat']"/>
+                                        </td>
+                                        <td style="border:1px solid #ccc; padding:4px; text-align:center;">
+                                            <t t-esc="line['payment_date']"/>
+                                        </td>
+                                        <td style="border:1px solid #ccc; padding:4px; text-align:right;">
+                                            <t t-esc="line['cur_symbol']"/>
+                                            <t t-esc="line['amount_due']"/>
+                                        </td>
+                                        <td style="border:1px solid #ccc; padding:4px; text-align:right;">
+                                            <t t-esc="line['cur_symbol']"/>
+                                            <t t-esc="line['cost']"/>
+                                        </td>
+                                        <td style="border:1px solid #ccc; padding:4px; text-align:right;">
+                                            <t t-esc="line['cur_symbol']"/>
+                                            <t t-esc="line['pct_10']"/>
+                                        </td>
+                                        <td style="border:1px solid #ccc; padding:4px; text-align:right;">
+                                            <t t-esc="line['cur_symbol']"/>
+                                            <t t-esc="line['pct_20']"/>
+                                        </td>
+                                        <td style="border:1px solid #ccc; padding:4px; text-align:right;">
+                                            <t t-esc="line['cur_symbol']"/>
+                                            <t t-esc="line['pct_35']"/>
+                                        </td>
+                                        <td style="border:1px solid #ccc; padding:4px; text-align:right;">
+                                            <t t-esc="line['cur_symbol']"/>
+                                            <t t-esc="line['pct_35']"/>
+                                        </td>
+                                        <td style="border:1px solid #ccc; padding:4px; text-align:right;">
+                                            <t t-esc="line['cur_symbol']"/>
+                                            <t t-esc="line['pct_100']"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr style="font-weight:bold; background-color:#f0f0f0;">
+                                    <td colspan="3" style="border:1px solid #aaa; padding:5px 4px; text-align:right;">
+                                        <strong>TOTAL</strong>
+                                    </td>
+                                    <td style="border:1px solid #aaa; padding:5px 4px;"/>
+                                    <td style="border:1px solid #aaa; padding:5px 4px; text-align:right;">
+                                        <strong>
+                                            <t t-esc="cur_symbol"/>
+                                            <t t-esc="total_paid"/>
+                                        </strong>
+                                    </td>
+                                    <td style="border:1px solid #aaa; padding:5px 4px; text-align:right;">
+                                        <strong>
+                                            <t t-esc="cur_symbol"/>
+                                            <t t-esc="total_vat"/>
+                                        </strong>
+                                    </td>
+                                    <td style="border:1px solid #aaa; padding:5px 4px;"/>
+                                    <td style="border:1px solid #aaa; padding:5px 4px; text-align:right;">
+                                        <strong>
+                                            <t t-esc="cur_symbol"/>
+                                            <t t-esc="total_amount_due"/>
+                                        </strong>
+                                    </td>
+                                    <td style="border:1px solid #aaa; padding:5px 4px;"/>
+                                    <td style="border:1px solid #aaa; padding:5px 4px; text-align:right;">
+                                        <strong>
+                                            <t t-esc="cur_symbol"/>
+                                            <t t-esc="total_10"/>
+                                        </strong>
+                                    </td>
+                                    <td style="border:1px solid #aaa; padding:5px 4px; text-align:right;">
+                                        <strong>
+                                            <t t-esc="cur_symbol"/>
+                                            <t t-esc="total_20"/>
+                                        </strong>
+                                    </td>
+                                    <td style="border:1px solid #aaa; padding:5px 4px; text-align:right;">
+                                        <strong>
+                                            <t t-esc="cur_symbol"/>
+                                            <t t-esc="total_35"/>
+                                        </strong>
+                                    </td>
+                                    <td style="border:1px solid #aaa; padding:5px 4px; text-align:right;">
+                                        <strong>
+                                            <t t-esc="cur_symbol"/>
+                                            <t t-esc="total_35"/>
+                                        </strong>
+                                    </td>
+                                    <td style="border:1px solid #aaa; padding:5px 4px; text-align:right;">
+                                        <strong>
+                                            <t t-esc="cur_symbol"/>
+                                            <t t-esc="total_100"/>
+                                        </strong>
+                                    </td>
+                                </tr>
+                            </t>
+                            <t t-else="">
+                                <tr>
+                                    <td colspan="14"
+                                        style="text-align:center; padding:16px; color:#999; border:1px solid #ccc; font-style:italic;">
+                                        No invoice records found for the selected date range.
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

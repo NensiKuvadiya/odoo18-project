@@ -1,0 +1,30 @@
+.cash-receipt-print-btns {
+    background: #f8f9fa;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+}
+
+.cash-receipt-print-btns button {
+    min-width: 160px;
+}
+
+/* Thermal receipt page size for print */
+@media print {
+    .pos-receipt-thermal {
+        width: 72mm !important;
+        margin: 0 auto;
+    }
+}
+
+/* Session report styling */
+.pos-session-report h5 {
+    background: #f0f0f0;
+    padding: 4px 8px;
+    border-left: 4px solid #333;
+    margin-top: 16px;
+}
+
+.pos-session-report .report-title {
+    font-size: 18px;
+    font-weight: bold;
+}

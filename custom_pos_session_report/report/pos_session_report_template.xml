@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Custom Paper Format for Receipt Printer -->
+    <record id="paperformat_pos_receipt" model="report.paperformat">
+        <field name="name">POS Receipt</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_height">297</field>
+        <field name="page_width">80</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">3</field>
+        <field name="margin_bottom">3</field>
+        <field name="margin_left">3</field>
+        <field name="margin_right">3</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">80</field>
+    </record>
+
+    <!-- Report Definition -->
+    <record id="action_report_pos_session" model="ir.actions.report">
+        <field name="name">POS Session Report</field>
+        <field name="model">pos.session</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_pos_session_report.pos_session_report_document</field>
+        <field name="report_file">custom_pos_session_report.pos_session_report_document</field>
+        <field name="binding_model_id" ref="point_of_sale.model_pos_session"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+    <!-- Receipt Printer Report -->
+    <record id="action_report_pos_session_receipt" model="ir.actions.report">
+        <field name="name">POS Session Report (Receipt)</field>
+        <field name="model">pos.session</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_pos_session_report.pos_session_report_receipt</field>
+        <field name="report_file">custom_pos_session_report.pos_session_report_receipt</field>
+        <field name="binding_model_id" ref="point_of_sale.model_pos_session"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="custom_pos_session_report.paperformat_pos_receipt"/>
+    </record>
+
+    <!-- Normal Printer Template -->
+    <template id="pos_session_report_document">
+        <t t-call="web.html_container">
+            <t t-foreach="data" t-as="session_data">
+                <t t-set="session" t-value="session_data['session']"/>
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: Arial, sans-serif; font-size: 10pt;">
+                        <!-- Header -->
+                        <div class="text-center mb-3">
+                            <h3 style="margin: 5px 0;">
+                                <strong>POS Name:</strong>
+                                <t t-esc="session.config_id.name"/>
+                            </h3>
+                            <div style="margin: 3px 0;">
+                                <strong>Session:</strong>
+                                <t t-esc="session.name"/>
+                            </div>
+                            <div style="margin: 3px 0;">
+                                <t t-esc="session.start_at.strftime('%Y-%m-%d %H:%M') if session.start_at else ''"/>
+                                To
+                                <t t-esc="session.stop_at.strftime('%Y-%m-%d %H:%M') if session.stop_at else ''"/>
+                            </div>
+                        </div>
+
+                        <!-- Cash Drawer Summary -->
+                        <div class="mb-4">
+                            <h4 class="text-center" style="margin: 10px 0; padding: 5px; background-color: #f0f0f0;">
+                                Cash Drawer Summary
+                            </h4>
+                            <table class="table table-sm table-bordered" style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="background-color: #f8f9fa;">
+                                        <th style="border: 1px solid #dee2e6; padding: 8px;">Description</th>
+                                        <t t-foreach="session_data['currencies']" t-as="currency">
+                                            <th class="text-right" style="border: 1px solid #dee2e6; padding: 8px;">
+                                                <t t-esc="currency.name"/>
+                                            </th>
+                                        </t>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="border: 1px solid #dee2e6; padding: 8px;">Opening Cash</td>
+                                        <t t-foreach="session_data['currencies']" t-as="currency">
+                                            <td class="text-right" style="border: 1px solid #dee2e6; padding: 8px;">
+                                                <t t-esc="'%.1f' % session_data['cash_drawer'].get(currency, {}).get('opening_cash', 0.0)"/>
+                                            </td>
+                                        </t>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #dee2e6; padding: 8px;">Cash Sales</td>
+                                        <t t-foreach="session_data['currencies']" t-as="currency">
+                                            <td class="text-right" style="border: 1px solid #dee2e6; padding: 8px;">
+                                                <t t-esc="'%.1f' % session_data['cash_drawer'].get(currency, {}).get('cash_sales', 0.0)"/>
+                                            </td>
+                                        </t>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #dee2e6; padding: 8px;">Cash In</td>
+                                        <t t-foreach="session_data['currencies']" t-as="currency">
+                                            <td class="text-right" style="border: 1px solid #dee2e6; padding: 8px;">
+                                                <t t-esc="'%.1f' % session_data['cash_drawer'].get(currency, {}).get('cash_in', 0.0)"/>
+                                            </td>
+                                        </t>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #dee2e6; padding: 8px;">Cash Out</td>
+                                        <t t-foreach="session_data['currencies']" t-as="currency">
+                                            <td class="text-right" style="border: 1px solid #dee2e6; padding: 8px;">
+                                                <t t-esc="'%.1f' % session_data['cash_drawer'].get(currency, {}).get('cash_out', 0.0)"/>
+                                            </td>
+                                        </t>
+                                    </tr>
+                                    <tr style="font-weight: bold; background-color: #f8f9fa;">
+                                        <td style="border: 1px solid #dee2e6; padding: 8px;">Expected Drawer Total</td>
+                                        <t t-foreach="session_data['currencies']" t-as="currency">
+                                            <td class="text-right" style="border: 1px solid #dee2e6; padding: 8px;">
+                                                <t t-esc="'%.1f' % session_data['cash_drawer'].get(currency, {}).get('expected_drawer_total', 0.0)"/>
+                                            </td>
+                                        </t>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Payment Breakdown Summary -->
+                        <div class="mb-4">
+                            <h4 class="text-center" style="margin: 10px 0; padding: 5px; background-color: #f0f0f0;">
+                                Payment Breakdown Summary
+                            </h4>
+                            <table class="table table-sm table-bordered" style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="background-color: #f8f9fa;">
+                                        <th style="border: 1px solid #dee2e6; padding: 8px;">Payment Method</th>
+                                        <t t-foreach="session_data['currencies']" t-as="currency">
+                                            <th class="text-right" style="border: 1px solid #dee2e6; padding: 8px;">
+                                                <t t-esc="currency.name"/>
+                                            </th>
+                                        </t>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="session_data['payment_breakdown'].items()" t-as="payment_item">
+                                        <t t-set="payment_method" t-value="payment_item[0]"/>
+                                        <t t-set="currency_amounts" t-value="payment_item[1]"/>
+                                        <tr>
+                                            <td style="border: 1px solid #dee2e6; padding: 8px;">
+                                                <t t-esc="payment_method"/>
+                                            </td>
+                                            <t t-foreach="session_data['currencies']" t-as="currency">
+                                                <td class="text-right" style="border: 1px solid #dee2e6; padding: 8px;">
+                                                    <t t-esc="'%.1f' % currency_amounts.get(currency, 0.0)"/>
+                                                </td>
+                                            </t>
+                                        </tr>
+                                    </t>
+                                    <tr style="font-weight: bold; background-color: #f8f9fa;">
+                                        <td style="border: 1px solid #dee2e6; padding: 8px;">Total Amount</td>
+                                        <t t-foreach="session_data['currencies']" t-as="currency">
+                                            <t t-set="total" t-value="sum([amounts.get(currency, 0.0) for amounts in session_data['payment_breakdown'].values()])"/>
+                                            <td class="text-right" style="border: 1px solid #dee2e6; padding: 8px;">
+                                                <t t-esc="'%.1f' % total"/>
+                                            </td>
+                                        </t>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Opening and Closing Details -->
+                        <div class="row">
+                            <!-- Opening Details -->
+                            <div class="col-6">
+                                <div style="font-size: 9pt;">
+                                    <div style="font-weight: bold; margin-bottom: 5px;">
+                                        Opening cash difference:
+                                        <t t-esc="'%.2f' % (session.cash_register_difference or 0.0)"/>
+                                        <t t-esc="session.currency_id.name"/>
+                                    </div>
+                                    <div style="margin-bottom: 3px;">
+                                        Opening cash expected:
+                                        <t t-esc="'%.2f' % (session.cash_register_balance_start or 0.0)"/>
+                                        <t t-esc="session.currency_id.name"/>
+                                    </div>
+                                    <div style="margin-bottom: 3px;">
+                                        Opening cash counted:
+                                        <t t-esc="'%.2f' % (session.cash_register_balance_start or 0.0)"/>
+                                        <t t-esc="session.currency_id.name"/>
+                                    </div>
+                                    <div style="font-weight: bold; margin: 5px 0;">Opening control message: Opening details:</div>
+                                    <t t-if="session.opening_notes">
+                                        <t t-foreach="session.opening_notes.split('\n')" t-as="line">
+                                            <div style="margin-left: 10px;">
+                                                <t t-esc="line"/>
+                                            </div>
+                                        </t>
+                                    </t>
+                                    <div style="font-weight: bold; margin-top: 5px;">
+                                        Total: <t t-esc="'%.2f' % (session.cash_register_balance_start or 0.0)"/>
+                                        <t t-esc="session.currency_id.name"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Closing Details -->
+                            <div class="col-6">
+                                <div style="font-size: 9pt;">
+                                    <div style="font-weight: bold; margin-bottom: 5px;">
+                                        Closing difference:
+                                        <t t-esc="'%.2f' % ((session.cash_register_balance_end_real or 0.0) - (session.cash_register_balance_end or 0.0))"/>
+                                        <t t-esc="session.currency_id.name"/>
+                                    </div>
+                                    <div style="margin-bottom: 3px;">
+                                        Closing expected:
+                                        <t t-esc="'%.2f' % (session.cash_register_balance_end or 0.0)"/>
+                                        <t t-esc="session.currency_id.name"/>
+                                    </div>
+                                    <div style="margin-bottom: 3px;">
+                                        Closing counted:
+                                        <t t-esc="'%.2f' % (session.cash_register_balance_end_real or 0.0)"/>
+                                        <t t-esc="session.currency_id.name"/>
+                                    </div>
+                                    <div style="font-weight: bold; margin: 5px 0;">Opening control message: Closing details:</div>
+                                    <t t-if="session.closing_notes">
+                                        <t t-foreach="session.closing_notes.split('\n')" t-as="line">
+                                            <div style="margin-left: 10px;">
+                                                <t t-esc="line"/>
+                                            </div>
+                                        </t>
+                                    </t>
+                                    <t t-if="session.state in ['closed', 'closing_control']">
+                                        <div style="font-weight: bold; margin-top: 5px;">
+                                            Total: <t t-esc="'%.2f' % (session.cash_register_balance_end_real or 0.0)"/>
+                                            <t t-esc="session.currency_id.name"/>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Receipt Printer Template -->
+    <template id="pos_session_report_receipt">
+        <t t-call="web.basic_layout">
+            <t t-foreach="data" t-as="session_data">
+                <t t-set="session" t-value="session_data['session']"/>
+                <div class="page" style="font-family: monospace; font-size: 12px; width: 80mm; margin: 0 auto;">
+                    <!-- Header -->
+                    <div style="text-align: center; margin-bottom: 10px;">
+                        <div style="font-weight: bold; font-size: 14px;">
+                            POS: <t t-esc="session.config_id.name"/>
+                        </div>
+                        <div>Session: <t t-esc="session.name"/></div>
+                        <div>
+                            <t t-esc="session.start_at.strftime('%Y-%m-%d %H:%M') if session.start_at else ''"/>
+                        </div>
+                        <div>
+                            To <t t-esc="session.stop_at.strftime('%Y-%m-%d %H:%M') if session.stop_at else ''"/>
+                        </div>
+                    </div>
+
+                    <div style="border-top: 2px dashed #000; margin: 10px 0;"></div>
+
+                    <!-- Cash Drawer Summary -->
+                    <div style="text-align: center; font-weight: bold; margin: 10px 0;">
+                        Cash Drawer Summary
+                    </div>
+                    <table style="width: 100%; font-size: 11px;">
+                        <tr>
+                            <td>Description</td>
+                            <t t-foreach="session_data['currencies']" t-as="currency">
+                                <td style="text-align: right;"><t t-esc="currency.name"/></td>
+                            </t>
+                        </tr>
+                        <tr>
+                            <td colspan="10" style="border-top: 1px dashed #000;"></td>
+                        </tr>
+                        <tr>
+                            <td>Opening Cash</td>
+                            <t t-foreach="session_data['currencies']" t-as="currency">
+                                <td style="text-align: right;">
+                                    <t t-esc="'%.1f' % session_data['cash_drawer'].get(currency, {}).get('opening_cash', 0.0)"/>
+                                </td>
+                            </t>
+                        </tr>
+                        <tr>
+                            <td>Cash Sales</td>
+                            <t t-foreach="session_data['currencies']" t-as="currency">
+                                <td style="text-align: right;">
+                                    <t t-esc="'%.1f' % session_data['cash_drawer'].get(currency, {}).get('cash_sales', 0.0)"/>
+                                </td>
+                            </t>
+                        </tr>
+                        <tr>
+                            <td>Cash In</td>
+                            <t t-foreach="session_data['currencies']" t-as="currency">
+                                <td style="text-align: right;">
+                                    <t t-esc="'%.1f' % session_data['cash_drawer'].get(currency, {}).get('cash_in', 0.0)"/>
+                                </td>
+                            </t>
+                        </tr>
+                        <tr>
+                            <td>Cash Out</td>
+                            <t t-foreach="session_data['currencies']" t-as="currency">
+                                <td style="text-align: right;">
+                                    <t t-esc="'%.1f' % session_data['cash_drawer'].get(currency, {}).get('cash_out', 0.0)"/>
+                                </td>
+                            </t>
+                        </tr>
+                        <tr style="font-weight: bold;">
+                            <td colspan="10" style="border-top: 1px dashed #000;"></td>
+                        </tr>
+                        <tr style="font-weight: bold;">
+                            <td>Expected Total</td>
+                            <t t-foreach="session_data['currencies']" t-as="currency">
+                                <td style="text-align: right;">
+                                    <t t-esc="'%.1f' % session_data['cash_drawer'].get(currency, {}).get('expected_drawer_total', 0.0)"/>
+                                </td>
+                            </t>
+                        </tr>
+                    </table>
+
+                    <div style="border-top: 2px dashed #000; margin: 10px 0;"></div>
+
+                    <!-- Payment Breakdown -->
+                    <div style="text-align: center; font-weight: bold; margin: 10px 0;">
+                        Payment Breakdown Summary
+                    </div>
+                    <table style="width: 100%; font-size: 11px;">
+                        <tr>
+                            <td>Payment Method</td>
+                            <t t-foreach="session_data['currencies']" t-as="currency">
+                                <td style="text-align: right;"><t t-esc="currency.name"/></td>
+                            </t>
+                        </tr>
+                        <tr>
+                            <td colspan="10" style="border-top: 1px dashed #000;"></td>
+                        </tr>
+                        <t t-foreach="session_data['payment_breakdown'].items()" t-as="payment_item">
+                            <t t-set="payment_method" t-value="payment_item[0]"/>
+                            <t t-set="currency_amounts" t-value="payment_item[1]"/>
+                            <tr>
+                                <td><t t-esc="payment_method"/></td>
+                                <t t-foreach="session_data['currencies']" t-as="currency">
+                                    <td style="text-align: right;">
+                                        <t t-esc="'%.1f' % currency_amounts.get(currency, 0.0)"/>
+                                    </td>
+                                </t>
+                            </tr>
+                        </t>
+                        <tr style="font-weight: bold;">
+                            <td colspan="10" style="border-top: 1px dashed #000;"></td>
+                        </tr>
+                        <tr style="font-weight: bold;">
+                            <td>Total Amount</td>
+                            <t t-foreach="session_data['currencies']" t-as="currency">
+                                <t t-set="total" t-value="sum([amounts.get(currency, 0.0) for amounts in session_data['payment_breakdown'].values()])"/>
+                                <td style="text-align: right;">
+                                    <t t-esc="'%.1f' % total"/>
+                                </td>
+                            </t>
+                        </tr>
+                    </table>
+
+                    <div style="border-top: 2px dashed #000; margin: 10px 0;"></div>
+
+                    <!-- Opening/Closing Details -->
+                    <div style="font-size: 10px;">
+                        <div style="font-weight: bold;">Opening Details:</div>
+                        <t t-if="session.opening_notes">
+                            <t t-foreach="session.opening_notes.split('\n')" t-as="line">
+                                <div><t t-esc="line"/></div>
+                            </t>
+                        </t>
+                        <div>Total: <t t-esc="'%.2f' % (session.cash_register_balance_start or 0.0)"/> <t t-esc="session.currency_id.name"/></div>
+
+                        <div style="border-top: 1px dashed #000; margin: 5px 0;"></div>
+
+                        <div style="font-weight: bold;">Closing Details:</div>
+                        <t t-if="session.closing_notes">
+                            <t t-foreach="session.closing_notes.split('\n')" t-as="line">
+                                <div><t t-esc="line"/></div>
+                            </t>
+                        </t>
+                        <t t-if="session.state in ['closed', 'closing_control']">
+                            <div>Total: <t t-esc="'%.2f' % (session.cash_register_balance_end_real or 0.0)"/> <t t-esc="session.currency_id.name"/></div>
+                        </t>
+                    </div>
+
+                    <div style="border-top: 2px dashed #000; margin: 10px 0;"></div>
+                    <div style="text-align: center; font-size: 10px;">End of Report</div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

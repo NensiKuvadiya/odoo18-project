@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bank_stmt_invoice,account.bank.statement.invoice,account.model_account_bank_statement,account.group_account_invoice,1,1,1,1
+access_bank_stmt_readonly,account.bank.statement.readonly,account.model_account_bank_statement,account.group_account_readonly,1,0,0,0
+access_bank_stmt_manager,account.bank.statement.manager,account.model_account_bank_statement,account.group_account_manager,1,1,1,1
+access_bank_stmt_line_invoice,account.bank.statement.line.invoice,account.model_account_bank_statement_line,account.group_account_invoice,1,1,1,1
+access_bank_stmt_line_readonly,account.bank.statement.line.readonly,account.model_account_bank_statement_line,account.group_account_readonly,1,0,0,0
+access_bank_stmt_line_manager,account.bank.statement.line.manager,account.model_account_bank_statement_line,account.group_account_manager,1,1,1,1
+access_bank_reconcile_wizard_invoice,bank.reconcile.wizard.invoice,bank_statement_report.model_bank_reconcile_wizard,account.group_account_invoice,1,1,1,1
+access_bank_reconcile_wizard_manager,bank.reconcile.wizard.manager,bank_statement_report.model_bank_reconcile_wizard,account.group_account_manager,1,1,1,1

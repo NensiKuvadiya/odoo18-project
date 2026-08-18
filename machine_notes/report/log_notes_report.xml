@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="log_notes_report_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2 style="text-align: center; background-color: #FFA500; padding: 10px;">
+                        Overzicht dag
+                    </h2>
+
+                    <table class="table table-bordered" style="margin-top: 20px;">
+                        <thead>
+                            <tr style="background-color: #ADD8E6;">
+                                <th colspan="2" style="text-align: center;">Opmeting</th>
+                                <th colspan="6" style="text-align: center; background-color: #FFC0CB;">Volume kruismeting</th>
+                                <th colspan="4" style="text-align: center; background-color: #ADD8E6;">Kalipasmeting</th>
+                            </tr>
+                            <tr>
+                                <th style="background-color: #ADD8E6;">Datum</th>
+                                <th style="background-color: #ADD8E6;">Label #</th>
+                                <th style="background-color: #FFC0CB;">V1</th>
+                                <th style="background-color: #FFC0CB;">V2</th>
+                                <th style="background-color: #FFC0CB;">T1</th>
+                                <th style="background-color: #FFC0CB;">T2</th>
+                                <th style="background-color: #FFC0CB;">L</th>
+                                <th style="background-color: #FFC0CB;">Gem</th>
+                                <th style="background-color: #FFC0CB;">M3</th>
+                                <th style="background-color: #ADD8E6;">Lengte</th>
+                                <th style="background-color: #ADD8E6;">Dikte</th>
+                                <th style="background-color: #ADD8E6;">M³</th>
+                                <th style="background-color: #ADD8E6;">Totaal M³</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="total_m3" t-value="0"/>
+                            <t t-set="current_date" t-value="None"/>
+
+                            <t t-foreach="docs.sorted(key=lambda x: x.date)" t-as="log">
+                                <t t-set="date_str" t-value="log.date.strftime('%d-%b-%y') if log.date else ''"/>
+
+                                <!-- Date header row -->
+                                <t t-if="current_date != date_str">
+                                    <tr style="background-color: #00ffd5;">
+                                        <td colspan="13" style="font-weight: bold;">
+                                            <span t-esc="date_str"/>
+                                        </td>
+                                    </tr>
+                                    <t t-set="current_date" t-value="date_str"/>
+                                </t>
+
+                                <!-- Data row -->
+                                <tr>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="date_str"/></td>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="log.label"/></td>
+                                    <td style="background-color: #FFC0CB;"><span t-esc="log.v1"/></td>
+                                    <td style="background-color: #FFC0CB;"><span t-esc="log.v2"/></td>
+                                    <td style="background-color: #FFC0CB;"><span t-esc="log.t1"/></td>
+                                    <td style="background-color: #FFC0CB;"><span t-esc="log.t2"/></td>
+                                    <td style="background-color: #FFC0CB;"><span t-esc="log.l"/></td>
+                                    <td style="background-color: #FFC0CB;"><span t-esc="log.gem"/></td>
+                                    <td style="background-color: #FFC0CB;"><span t-esc="log.m3"/></td>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="log.lengte or ''"/></td>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="log.dikte or ''"/></td>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="log.kali_m3 or ''"/></td>
+                                    <td style="background-color: #ADD8E6;"></td>
+                                </tr>
+
+                                <t t-set="total_m3" t-value="total_m3 + (log.m3 or 0)"/>
+                            </t>
+
+                            <!-- Total row -->
+                            <tr>
+                                <td colspan="12" style="text-align: right; font-weight: bold;">Totaal M³:</td>
+                                <td style="background-color: #90EE90; font-weight: bold;">
+                                    <span t-esc="'%.2f' % total_m3"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_log_notes_report_pdf" model="ir.actions.report">
+        <field name="name">Print PDF</field>
+        <field name="model">machine.log.notes</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">machine_notes.log_notes_report_template</field>
+        <field name="report_file">machine_notes.log_notes_report_template</field>
+        <field name="binding_model_id" ref="model_machine_log_notes"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sh_sale_order_inherit_form_view" model="ir.ui.view">
+        <field name="name">sale.order.inherit.form.view</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="arch" type="xml">
+            <field name="tag_ids" position="after">
+                <field name="sh_note" />
+            </field>
+            <field name="payment_term_id" position="after">
+                <field name="sh_reference_number" />
+                <field name="sh_bl_number" />
+                <field name="sh_fob" />
+                <field name="sh_destination_location_id" />
+            </field>
+            <xpath expr="//field[@name='product_template_id']" position="after">
+                <field name="sh_containers" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Tree View -->
+    <record id="view_machine_notes_tree" model="ir.ui.view">
+        <field name="name">machine.notes.tree</field>
+        <field name="model">machine.notes</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="machine_name"/>
+                <field name="created_by"/>
+                <field name="date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_machine_notes_form" model="ir.ui.view">
+        <field name="name">machine.notes.form</field>
+        <field name="model">machine.notes</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="machine_name"/>
+                        <field name="created_by"/>
+                        <field name="date"/>
+                    </group>
+
+                    <notebook>
+                        <page string="RAM 1">
+                            <field name="ram1_notes"/>
+                        </page>
+
+                        <page string="RAM 2">
+                            <field name="ram2_notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_machine_notes_search" model="ir.ui.view">
+        <field name="name">machine.notes.search</field>
+        <field name="model">machine.notes</field>
+        <field name="arch" type="xml">
+            <search string="Search Notes">
+
+                <!-- Quick Search -->
+                <field name="machine_name"/>
+                <field name="created_by"/>
+                <field name="date" />
+
+                <!-- Filters -->
+                <filter string="Today"
+                        name="today"
+                        domain="[('date', '=', context_today())]"/>
+
+                <filter string="This Month"
+                        name="this_month"
+                        domain="[('date', '&gt;=', (context_today().strftime('%Y-%m-01')))]"/>
+
+                <!-- Group By -->
+                <group expand="0" string="Group By">
+                    <filter string="Machine"
+                            name="group_machine"
+                            context="{'group_by': 'machine_name'}"/>
+
+                    <filter string="Created By"
+                            name="group_created_by"
+                            context="{'group_by': 'created_by'}"/>
+
+                    <filter string="Date"
+                            name="group_date"
+                            context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_machine_notes" model="ir.actions.act_window">
+        <field name="name">Notes</field>
+        <field name="res_model">machine.notes</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Server Action for Excel Export -->
+    <record id="action_machine_notes_excel" model="ir.actions.server">
+        <field name="name">Print Excel</field>
+        <field name="model_id" ref="model_machine_notes"/>
+        <field name="binding_model_id" ref="model_machine_notes"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+action = {
+    'type': 'ir.actions.act_url',
+    'url': '/machine_notes/excel_report?ids=%s' % ','.join(map(str, records.ids)),
+    'target': 'self',
+}
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_machine_notes_root"
+              name="Notes"
+              sequence="10"/>
+
+    <menuitem id="menu_machine_notes"
+              name="Machine Notes"
+              parent="menu_machine_notes_root"
+              action="action_machine_notes"
+              sequence="10"/>
+
+</odoo>

@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_freight_package_user,freight.package.user,model_freight_package,group_freight_user,1,1,1,0
+access_freight_package_manager,freight.package.manager,model_freight_package,group_freight_manager,1,1,1,1
+access_freight_shipment_user,freight.shipment.user,model_freight_shipment,group_freight_user,1,1,1,0
+access_freight_shipment_manager,freight.shipment.manager,model_freight_shipment,group_freight_manager,1,1,1,1
+access_freight_pallet_user,freight.pallet.user,model_freight_pallet,group_freight_user,1,1,1,0
+access_freight_pallet_manager,freight.pallet.manager,model_freight_pallet,group_freight_manager,1,1,1,1
+access_ship_package_wizard_user,ship.package.wizard.user,model_ship_package_wizard,group_freight_user,1,1,1,1
+access_receive_package_wizard_user,receive.package.wizard.user,model_receive_package_wizard,group_freight_user,1,1,1,1

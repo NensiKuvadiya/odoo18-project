@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="sh_invoice_local_report_action" model="ir.actions.report">
+        <field name="name">Local Report</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sh_local_export_report.sh_invoice_local_report</field>
+        <field name="report_file">sh_local_export_report.sh_invoice_local_report_action</field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="model_account_move" />
+        <field name="paperformat_id" ref="sh_local_export_report.sh_rr_paperformat_inv" />
+    </record>
+
+    <template id="sh_invoice_local_report">
+        <t t-call="web.html_container">
+            <head>
+                <meta charset="utf-8"/>
+                <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+                <style type="text/css">
+                    @page { margin-bottom: 170px; }
+                    .sh_footer {
+                        position: fixed;
+                        bottom: 0;
+                        left: 0;
+                        right: 0;
+                        width: 100%;
+                        z-index: 1000;
+                    }
+                </style>
+            </head>
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="bg_color" t-value="env['ir.config_parameter'].sudo().get_param('sh_local_export_report.bg_header_color') or '#105418'"/>
+
+                <!-- HEADER -->
+                <div class="sh_company_details header" t-att-style="'background-color: %s; height: fit-content;' % bg_color">
+                    <t t-if="doc.company_id">
+                        <div class="sh_company_img" style="width:140px; height:130px; display:flex; justify-content:center; align-items:center; border-radius:50%; overflow:hidden; background:#f1f1f1; margin:0 auto;">
+                            <img t-if="doc.company_id.logo" t-att-src="image_data_uri(doc.company_id.logo)" alt="Logo" style="width:100%; height:100%; object-fit:contain; padding: 5px 0;"/>
+                        </div>
+                        <div class="sh_company_title" style="display: block; padding-top: 5px;">
+                            <div style="text-align: center; margin: 0 20px; border-bottom: 1px solid #fff;">
+                                <h2 t-field="doc.company_id.name" style="font-size: 40px; font-weight: 800; color: #fff; word-wrap: break-word; overflow-wrap: break-word; padding: 0; margin: 0;"/>
+                            </div>
+                            <div style="font-size: 18px; color: #fff; padding: 10px 0 10px 20px; text-align: center;">We Unlock the Power of Wood</div>
+                        </div>
+                    </t>
+                </div>
+
+                <!-- ORDER INFO -->
+                <div class="sh_company_detail_main" style="display: -webkit-box; -webkit-box-pack: justify; width: 100%; padding: 20px 0 20px 0;">
+                    <div class="sh_address_table" style="width: 48%;">
+                        <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
+                            <tbody>
+                                <tr>
+                                    <td style="font-weight: 700; font-size: 18px; padding-right: 10px; vertical-align: top; padding: 5px 0;">Consignee/ Notify party:</td>
+                                    <td style="font-size: 16px; word-wrap: break-word; overflow-wrap: break-word; padding: 5px 0;"><t t-esc="doc.partner_id.name"/></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 700; font-size: 18px; padding-right: 10px; vertical-align: top; padding: 5px 0;">Address:</td>
+                                    <td style="font-size: 16px; word-wrap: break-word; overflow-wrap: break-word; padding: 5px 0;">
+                                        <t t-esc="', '.join(filter(None, [doc.partner_id.street, doc.partner_id.street2, doc.partner_id.city, doc.partner_id.state_id.name if doc.partner_id.state_id else '', doc.partner_id.zip, doc.partner_id.country_id.name if doc.partner_id.country_id else '']))"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 700; font-size: 18px; padding-right: 10px; vertical-align: top; padding: 5px 0;">Invoice Number:</td>
+                                    <td style="font-size: 16px; word-wrap: break-word; overflow-wrap: break-word; padding: 5px 0;"><t t-esc="doc.display_name"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sh_order_details" style="width: 40%">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <td style="font-weight: 700; font-size: 18px; padding: 5px 0;">Date:</td>
+                                    <td style="padding-left: 10px; font-size: 16px; word-wrap: break-word; overflow-wrap: break-word; width: 60%; padding: 5px 0;"><t t-esc="doc.date" t-options='{"widget": "date"}'/></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 700; font-size: 18px; padding: 5px 0;">Reference Nr.:</td>
+                                    <td style="padding-left: 10px; font-size: 16px; word-wrap: break-word; overflow-wrap: break-word; width: 60%; padding: 5px 0;"><t t-esc="doc.sh_reference_number or '-'"/></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 700; font-size: 18px; padding: 5px 0; width: 100px;">Seller:</td>
+                                    <td style="padding-left: 10px; font-size: 16px; word-wrap: break-word; overflow-wrap: break-word; padding: 5px 0;"><t t-esc="doc.invoice_user_id.name"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PRODUCT TABLE -->
+                <div>
+                    <t t-if="doc.line_ids">
+                        <table class="table table-bordered" style="border: 1px solid #000; width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="font-size: 18px; font-weight: 700; border: 1px solid #dee2e6; text-align: center; padding: 10px 0; word-wrap: break-word; overflow-wrap: break-word;">Product</th>
+                                    <th style="font-size: 18px; font-weight: 700; border: 1px solid #dee2e6; text-align: center; padding: 10px 0; word-wrap: break-word; overflow-wrap: break-word;">Quantity</th>
+                                    <th style="font-size: 18px; font-weight: 700; border: 1px solid #dee2e6; text-align: center; padding: 10px 0; word-wrap: break-word; overflow-wrap: break-word;">Unit Price</th>
+                                    <th style="font-size: 18px; font-weight: 700; border: 1px solid #dee2e6; text-align: center; padding: 10px 0; word-wrap: break-word; overflow-wrap: break-word;">VAT</th>
+                                    <th style="font-size: 18px; font-weight: 700; border: 1px solid #dee2e6; text-align: center; padding: 10px 0; word-wrap: break-word; overflow-wrap: break-word;">Sub total Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="enumerate(doc.line_ids)" t-as="line_tuple">
+                                    <tr style="page-break-inside: avoid;" t-if="line_tuple[1].product_id.id">
+                                        <td style="font-size: 16px; border: 1px solid #dee2e6; padding: 10px 3px; word-wrap: break-word; overflow-wrap: break-word; text-align: center;">
+                                            <t t-if="line_tuple[1].name"><t t-esc="line_tuple[1].product_id.name or '-'"/></t>
+                                            <t t-else=""><t t-esc="line_tuple[1].product_id.name"/></t>
+                                        </td>
+                                        <td style="font-size: 16px; border: 1px solid #dee2e6; text-align: center; padding: 10px 3px; word-wrap: break-word; overflow-wrap: break-word;"><t t-esc="'%.2f' % line_tuple[1].quantity"/></td>
+                                        <td style="font-size: 16px; border: 1px solid #dee2e6; text-align: center; padding: 10px 3px; word-wrap: break-word; overflow-wrap: break-word;"><t t-esc="doc.currency_id.symbol"/><span t-field="line_tuple[1].price_unit"/></td>
+                                        <td style="font-size: 16px; border: 1px solid #dee2e6; text-align: center; padding: 10px 3px; word-wrap: break-word; overflow-wrap: break-word;">
+                                            <t t-if="line_tuple[1].tax_ids">
+                                                <t t-foreach="line_tuple[1].tax_ids" t-as="tax" t-separator=", "><t t-esc="str(tax.amount) + '%'"/></t>
+                                            </t>
+                                        </td>
+                                        <td style="font-size: 16px; border: 1px solid #dee2e6; text-align: center; padding: 10px 3px; word-wrap: break-word; overflow-wrap: break-word;"><t t-esc="doc.currency_id.symbol"/><span t-esc="'%.2f' % line_tuple[1].price_total"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+                </div>
+
+                <!-- NOTE -->
+                <div style="padding-top: 20px; width: 100%; font-size: 18px; font-weight: 700; page-break-inside: avoid;">
+                    Note :
+                    <div style="font-weight: 400; white-space: pre-line; padding-top: 2px;">
+                        <t t-if="doc.sh_note and doc.narration"><t t-esc="doc.sh_note"/><br/><t t-out="doc.narration"/></t>
+                        <t t-elif="doc.sh_note"><t t-esc="doc.sh_note"/></t>
+                        <t t-elif="doc.narration"><t t-out="doc.narration"/></t>
+                    </div>
+                </div>
+
+                <!-- TOTAL -->
+                <t t-set="bg_total_color" t-value="env['ir.config_parameter'].sudo().get_param('sh_local_export_report.bg_total_color') or '#523d09'"/>
+                <div t-att-style="'background-color: %s; page-break-inside: avoid; height: 60px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-box-align: end; -webkit-box-pack: center; color: #fff; padding-right: 20px; font-size: 18px;' % bg_total_color">
+                    Total :
+                    <div><t t-esc="doc.currency_id.symbol"/><span t-esc="'%.2f' % doc.amount_total"/></div>
+                </div>
+
+                <!-- SIGNATURE -->
+                <div style="padding: 5px 0; margin-bottom: 155px;">
+                    <table style="width:100%; border-collapse: collapse; margin-top: 20px;">
+                        <tr><td style="font-size:18px; font-weight:700; padding-bottom:10px;">Authorized Signature :</td></tr>
+                        <tr><td style="padding-top:30px;">___________________________</td></tr>
+                    </table>
+                </div>
+
+                <!-- FOOTER -->
+                <div class="sh_footer" t-att-style="'background-color: %s; display: -webkit-box; padding: 8px 10px;' % bg_color">
+                    <div class="col-4" style="width: 45%; padding: 0 5px;">
+                        <div style="color: #fff; font-size: 12px;">
+                            <div t-field="doc.company_id.name" style="font-size: 14px; font-weight: 700; padding: 3px 0;"/>
+                            <div style="padding: 2px 0;">Address : <t t-esc="doc.company_id.street"/></div>
+                            <div style="padding: 2px 0;" t-if="doc.company_id.state_id">District : <t t-esc="doc.company_id.state_id.name"/></div>
+                            <div style="padding: 2px 0;" t-if="doc.company_id.country_id">Country : <t t-esc="doc.company_id.country_id.name"/></div>
+                            <div style="padding: 2px 0;" t-if="doc.company_id.vat">FIN Number : <t t-esc="doc.company_id.vat"/></div>
+                            <div style="padding: 2px 0;" t-if="doc.company_id.company_registry"><t t-esc="doc.company_id.company_registry"/></div>
+                            <div style="padding: 2px 0;" t-if="doc.company_id.phone">Phone: <t t-esc="doc.company_id.phone"/></div>
+                            <div style="padding: 2px 0;" t-if="doc.company_id.email">Email : <t t-esc="doc.company_id.email"/></div>
+                        </div>
+                    </div>
+                    <div class="col-4" style="color: #fff; width: 40%; padding: 0 5px; font-size: 12px;">
+                        <div style="font-size: 14px; font-weight: 700; padding: 3px 0;">Bank Information:</div>
+                        <div t-field="doc.company_id.name" style="font-size: 12px; padding: 2px 0;"/>
+                        <div style="padding: 2px 0;"><t t-esc="doc.company_id.sh_bank_name"/></div>
+                        <div style="padding: 2px 0;">
+                            <span>Account Number:</span>
+                            <t t-if="doc.company_id.sh_ifsc_code_ids">
+                                <t t-foreach="doc.company_id.sh_ifsc_code_ids" t-as="ifsc" t-separator=", ">
+                                    <ul style="margin: 0; padding: 2px 0;"><t t-esc="ifsc.name"/>(<t t-esc="ifsc.sh_currency_id.name"/>)</ul>
+                                </t>
+                            </t>
+                            <t t-else=""> - </t>
+                        </div>
+                        <div style="padding: 2px 0;">SWIFT Code : <t t-esc="doc.company_id.sh_swift_code"/></div>
+                    </div>
+                    <div class="col-4" style="width: 20%; padding: 0 5px;">
+                        <div style="margin-bottom: 5px; color: #fff; display: -webkit-box; -webkit-box-orient: vertical;">
+                            <div style="font-size: 14px; font-weight: 700; padding-bottom: 3px;">Scan me</div>
+                            <img t-if="doc.company_id.sh_web_qr" t-att-src="image_data_uri(doc.company_id.sh_web_qr)" class="company-web" style="width: 80px; height: 80px"/>
+                        </div>
+                    </div>
+                </div>
+
+            </t>
+        </t>
+    </template>
+
+</odoo>

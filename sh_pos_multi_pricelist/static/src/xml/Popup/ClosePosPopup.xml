@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-extend="ClosePosPopup" t-inherit="point_of_sale.ClosePosPopup" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('notes-container')]" position="after">
+            <t t-if="env.pos.config.sh_enable_payment_in_pricelist">
+                <t t-if="env.pos.pay_currency_amount">
+                    <div class="session_payment_detail">
+                        <div class="session_payment_detail_header">
+                            Payment Detail
+                        </div>
+                        <div class="session_payment_detail_data">
+                            <t t-foreach="env.pos.pay_currency_amount" t-as="each_currency" t-key="each_currency">
+                                <div class="currency_each_detail">
+                                    <span class="currency_name"><t t-esc="env.pos.db.currency_by_id[each_currency].name"/></span> : 
+                                    <span class="currency_amount"><t t-esc="env.pos.pay_currency_amount[each_currency].toFixed(2)"/></span>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </xpath>
+    </t>
+</templates>

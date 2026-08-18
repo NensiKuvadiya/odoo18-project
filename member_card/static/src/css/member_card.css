@@ -1,0 +1,15 @@
+/* Member Card Styles */
+.member-card-container {
+    font-family: Cambria;
+}
+
+.o_form_view .oe_avatar > img {
+    max-width: 90px;
+    max-height: 90px;
+    border: 1px solid #ccc;
+}
+
+/* Form view adjustments */
+.o_form_sheet_bg .o_form_sheet {
+    max-width: 1140px;
+}

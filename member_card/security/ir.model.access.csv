@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_member_card_user,member.card.user,model_member_card,base.group_user,1,1,1,1
+access_member_card_firearm_user,member.card.firearm.user,model_member_card_firearm,base.group_user,1,1,1,1
+access_menu_signature,menu.signature,model_menu_signature,base.group_user,1,1,1,1

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ── Cash In/Out Receipt - Thermal ──────────────────────────── -->
+    <record id="action_report_cash_inout_thermal" model="ir.actions.report">
+        <field name="name">Cash In/Out - Receipt (Thermal)</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pos_cash_receipt.report_pos_cash_inout_receipt_thermal</field>
+        <field name="report_file">pos_cash_receipt.report_pos_cash_inout_receipt_thermal</field>
+        <field name="print_report_name">'CashReceipt-%s' % object.id</field>
+        <field name="binding_model_id" ref="account.model_account_bank_statement_line"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+    <!-- ── Cash In/Out Receipt - A4 ───────────────────────────────── -->
+    <record id="action_report_cash_inout_a4" model="ir.actions.report">
+        <field name="name">Cash In/Out - A4 Format</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pos_cash_receipt.report_pos_cash_inout_receipt_a4</field>
+        <field name="report_file">pos_cash_receipt.report_pos_cash_inout_receipt_a4</field>
+        <field name="print_report_name">'CashReceipt-A4-%s' % object.id</field>
+        <field name="binding_model_id" ref="account.model_account_bank_statement_line"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="timber_measurements_report_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2 style="text-align: center; background-color: #FFA500; padding: 10px;">
+                        Timber Measurements Report
+                    </h2>
+
+                    <table class="table table-bordered" style="margin-top: 20px;">
+                        <thead>
+                            <tr style="background-color: #ADD8E6;">
+                                <th style="text-align: center;">DATE</th>
+                                <th style="text-align: center;">TERNO</th>
+                                <th style="text-align: center;">VVB</th>
+                                <th style="text-align: center;">KENTE KEN</th>
+                                <th style="text-align: center;">CHAUFFEUR</th>
+                                <th style="text-align: center;">Label Number</th>
+                                <th style="text-align: center;">Species</th>
+                                <th style="text-align: center; background-color: #FFC0CB;">Voet 1</th>
+                                <th style="text-align: center; background-color: #FFC0CB;">Voet 2</th>
+                                <th style="text-align: center; background-color: #FFC0CB;">Top 1</th>
+                                <th style="text-align: center; background-color: #FFC0CB;">Top 2</th>
+                                <th style="text-align: center;">Length</th>
+                                <th style="text-align: center;">Average Diameter</th>
+                                <th style="text-align: center;">Volume</th>
+                                <th style="text-align: center;">H</th>
+                                <th style="text-align: center;">R</th>
+                                <th style="text-align: center;">LC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="total_volume" t-value="0"/>
+                            <t t-set="current_date" t-value="None"/>
+
+                            <t t-foreach="docs.sorted(key=lambda x: x.date)" t-as="record">
+                                <t t-set="date_str" t-value="record.date.strftime('%d-%b-%y') if record.date else ''"/>
+
+                                <!-- Date header row -->
+                                <t t-if="current_date != date_str">
+                                    <tr style="background-color: #00ffd5;">
+                                        <td colspan="17" style="font-weight: bold;">
+                                            <span t-esc="date_str"/>
+                                        </td>
+                                    </tr>
+                                    <t t-set="current_date" t-value="date_str"/>
+                                </t>
+
+                                <!-- Data row -->
+                                <tr>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="date_str"/></td>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="record.terno or ''"/></td>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="record.vvb or ''"/></td>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="record.kente_ken or ''"/></td>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="record.chauffeur_id.name if record.chauffeur_id else ''"/></td>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="record.label_number or ''"/></td>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="record.species_id.name if record.species_id else ''"/></td>
+                                    <td style="background-color: #FFC0CB;"><span t-esc="'%.2f' % record.voet_1 if record.voet_1 else ''"/></td>
+                                    <td style="background-color: #FFC0CB;"><span t-esc="'%.2f' % record.voet_2 if record.voet_2 else ''"/></td>
+                                    <td style="background-color: #FFC0CB;"><span t-esc="'%.2f' % record.top_1 if record.top_1 else ''"/></td>
+                                    <td style="background-color: #FFC0CB;"><span t-esc="'%.2f' % record.top_2 if record.top_2 else ''"/></td>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="'%.2f' % record.length if record.length else ''"/></td>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="'%.2f' % record.average_diameter if record.average_diameter else ''"/></td>
+                                    <td style="background-color: #ADD8E6;"><span t-esc="'%.3f' % record.volume if record.volume else ''"/></td>
+                                    <td><span t-esc="record.h or ''"/></td>
+                                    <td><span t-esc="record.r or ''"/></td>
+                                    <td><span t-esc="record.lc or ''"/></td>
+                                </tr>
+
+                                <t t-set="total_volume" t-value="total_volume + (record.volume or 0)"/>
+                            </t>
+
+                            <!-- Total row -->
+                            <tr>
+                                <td colspan="13" style="text-align: right; font-weight: bold;">Total Volume:</td>
+                                <td style="background-color: #90EE90; font-weight: bold;">
+                                    <span t-esc="'%.3f' % total_volume"/>
+                                </td>
+                                <td colspan="3"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_timber_measurements_report_pdf" model="ir.actions.report">
+        <field name="name">Print PDF</field>
+        <field name="model">timber.measurements</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">machine_notes.timber_measurements_report_template</field>
+        <field name="report_file">machine_notes.timber_measurements_report_template</field>
+        <field name="binding_model_id" ref="model_timber_measurements"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>

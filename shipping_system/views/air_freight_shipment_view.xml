@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Shipment list View -->
+    <record id="view_air_freight_shipment_list" model="ir.ui.view">
+        <field name="name">air.freight.shipment.list</field>
+        <field name="model">air.freight.shipment</field>
+        <field name="arch" type="xml">
+            <list string="Shipment Manifests" sample="1" create="false"
+                  decoration-success="state == 'shipped'"
+                  decoration-info="state == 'confirmed'"
+                  decoration-warning="state == 'draft'"
+                  decoration-danger="state == 'cancelled'">
+                <field name="id" string="Id"/>
+                <field name="shipment_name" string="Description" invisible="1"/>
+                <field name="shipment_date" string="Ship Date" optional="show"/>
+                <field name="shipper" string="Shipper"/>
+                <field name="carrier_type"/>
+                <field name="pallet_numbers" string="Pallet" optional="hide"/>
+                <field name="package_count" string="Package Count" optional="hide"/>
+                <field name="total_volume" string="Volume" sum="Total Volume"/>
+                <field name="total_weight" string="Weight (lb)" sum="Total Weight"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-success="state == 'shipped'"
+                       decoration-info="state == 'confirmed'"
+                       decoration-warning="state == 'draft'"
+                       decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Shipment Form View -->
+    <record id="view_air_freight_shipment_form" model="ir.ui.view">
+        <field name="name">air.freight.shipment.form</field>
+        <field name="model">air.freight.shipment</field>
+        <field name="arch" type="xml">
+            <form string="Shipment Manifest" create="false">
+                <header>
+                    <button name="action_confirm_shipment"
+                            type="object"
+                            string="Confirm Shipment"
+                            class="oe_highlight"
+                            invisible="state != 'draft'"
+                            confirm="Are you sure you want to confirm this shipment? This will mark all packages as shipped."/>
+                    <button name="action_ship"
+                            type="object"
+                            string="Mark as Shipped"
+                            class="oe_highlight"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_cancel"
+                            type="object"
+                            string="Cancel Shipment"
+                            invisible="state not in ['draft', 'confirmed']"
+                            confirm="Are you sure you want to cancel this shipment? All packages will be returned to warehouse."/>
+                    <button name="action_reset_to_draft"
+                            type="object"
+                            string="Reset to Draft"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,shipped"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_packages"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-cubes">
+                            <field name="package_count" widget="statinfo" string="Packages"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="shipment_name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Shipment Information">
+                            <field name="shipment_date"/>
+                            <field name="carrier_type"/>
+                            <field name="shipper"/>
+                            <field name="supplier_id" />
+                            <field name="pallet_numbers" placeholder="e.g., Pallet #4"/>
+                            <field name="transit_time" placeholder="e.g., 3 days"/>
+                        </group>
+                        <group string="Statistics">
+                            <field name="total_weight" readonly="1"/>
+                            <field name="total_volume" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Packages" name="packages">
+                            <field name="package_ids"
+                                   readonly="state in ['shipped', 'cancelled']"
+                                   context="{'default_shipping_status': 'shipped', 'default_carrier_type': carrier_type}">
+                                <list editable="bottom" decoration-info="shipping_status == 'on_hold'">
+                                    <field name="warehouse_receipt_number" readonly="1" string="Id"/>
+                                    <field name="pallet_number" readonly="1" string="Pallet"/>
+                                    <field name="description" string="Description"/>
+                                    <field name="consignee"/>
+                                    <field name="shipping_status" widget="badge" string="Shipping Status"/>
+                                    <field name="length" optional="show"/>
+                                    <field name="width" optional="show"/>
+                                    <field name="height" optional="show"/>
+                                    <field name="dimensions" readonly="1" optional="hide"/>
+                                    <field name="weight"/>
+                                    <field name="volume" readonly="1" sum="Total Volume"/>
+                                    <field name="tracking_number" optional="hide"/>
+                                    <field name="carrier" widget="many2one" optional="hide"/>
+                                    <field name="carrier_type" optional="hide"/>
+                                    <field name="package_type" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Add any shipment notes or special instructions..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Shipment Search View -->
+    <record id="view_air_freight_shipment_search" model="ir.ui.view">
+        <field name="name">air.freight.shipment.search</field>
+        <field name="model">air.freight.shipment</field>
+        <field name="arch" type="xml">
+            <search string="Search Shipments">
+                <field name="shipment_name"/>
+                <field name="shipper"/>
+                <field name="supplier_id"/>
+
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Shipped" name="shipped" domain="[('state', '=', 'shipped')]"/>
+                <filter string="Cancelled" name="cancelled" domain="[('state', '=', 'cancelled')]"/>
+
+                <separator/>
+
+                <filter string="Air Freight" name="air" domain="[('carrier_type', '=', 'air')]"/>
+                <filter string="Ocean" name="ocean" domain="[('carrier_type', '=', 'sea')]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Carrier Type" name="group_carrier_type" context="{'group_by': 'carrier_type'}"/>
+                    <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Shipment Date" name="group_date" context="{'group_by': 'shipment_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action for Air Shipments -->
+    <record id="action_air_freight_shipments" model="ir.actions.act_window">
+        <field name="name">Air Shipments</field>
+        <field name="res_model">air.freight.shipment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('carrier_type', '=', 'air')]</field>
+        <field name="context">{'default_carrier_type': 'air'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Air Freight Shipment
+            </p>
+            <p>
+                Group packages together into shipments for better organization.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action for Ocean Shipments -->
+    <record id="action_ocean_freight_shipments" model="ir.actions.act_window">
+        <field name="name">Ocean Shipments</field>
+        <field name="res_model">air.freight.shipment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('carrier_type', '=', 'sea')]</field>
+        <field name="context">{'default_carrier_type': 'sea'}</field>
+    </record>
+
+    <!-- Action for All Shipments (Manifests) -->
+    <record id="action_shipment_manifests" model="ir.actions.act_window">
+        <field name="name">Shipment Manifests</field>
+        <field name="res_model">air.freight.shipment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

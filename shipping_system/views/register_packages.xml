@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Register Package Form View -->
+    <record id="view_register_package_form" model="ir.ui.view">
+        <field name="name">register.package.form</field>
+        <field name="model">air.freight.package</field>
+        <field name="arch" type="xml">
+            <form string="Register New Package">
+                <sheet>
+                    <group>
+                        <group string="Basic Information">
+                            <field name="consignee" required="1" placeholder="Enter consignee name"/>
+                            <field name="description" required="1" placeholder="Package description"/>
+                            <field name="register_date"/>
+                        </group>
+
+                        <group string="Shipping Details">
+                            <field name="carrier_type" required="1" widget="radio"/>
+                            <field name="carrier" widget="many2one"/>
+                            <field name="supplier"/>
+                            <field name="tracking_number" placeholder="Carrier tracking number"/>
+                            <field name="package_type"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Dimensions (inches)">
+                            <label for="length"/>
+                            <div class="o_row">
+                                <field name="length" class="oe_inline" required="1"/>
+                                <span class="oe_inline">×</span>
+                                <field name="width" class="oe_inline" required="1"/>
+                                <span class="oe_inline">×</span>
+                                <field name="height" class="oe_inline" required="1"/>
+                                <span class="oe_inline">in</span>
+                            </div>
+                            <field name="dimensions" readonly="1"/>
+                        </group>
+
+                        <group string="Measurements">
+                            <field name="weight" required="1"/>
+                            <field name="volume" readonly="1"/>
+                            <field name="volumetric_weight" readonly="1"/>
+                            <field name="cubic_feet" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Images">
+                        <field name="image_ids" widget="many2many_binary" nolabel="1"/>
+                    </group>
+
+                    <group string="Remarks">
+                        <field name="remarks" placeholder="Enter any remarks or special instructions..." nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for Register Package -->
+    <record id="action_register_package" model="ir.actions.act_window">
+        <field name="name">Register Package</field>
+        <field name="res_model">air.freight.package</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_register_package_form"/>
+        <field name="target">new</field>
+        <field name="context">{
+            'default_shipping_status': 'in_warehouse',
+            'form_view_initial_mode': 'edit',
+        }</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_inherit_invoice_report" model="ir.ui.view">
+        <field name="name">account.move.form.invoice.report</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <!-- Add custom fields after invoice_date field -->
+            <xpath expr="//field[@name='invoice_date']" position="after">
+                <field name="vessel_name" 
+                       placeholder="Enter Vessel Name" />
+                <field name="freight_term"/>
+                <field name="contract_nr"
+                       placeholder="Contract Number"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_sale_order_quotation_report" model="ir.ui.view">
+        <field name="name">sale.order.form.quotation.report</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Add custom fields after invoice_date field -->
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="vessel_name"
+                       placeholder="Enter Vessel Name" />
+                <field name="freight_term"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Dashboard QWeb Template -->
+<template id="freight_dashboard_template" owl="1">
+    <div class="o_freight_dashboard">
+        <div class="container-fluid o_freight_dashboard_content">
+            <div class="row">
+                <!-- Air Warehouse -->
+                <div class="col-lg-3 col-md-6 o_freight_dashboard_card">
+                    <div class="card text-center o_clickable" data-action="air_warehouse">
+                        <div class="card-body">
+                            <div class="o_freight_icon_wrapper">
+                                <i class="fa fa-warehouse fa-3x text-primary"></i>
+                                <i class="fa fa-plane fa-2x text-primary o_freight_overlay_icon"></i>
+                            </div>
+                            <h5 class="card-title mt-3">Air Warehouse</h5>
+                            <h2 class="card-text o_freight_count" id="air_warehouse_count">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Air Shipped -->
+                <div class="col-lg-3 col-md-6 o_freight_dashboard_card">
+                    <div class="card text-center o_clickable" data-action="air_shipped">
+                        <div class="card-body">
+                            <div class="o_freight_icon_wrapper">
+                                <i class="fa fa-cube fa-3x text-primary"></i>
+                                <i class="fa fa-plane fa-2x text-primary o_freight_overlay_icon"></i>
+                            </div>
+                            <h5 class="card-title mt-3">Air Shipped</h5>
+                            <h2 class="card-text o_freight_count" id="air_shipped_count">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ocean Warehouse -->
+                <div class="col-lg-3 col-md-6 o_freight_dashboard_card">
+                    <div class="card text-center o_clickable" data-action="ocean_warehouse">
+                        <div class="card-body">
+                            <div class="o_freight_icon_wrapper">
+                                <i class="fa fa-warehouse fa-3x text-primary"></i>
+                                <i class="fa fa-ship fa-2x text-primary o_freight_overlay_icon"></i>
+                            </div>
+                            <h5 class="card-title mt-3">Ocean Warehouse</h5>
+                            <h2 class="card-text o_freight_count" id="ocean_warehouse_count">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ocean Shipped -->
+                <div class="col-lg-3 col-md-6 o_freight_dashboard_card">
+                    <div class="card text-center o_clickable" data-action="ocean_shipped">
+                        <div class="card-body">
+                            <div class="o_freight_icon_wrapper">
+                                <i class="fa fa-cube fa-3x text-primary"></i>
+                                <i class="fa fa-ship fa-2x text-primary o_freight_overlay_icon"></i>
+                            </div>
+                            <h5 class="card-title mt-3">Ocean Shipped</h5>
+                            <h2 class="card-text o_freight_count" id="ocean_shipped_count">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <!-- On Hold Warehouse -->
+                <div class="col-lg-3 col-md-6 o_freight_dashboard_card">
+                    <div class="card text-center o_clickable" data-action="on_hold">
+                        <div class="card-body">
+                            <div class="o_freight_icon_wrapper">
+                                <i class="fa fa-warehouse fa-3x text-warning"></i>
+                                <i class="fa fa-clock fa-2x text-warning o_freight_overlay_icon"></i>
+                            </div>
+                            <h5 class="card-title mt-3">On Hold Warehouse</h5>
+                            <h2 class="card-text o_freight_count" id="on_hold_count">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manifests -->
+                <div class="col-lg-3 col-md-6 o_freight_dashboard_card">
+                    <div class="card text-center o_clickable" data-action="manifests">
+                        <div class="card-body">
+                            <div class="o_freight_icon_wrapper">
+                                <i class="fa fa-clipboard-list fa-3x text-info"></i>
+                            </div>
+                            <h5 class="card-title mt-3">Manifests</h5>
+                            <h2 class="card-text o_freight_count" id="manifests_count">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Packages -->
+                <div class="col-lg-3 col-md-6 o_freight_dashboard_card">
+                    <div class="card text-center o_clickable" data-action="all_packages">
+                        <div class="card-body">
+                            <div class="o_freight_icon_wrapper">
+                                <i class="fa fa-box fa-3x text-success"></i>
+                            </div>
+                            <h5 class="card-title mt-3">Packages</h5>
+                            <h2 class="card-text o_freight_count" id="all_packages_count">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

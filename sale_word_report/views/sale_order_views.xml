@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ── Report 1: Quotation Word — Without Amount ── -->
+    <record id="action_report_sale_order_word" model="ir.actions.report">
+        <field name="name">Sale Order Word Report(no amount)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">sale_word_report.sale_order_word</field>
+        <field name="report_file">sale_word_report.sale_order_word</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ── Report 2: Quotation Word — With Amount ── -->
+    <record id="action_report_sale_order_word_with_amount" model="ir.actions.report">
+        <field name="name">Sale Order Word Report(with amount)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">sale_word_report.sale_order_word_with_amount</field>
+        <field name="report_file">sale_word_report.sale_order_word_with_amount</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="view_order_form_inherit_hide_default_code" model="ir.ui.view">
+        <field name="name">sale.order.form.hide.default.code</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="attributes">
+                <attribute name="context">{'display_default_code': False}</attribute>
+            </xpath>
+        </field>
+    </record>
+    <!-- ── Report 3: Quotation PDF — Without Amount (NEW) ── -->
+    <record id="action_report_sale_order_pdf" model="ir.actions.report">
+        <field name="name">Sale Order Pdf Report(no amount)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">sale_word_report.sale_order_pdf</field>
+        <field name="report_file">sale_word_report.sale_order_pdf</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ── Report 4: Quotation PDF — With Amount (NEW) ── -->
+    <record id="action_report_sale_order_pdf_with_amount" model="ir.actions.report">
+        <field name="name">Sale Order Pdf Report(with amount)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">sale_word_report.sale_order_pdf_with_amount</field>
+        <field name="report_file">sale_word_report.sale_order_pdf_with_amount</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ── Report 5: Pro-Forma Invoice Word (With Amount) ── -->
+    <record id="action_report_sale_order_proforma_word" model="ir.actions.report">
+        <field name="name">Pro-Forma Invoice Word Report(with amount)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">sale_word_report.sale_order_proforma_word</field>
+        <field name="report_file">sale_word_report.sale_order_proforma_word</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ── Report 6: Pro-Forma Invoice Word — Without Amount (NEW) ── -->
+    <record id="action_report_sale_order_proforma_word_no_amount" model="ir.actions.report">
+        <field name="name">Pro-Forma Invoice Word Report(no amount)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">sale_word_report.sale_order_proforma_word_no_amount</field>
+        <field name="report_file">sale_word_report.sale_order_proforma_word_no_amount</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ── Report 7: Pro-Forma Invoice PDF — With Amount (NEW) ── -->
+    <record id="action_report_sale_order_proforma_pdf" model="ir.actions.report">
+        <field name="name">Pro-Forma Invoice Pdf Report(with amount)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">sale_word_report.sale_order_proforma_pdf</field>
+        <field name="report_file">sale_word_report.sale_order_proforma_pdf</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ── Report 8: Pro-Forma Invoice PDF — Without Amount (NEW) ── -->
+    <record id="action_report_sale_order_proforma_pdf_no_amount" model="ir.actions.report">
+        <field name="name">Pro-Forma Invoice Pdf Report(no amount)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">sale_word_report.sale_order_proforma_pdf_no_amount</field>
+        <field name="report_file">sale_word_report.sale_order_proforma_pdf_no_amount</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

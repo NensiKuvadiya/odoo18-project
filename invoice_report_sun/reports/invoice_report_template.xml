@@ -1,0 +1,798 @@
+<odoo>
+    <data>
+        <!--  Custom Paper Format for Invoice  -->
+        <record id="paperformat_commercial_invoice" model="report.paperformat">
+            <field name="name">Commercial Invoice Format</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">20</field>
+            <field name="margin_left">5</field>
+            <field name="margin_right">5</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <record id="account.account_invoices" model="ir.actions.report">
+            <field name="name">Invoice Report</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">invoice_report_sun.commercial_invoice_document</field>
+            <field name="report_file">invoice_report_sun.commercial_invoice_document</field>
+            <field name="print_report_name">'Invoice - %s' % (object.name)</field>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="invoice_report_sun.paperformat_commercial_invoice"/>
+        </record>
+
+        <template id="commercial_invoice_document">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="invoice_report_sun.commercial_invoice_layout">
+                        <t t-set="doc" t-value="o"/>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <template id="commercial_invoice_layout">
+            <t t-set="o" t-value="doc"/>
+            <t t-set="is_dutch" t-value="o.partner_id.lang and o.partner_id.lang.startswith('nl')"/>
+
+            <div class="page">
+                <head>
+                    <meta charset="utf-8"/>
+                    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+                </head>
+                <style>
+                    body {
+                    font-family: Cambria;
+                    font-size: 15pt;
+                    line-height: 1.4;
+                    margin-bottom: 80px;
+                    }
+
+                    .invoice-header {
+                    width: 100%;
+                    margin-bottom: 8px;
+                    position: relative;
+                    }
+
+                    .header-container {
+                    display: table;
+                    width: 100%;
+                    table-layout: fixed;
+                    border-collapse: collapse;
+                    height: 140px;
+                    }
+
+                    .header-row {
+                    display: table-row;
+                    height: 140px;
+                    }
+
+                    .orange-bar-left,
+                    .orange-bar-middle,
+                    .orange-bar-right {
+                    display: table-cell;
+                    width: 70px;
+                    background-color: #d97e2a;
+                    vertical-align: middle;
+                    }
+
+                    .header-company {
+                    display: table-cell;
+                    width: 45%;
+                    background-color: white;
+                    padding: 8px 12px;
+                    vertical-align: middle;
+                    }
+
+                    .header-invoice {
+                    display: table-cell;
+                    width: 35%;
+                    background-color: #E8E8E8;
+                    padding: 8px 12px;
+                    vertical-align: middle;
+                    }
+
+                    .logo-and-name {
+                    text-align: center;
+                    margin-bottom: 5px;
+                    }
+
+                    .company-name {
+                    font-size: 15pt;
+                    font-weight: bold;
+                    margin-top: 3px;
+                    margin-bottom: 2px;
+                    color: #666666;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    }
+
+                    .company-tagline {
+                    font-size: 8.5pt;
+                    color: #666;
+                    margin-bottom: 2px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    border-bottom: 1.5px solid #d97e2a;
+                    display: inline-block;
+                    padding-bottom: 1px;
+                    }
+
+                    .company-details {
+                    font-size: 9.5pt;
+                    color: #000000;
+                    line-height: 1.4;
+                    text-align: center;
+                    margin-top: 5px;
+                    }
+
+                    .invoice-title {
+                    font-size: 28pt;
+                    font-weight: bold;
+                    color: #000000;
+                    margin-bottom: 8px;
+                    letter-spacing: 1.5px;
+                    }
+
+                    .invoice-info-row {
+                    margin-bottom: 4px;
+                    font-size: 10pt;
+                    }
+
+                    .invoice-info-label {
+                    font-weight: bold;
+                    color: #000000;
+                    display: inline-block;
+                    min-width: 95px;
+                    }
+
+                    .invoice-info-value {
+                    color: #000000;
+                    }
+
+                    .info-section {
+                    width: 100%;
+                    margin-bottom: 12px;
+                    margin-top: 25px;
+                    }
+
+                    .info-section table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    }
+
+                    .info-section td {
+                    padding: 6px;
+                    vertical-align: top;
+                    border: none;
+                    }
+
+                    .info-label {
+                    font-weight: bold;
+                    color: #000000;
+                    margin-bottom: 3px;
+                    }
+
+                    .section-title {
+                    font-weight: bold;
+                    font-size: 13pt;
+                    margin-bottom: 6px;
+                    color: #000000;
+                    }
+
+                    .invoice-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 12px 0;
+                    font-size: 12pt;
+                    }
+
+                    .invoice-table thead {
+                    background-color: #d97e2a;
+                    color: white;
+                    }
+
+                    .invoice-table th {
+                    padding: 10px 8px;
+                    text-align: left;
+                    font-weight: bold;
+                    border: 1px solid #ddd;
+                    }
+
+                    .invoice-table td {
+                    padding: 8px;
+                    border: 1px solid #ddd;
+                    vertical-align: top;
+                    color: #000000;
+                    }
+
+                    .invoice-table tbody tr:nth-child(even) {
+                    background-color: #E8E8E8;
+                    }
+
+                    .invoice-table tbody tr:nth-child(odd) {
+                    background-color: #ffffff;
+                    }
+
+                    .totals-table {
+                    width: 100%;
+                    margin-top: 15px;
+                    border-collapse: collapse;
+                    }
+
+                    .totals-table td {
+                    padding: 6px;
+                    border: none;
+                    vertical-align: top;
+                    }
+
+                    .total-row {
+                    padding: 6px 0;
+                    border-bottom: 1px solid #eee;
+                    }
+
+                    .grand-total {
+                    font-size: 15pt;
+                    font-weight: bold;
+                    border-top: 2px solid #000000;
+                    padding-top: 8px;
+                    margin-top: 8px;
+                    color: #000000;
+                    }
+
+                    .footer-section {
+                    margin-top: 10px;
+                    padding-top: 5px;
+                    border-top: 2px solid #000000;
+                    }
+
+                    .footer-section table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    }
+
+                    .footer-section td {
+                    padding: 2px 6px;
+                    vertical-align: top;
+                    border: none;
+                    }
+
+                    .footer-title {
+                    font-weight: bold;
+                    color: #000000;
+                    margin-bottom: 1px;
+                    font-size: 9pt;
+                    }
+
+                    .footer-content {
+                    font-size: 8pt;
+                    color: #000000;
+                    line-height: 1.3;
+                    }
+
+                    .text-right {
+                    text-align: right;
+                    }
+
+                    .text-center {
+                    text-align: center;
+                    }
+
+                    .highlight-box {
+                    padding: 8px;
+                    background-color: #f9f9f9;
+                    border-left: 3px solid #d97e2a;
+                    margin: 12px 0;
+                    }
+                </style>
+
+                <div class="invoice-container">
+                    <!-- HEADER -->
+                    <div class="invoice-header">
+                        <div class="header-container">
+                            <div class="header-row">
+                                <div class="orange-bar-left"/>
+                                <div class="header-company">
+                                    <div class="logo-and-name">
+                                        <t t-if="o.company_id.logo">
+                                            <img t-att-src="image_data_uri(o.company_id.logo)" alt="Logo"
+                                                 style="max-height: 55px; max-width: 100%;"/>
+                                        </t>
+                                        <div class="company-name">
+                                            <t t-esc="o.company_id.name"/>
+                                        </div>
+                                        <div class="company-tagline">
+                                            <t t-if="o.company_id.company_registry">
+                                                <t t-esc="o.company_id.company_registry"/>
+                                            </t>
+                                            <t t-else="">Delivering Timber to Global Standards</t>
+                                        </div>
+                                    </div>
+                                    <div class="company-details">
+                                        <t t-if="o.company_id.street">
+                                            <strong>
+                                                <t t-esc="o.company_id.street.upper()"/>
+                                            </strong>
+                                            <br/>
+                                        </t>
+                                        <t t-if="o.company_id.city">
+                                            <t t-esc="o.company_id.city.upper()"/>
+                                        </t>
+                                        <t t-if="o.company_id.state_id">
+                                            ,
+                                            <t t-esc="o.company_id.state_id.name.upper()"/>
+                                        </t>
+                                        <t t-if="o.company_id.country_id">
+                                            ,
+                                            <t t-esc="o.company_id.country_id.name.upper()"/>
+                                        </t>
+                                        <br/>
+                                        <t t-if="o.company_id.phone">
+                                            <t t-esc="o.company_id.phone"/>
+                                            <br/>
+                                        </t>
+                                        <t t-if="o.company_id.email">
+                                            <t t-esc="o.company_id.email.upper()"/>
+                                            <br/>
+                                        </t>
+                                        <t t-if="o.company_id.website">
+                                            <t t-esc="o.company_id.website.replace('https://', '').replace('http://', '').upper()"/>
+                                            <br/>
+                                        </t>
+                                        <t t-if="o.company_id.vat">
+                                            FIN:
+                                            <t t-esc="o.company_id.vat"/>
+                                        </t>
+                                    </div>
+                                </div>
+                                <div class="orange-bar-middle"/>
+                                <div class="header-invoice">
+
+                                    <!-- INVOICE Title -->
+                                    <div class="invoice-title">
+                                        <t t-if="is_dutch">FACTUUR</t>
+                                        <t t-else="">INVOICE</t>
+                                    </div>
+
+                                    <!-- Invoice Number -->
+                                    <div class="invoice-info-row">
+                                        <span class="invoice-info-label">
+                                            <t t-if="is_dutch">Factuur Nr. :</t>
+                                            <t t-else="">No. Invoice :</t>
+                                        </span>
+                                        <span class="invoice-info-value">
+                                            <t t-esc="o.name"/>
+                                        </span>
+                                    </div>
+
+                                    <!-- PO Number -->
+                                    <t t-if="o.invoice_origin or o.ref">
+                                        <div class="invoice-info-row">
+                                            <span class="invoice-info-label">
+                                                <t t-if="is_dutch">Bestelnr.</t>
+                                                <t t-else="">PO#</t>
+                                            </span>
+                                            <span class="invoice-info-value">
+                                                <t t-esc="o.invoice_origin or o.ref"/>
+                                            </span>
+                                        </div>
+                                    </t>
+
+                                    <!-- Salesperson -->
+                                    <t t-if="o.invoice_user_id or o.user_id">
+                                        <div class="invoice-info-row">
+                                            <span class="invoice-info-label">
+                                                <t t-if="is_dutch">Verkoper:</t>
+                                                <t t-else="">Sales person:</t>
+                                            </span>
+                                            <span class="invoice-info-value">
+                                                <t t-esc="o.invoice_user_id.name if o.invoice_user_id else o.user_id.name"/>
+                                            </span>
+                                        </div>
+                                    </t>
+
+                                </div>
+                                <div class="orange-bar-right"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INFO SECTION -->
+                    <div class="info-section">
+                        <table>
+                            <tr>
+                                <td style="width: 50%;">
+
+                                    <!-- Bill To Title -->
+                                    <div class="section-title">
+                                        <t t-if="is_dutch">KLANT:</t>
+                                        <t t-else="">CUSTOMER:</t>
+                                    </div>
+
+                                    <div style="padding-left: 10px;">
+                                        <strong style="font-size: 11pt;">
+                                            <t t-esc="o.partner_id.name"/>
+                                        </strong>
+                                        <br/>
+                                        <span>
+                                            <t t-if="o.partner_id.street">
+                                                <t t-esc="o.partner_id.street"/>
+                                                <br/>
+                                            </t>
+                                            <t t-if="o.partner_id.street2">
+                                                <t t-esc="o.partner_id.street2"/>
+                                                <br/>
+                                            </t>
+                                            <t t-if="o.partner_id.city">
+                                                <t t-esc="o.partner_id.city"/>
+                                            </t>
+                                            <t t-if="o.partner_id.state_id">
+                                                ,
+                                                <t t-esc="o.partner_id.state_id.name"/>
+                                            </t>
+                                            <t t-if="o.partner_id.zip">
+                                                -
+                                                <t t-esc="o.partner_id.zip"/>
+                                            </t>
+                                            <br/>
+                                            <t t-if="o.partner_id.country_id">
+                                                <strong>
+                                                    <t t-esc="o.partner_id.country_id.name"/>
+                                                </strong>
+                                                <br/>
+                                            </t>
+                                            <t t-if="o.partner_id.vat">
+                                                <t>VAT:</t>
+                                                <t t-esc="o.partner_id.vat"/>
+                                            </t>
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td style="width: 50%; padding-left: 20px;">
+                                    <table style="width: 100%; border-collapse: collapse;">
+
+                                        <!-- Date -->
+                                        <tr>
+                                            <td class="info-label" style="width: 45%; border: none; padding: 4px 0;">
+                                                <t t-if="is_dutch">Datum:</t>
+                                                <t t-else="">Date:</t>
+                                            </td>
+                                            <td style="border: none; padding: 4px 0;">
+                                                <t t-if="o.invoice_date">
+                                                    <t t-esc="o.invoice_date.strftime('%d-%b-%Y')"/>
+                                                </t>
+                                            </td>
+                                        </tr>
+
+                                        <!-- Bill of Lading -->
+                                        <t t-if="o.ref or o.payment_reference">
+                                            <tr>
+                                                <td class="info-label" style="border: none; padding: 4px 0;">
+                                                    <t t-if="is_dutch">Betalingsreferentie:</t>
+                                                    <t t-else="">Payment Reference:</t>
+                                                </td>
+                                                <td style="border: none; padding: 4px 0;">
+                                                    <t t-esc="o.ref or o.payment_reference"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+
+                                        <!-- Vessel Name -->
+                                        <t t-if="o.vessel_name">
+                                            <tr>
+                                                <td class="info-label" style="border: none; padding: 4px 0;">
+                                                    <t t-if="is_dutch">Scheepsnaam:</t>
+                                                    <t t-else="">Vessel Name:</t>
+                                                </td>
+                                                <td style="border: none; padding: 4px 0;">
+                                                    <t t-esc="o.vessel_name"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+
+                                        <!-- Freight -->
+                                        <t t-if="o.freight_term">
+                                            <tr>
+                                                <td class="info-label" style="border: none; padding: 4px 0;">
+                                                    <t t-if="is_dutch">Vracht:</t>
+                                                    <t t-else="">Freight:</t>
+                                                </td>
+                                                <td style="border: none; padding: 4px 0;">
+                                                    <t t-esc="dict(o._fields['freight_term'].selection).get(o.freight_term, '').upper()"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+
+                                        <!-- Terms of Sales -->
+                                        <t t-if="o.invoice_incoterm_id">
+                                            <tr>
+                                                <td class="info-label" style="border: none; padding: 4px 0;">
+                                                    <t t-if="is_dutch">Verkoopvoorwaarden:</t>
+                                                    <t t-else="">Terms of Sales:</t>
+                                                </td>
+                                                <td style="border: none; padding: 4px 0;">
+                                                    <t t-esc="o.invoice_incoterm_id.code"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+
+                                        <!-- Payment Terms -->
+                                        <t t-if="o.invoice_payment_term_id">
+                                            <tr>
+                                                <td class="info-label" style="border: none; padding: 4px 0;">
+                                                    <t t-if="is_dutch">Betalingsvoorwaarden:</t>
+                                                    <t t-else="">Payment Terms:</t>
+                                                </td>
+                                                <td style="border: none; padding: 4px 0;">
+                                                    <t t-esc="o.invoice_payment_term_id.name"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- SHIPPING BOX -->
+                    <t t-if="o.company_id.city or o.partner_id.city">
+                        <div class="highlight-box">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <t t-if="o.company_id.city">
+                                        <td style="width: 50%; border: none; padding: 4px;">
+                                            <strong>
+                                                <t t-if="is_dutch">Haven van Herkomst:</t>
+                                                <t t-else="">Port of Origin:</t>
+                                            </strong>
+                                            <t t-esc="o.company_id.city.upper()"/>
+                                        </td>
+                                    </t>
+                                    <t t-if="o.partner_id.city">
+                                        <td style="width: 50%; text-align: right; border: none; padding: 4px;">
+                                            <strong>
+                                                <t t-if="is_dutch">Eindbestemming:</t>
+                                                <t t-else="">Final Destination:</t>
+                                            </strong>
+                                            <t t-esc="o.partner_id.city.upper()"/>
+                                        </td>
+                                    </t>
+                                </tr>
+                            </table>
+                        </div>
+                    </t>
+                    <!-- ITEMS TABLE -->
+                    <table class="invoice-table">
+                        <thead>
+                            <tr>
+<!--                                <th style="width: 5%;" class="text-center">-->
+<!--                                    <t t-if="is_dutch">Nr.</t>-->
+<!--                                    <t t-else="">No.</t>-->
+<!--                                </th>-->
+                                <th style="width: 45%;">
+                                    <t t-if="is_dutch">OMSCHRIJVING</t>
+                                    <t t-else="">DESCRIPTION</t>
+                                </th>
+                                <th style="width: 12%;" class="text-center">
+                                    <t t-if="is_dutch">AANTAL</t>
+                                    <t t-else="">QTY</t>
+                                </th>
+                                <th style="width: 12%;" class="text-right">
+                                    <t t-if="is_dutch">PRIJS</t>
+                                    <t t-else="">PRICE</t>
+                                </th>
+                                <th style="width: 13%;" class="text-right">
+                                    <t t-if="is_dutch">BTW</t>
+                                    <t t-else="">TAX</t>
+                                </th>
+                                <th style="width: 13%;" class="text-right">
+                                    <t t-if="is_dutch">TOTAAL</t>
+                                    <t t-else="">TOTAL</t>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="item_num" t-value="1"/>
+                            <t t-foreach="o.invoice_line_ids" t-as="line">
+                                <t t-if="line.display_type in ['product', False, None] or not line.display_type">
+                                    <tr>
+<!--                                        <td class="text-center">-->
+<!--                                            <t t-esc="item_num"/>-->
+<!--                                        </td>-->
+                                        <td>
+                                            <t t-if="line.product_id">
+                                                <strong>
+                                                    <t t-esc="line.product_id.name"/>
+                                                </strong>
+                                                <t t-if="line.name and line.name != line.product_id.name">
+                                                    <br/>
+                                                    <span style="font-size: 11pt; color: #666;">
+                                                        <t t-esc="line.name"/>
+                                                    </span>
+                                                </t>
+                                            </t>
+                                            <t t-else="">
+                                                <t t-esc="line.name or ''"/>
+                                            </t>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-esc="'{:.2f}'.format(line.quantity)"/>
+                                            <t t-if="line.product_uom_id">
+                                                <t t-esc="line.product_uom_id.name"/>
+                                            </t>
+                                        </td>
+                                        <td class="text-right">
+                                            <t t-esc="o.company_id.currency_id.symbol"/> <t t-esc="'{:,.2f}'.format(line.price_unit)"/>
+                                        </td>
+                                        <td class="text-right">
+                                            <t t-set="tax_amount" t-value="line.price_total - line.price_subtotal"/>
+                                            <t t-esc="o.company_id.currency_id.symbol"/> <t t-esc="'{:,.2f}'.format(tax_amount)"/>
+                                        </td>
+                                        <td class="text-right">
+                                            <strong>
+                                                <t t-esc="o.company_id.currency_id.symbol"/> <t t-esc="'{:,.2f}'.format(line.price_subtotal)"/>
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                    <t t-set="item_num" t-value="item_num + 1"/>
+                                </t>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <!-- TOTALS -->
+                    <table class="totals-table">
+                        <tr>
+                            <td style="width: 40%; padding-left: 15px;">
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <tr class="total-row">
+                                        <td style="border: none; padding: 5px 0;">
+                                            <t t-if="is_dutch">Subtotaal:</t>
+                                            <t t-else="">Subtotal:</t>
+                                        </td>
+                                        <td class="text-right" style="border: none; padding: 5px 0;">
+                                            <t t-esc="o.company_id.currency_id.symbol"/> <t t-esc="'{:,.2f}'.format(o.amount_untaxed)"/>
+                                        </td>
+                                    </tr>
+                                    <t t-if="o.amount_tax > 0">
+                                        <tr class="total-row">
+                                            <td style="border: none; padding: 5px 0;">
+                                                <t t-if="is_dutch">Belasting:</t>
+                                                <t t-else="">Tax:</t>
+                                            </td>
+                                            <td class="text-right" style="border: none; padding: 5px 0;">
+                                                <t t-esc="o.company_id.currency_id.symbol"/> <t t-esc="'{:,.2f}'.format(o.amount_tax)"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <tr class="grand-total">
+                                        <td style="border: none; padding: 8px 0;">
+                                            <strong>
+                                                <t t-if="is_dutch">TOTAAL:</t>
+                                                <t t-else="">TOTAL:</t>
+                                            </strong>
+                                        </td>
+                                        <td class="text-right" style="border: none; padding: 8px 0;">
+                                            <strong>
+                                                <t t-esc="o.company_id.currency_id.symbol"/> <t t-esc="'{:,.2f}'.format(o.amount_total)"/>
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- TERMS -->
+                    <t t-if="o.narration">
+                        <div style="margin-top: 20px; padding: 12px; border: 1px solid #ddd; border-radius: 4px; background-color: #f9f9f9;">
+                            <div style="font-weight: bold; margin-bottom: 6px;">
+                                <t t-if="is_dutch">Algemene Voorwaarden:</t>
+                                <t t-else="">Terms &amp; Conditions:</t>
+                            </div>
+                            <div style="font-size: 11pt; white-space: pre-line;">
+                                <t t-esc="o.narration"/>
+                            </div>
+                        </div>
+                    </t>
+                    <div class="footer-section" style="
+                        position: fixed;
+                        bottom: 0;
+                        left: 5mm;
+                        right: 5mm;
+                        background-color: white;
+                        padding-top: 5px;
+                        border-top: 2px solid #000000;
+                    ">
+                        <table>
+                            <tr>
+                                <!-- LEFT: Bank Details -->
+                                <td style="width: 50%;">
+                                    <div class="footer-title">
+                                        <t t-if="is_dutch">Bankgegevens:</t>
+                                        <t t-else="">Bank Details:</t>
+                                    </div>
+                                    <div class="footer-content">
+                                        <!-- Company-level bank details from res.company custom fields -->
+                                        <t t-if="o.company_id.bank_name">
+                                            <strong>
+                                                <t t-if="is_dutch">Bank:</t>
+                                                <t t-else="">Bank:</t>
+                                            </strong>
+                                            <t t-esc="o.company_id.bank_name"/>
+                                            <br/>
+                                        </t>
+                                        <t t-if="o.company_id.swift_code">
+                                            <strong>SWIFT/BIC:</strong>
+                                            <t t-esc="o.company_id.swift_code"/>
+                                            <br/>
+                                        </t>
+                                        <t t-if="o.company_id.ifsc_code">
+                                            <strong>
+                                                <t t-if="is_dutch">IFSC:</t>
+                                                <t t-else="">IFSC:</t>
+                                            </strong>
+                                            <t t-esc="o.company_id.ifsc_code"/>
+                                            <br/>
+                                        </t>
+                                        <!-- Multiple IFSC / currency-wise account details -->
+                                        <t t-if="o.company_id.ifsc_code_ids">
+                                            <t t-foreach="o.company_id.ifsc_code_ids" t-as="ifsc">
+                                                <t t-if="ifsc.sh_currency_id">
+                                                    <strong><t t-esc="ifsc.sh_currency_id.name"/>:</strong>
+                                                </t>
+                                                <t t-if="ifsc.name">
+                                                    <t t-esc="ifsc.name"/>
+                                                    <br/>
+                                                </t>
+                                            </t>
+                                        </t>
+                                    </div>
+                                </td>
+
+                                <!-- RIGHT: Contact Info -->
+                                <td style="width: 50%; text-align: right;">
+                                    <div class="footer-title">
+                                        <t t-if="is_dutch">Contactgegevens:</t>
+                                        <t t-else="">Contact Information:</t>
+                                    </div>
+                                    <div class="footer-content">
+                                        <t t-if="o.company_id.phone">
+                                            <strong>
+                                                <t t-if="is_dutch">Telefoon:</t>
+                                                <t t-else="">Phone:</t>
+                                            </strong>
+                                            <t t-esc="o.company_id.phone"/>
+                                            <br/>
+                                        </t>
+                                        <t t-if="o.company_id.email">
+                                            <strong>Email:</strong>
+                                            <t t-esc="o.company_id.email"/>
+                                            <br/>
+                                        </t>
+                                        <t t-if="o.company_id.website">
+                                            <strong>
+                                                <t t-if="is_dutch">Website:</t>
+                                                <t t-else="">Website:</t>
+                                            </strong>
+                                            <t t-esc="o.company_id.website.replace('https://', '').replace('http://', '')"/>
+                                        </t>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </template>
+    </data>
+</odoo>

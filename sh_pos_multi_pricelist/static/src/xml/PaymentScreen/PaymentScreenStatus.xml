@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+<!--    <t t-extend="PaymentScreenStatus" t-inherit="point_of_sale.PaymentScreenStatus" t-inherit-mode="extension">-->
+<!--        <xpath expr="//div[hasclass('paymentlines-empty')]" position="inside">-->
+<!--            <t t-if="env.pos.config.sh_enable_payment_in_pricelist">-->
+<!--                <div class="sh_payment_pricelist_div">-->
+<!--                    <span class="rounding_label"><b>Payment In Pricelist Currency:</b></span>-->
+<!--                    <input class="tgl tgl-flat" id="cb4" type="checkbox" checked="checked" t-on-click="changeCheckbox"/>-->
+<!--                    <label class="tgl-btn cb4_label" for="cb4"></label>-->
+<!--                </div>-->
+<!--            </t>-->
+<!--        </xpath>-->
+<!--    </t>-->
+</templates>

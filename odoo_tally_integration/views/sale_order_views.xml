@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sale Order Form: Add Push to Tally button -->
+    <record id="sale_order_tally_form_view" model="ir.ui.view">
+        <field name="name">sale.order.tally.form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Push to Tally button after Send by Email button -->
+            <xpath expr="//button[@name='action_quotation_send']" position="after">
+                <button name="action_push_sale_order_to_tally"
+                        string="Push to Tally"
+                        type="object"
+                        class="btn-secondary"
+                        icon="fa-upload"
+                       />
+            </xpath>
+            <!-- Tally status badge after customer_po_reference (below order date) -->
+            <xpath expr="//field[@name='commitment_date']" position="after">
+                <field name="tally_sync_status" widget="badge"
+                       decoration-success="tally_sync_status == 'synced'"
+                       decoration-danger="tally_sync_status == 'error'"
+                       decoration-warning="tally_sync_status == 'not_synced'"
+                       invisible="not tally_sync_status"
+                       string="Tally Status"/>
+                <field name="tally_sync_date" readonly="1"
+                       invisible="not tally_sync_date"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Sale Order List View: Add Tally Status column -->
+    <record id="sale_order_tally_list_view" model="ir.ui.view">
+        <field name="name">sale.order.tally.list</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_quotation_tree_with_onboarding"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="tally_sync_status" widget="badge" optional="show"
+                       decoration-success="tally_sync_status == 'synced'"
+                       decoration-danger="tally_sync_status == 'error'"
+                       decoration-warning="tally_sync_status == 'not_synced'"
+                       string="Tally"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

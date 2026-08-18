@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Security Categories -->
+    <record id="module_category_vacation_rental" model="ir.module.category">
+        <field name="name">Vacation Rental</field>
+        <field name="description">Manage vacation rental operations</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <!-- User Group -->
+    <record id="group_vacation_rental_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="category_id" ref="module_category_vacation_rental"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Manager Group -->
+    <record id="group_vacation_rental_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="category_id" ref="module_category_vacation_rental"/>
+        <field name="implied_ids" eval="[(4, ref('group_vacation_rental_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Rule for regular users: own reports only -->
+    <record id="rule_daily_report_user_own" model="ir.rule">
+        <field name="name">Daily Report: User sees own reports only</field>
+        <field name="model_id" ref="model_vacation_daily_report"/>
+        <field name="groups" eval="[(4, ref('group_vacation_rental_user'))]"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Rule for managers: see all reports (override user rule) -->
+    <record id="rule_daily_report_manager_all" model="ir.rule">
+        <field name="name">Daily Report: Manager sees all reports</field>
+        <field name="model_id" ref="model_vacation_daily_report"/>
+        <field name="groups" eval="[(4, ref('group_vacation_rental_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+</odoo>

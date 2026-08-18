@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bank_reconcile_wizard_form" model="ir.ui.view">
+        <field name="name">bank.reconcile.wizard.form</field>
+        <field name="model">bank.reconcile.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reconcile Transaction">
+                <sheet>
+
+                    <!-- Bank Transaction Details (Read-only) -->
+                    <group string="Bank Transaction">
+                        <group>
+                            <field name="statement_line_id" invisible="1"/>
+                            <field name="currency_id"       invisible="1"/>
+                            <field name="company_id"        invisible="1"/>
+                            <field name="line_date"    string="Date"/>
+                            <field name="line_label"   string="Description"/>
+                            <field name="line_ref"     string="Ref / Cheque No"
+                                   invisible="not line_ref"/>
+                            <field name="line_partner" string="Partner"/>
+                        </group>
+                        <group>
+                            <field name="line_amount" string="Bank Amount" widget="monetary"/>
+                        </group>
+                    </group>
+
+                    <!-- Auto-Match Confidence Indicator -->
+                    <field name="match_confidence" invisible="1"/>
+
+                    <div class="alert alert-success mb-2" role="alert"
+                         invisible="match_confidence != 'high'">
+                        <strong>&#10003; High Confidence Match</strong> —
+                        Reference / Memo matched exactly. Please verify and click Reconcile.
+                    </div>
+                    <div class="alert alert-warning mb-2" role="alert"
+                         invisible="match_confidence != 'medium'">
+                        <strong>&#9888; Medium Confidence Match</strong> —
+                        Matched by Partner and Amount. Please verify before reconciling.
+                    </div>
+                    <div class="alert alert-warning mb-2" role="alert"
+                         invisible="match_confidence != 'low'">
+                        <strong>&#9888; Low Confidence Match</strong> —
+                        Matched by Partner only. Please verify the invoice manually.
+                    </div>
+                    <div class="alert alert-secondary mb-2" role="alert"
+                         invisible="match_confidence != 'none'">
+                        <strong>No Auto-Match Found</strong> —
+                        No matching invoice or payment was found. Please select one manually.
+                    </div>
+
+                    <separator string="How to Reconcile?"/>
+
+                    <!-- Reconcile Method -->
+                    <group>
+                        <field name="reconcile_type" widget="radio" string="Method"/>
+                    </group>
+
+                    <!-- Case 1: Invoice / Payment Match -->
+                    <group string="Invoice / Payment Match"
+                           invisible="reconcile_type != 'invoice'">
+                        <group>
+                            <field name="move_line_id"
+                                   string="Invoice / Payment"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group invisible="not move_line_id">
+                            <field name="matched_amount"   string="Invoice Amount" readonly="1"/>
+                            <field name="difference_amount" string="Difference"    readonly="1"
+                                   decoration-success="difference_amount == 0"
+                                   decoration-danger="difference_amount != 0"/>
+                        </group>
+                    </group>
+
+                    <!-- Amounts match perfectly -->
+                    <div class="alert alert-success mt-1" role="alert"
+                         invisible="reconcile_type != 'invoice' or not move_line_id or difference_amount != 0">
+                        &#10003; Amounts match exactly. A full reconciliation will be performed.
+                    </div>
+
+                    <!-- Bank > Invoice: write-off mandatory -->
+                    <div class="alert alert-danger mt-1" role="alert"
+                         invisible="reconcile_type != 'invoice' or not move_line_id or difference_amount &lt;= 0">
+                        <strong>&#9888; Amount Mismatch!</strong><br/>
+                        The bank amount is
+                        <strong><field name="difference_amount" class="oe_inline" readonly="1"/></strong>
+                        more than the invoice/payment.<br/>
+                        Please select a <strong>Write-off Account</strong> below to handle the difference.
+                    </div>
+
+                    <!-- Bank &lt; Invoice: partial info -->
+                    <div class="alert alert-info mt-1" role="alert"
+                         invisible="reconcile_type != 'invoice' or not move_line_id or difference_amount &gt;= 0">
+                        <strong>&#8505; Partial Reconciliation</strong><br/>
+                        The invoice amount is greater than the bank amount.
+                        The bank amount will be partially settled — the remaining balance will stay open on the invoice.
+                    </div>
+
+                    <!-- Write-off for difference (shown only when Bank > Invoice) -->
+                    <group string="Difference Write-off Account"
+                           invisible="reconcile_type != 'invoice' or not move_line_id or difference_amount &lt;= 0">
+                        <group>
+                            <field name="writeoff_account_id"
+                                   string="Write-off Account"
+                                   domain="[('deprecated','=',False),('account_type','not in',['asset_receivable','liability_payable'])]"
+                                   options="{'no_create': True}"
+                                   required="difference_amount &gt; 0"/>
+                            <field name="writeoff_label" string="Label"/>
+                        </group>
+                    </group>
+
+                    <!-- Case 2: Pure Write-off (Bank Charges / Interest) -->
+                    <group string="Write-off Details"
+                           invisible="reconcile_type != 'writeoff'">
+                        <group>
+                            <field name="writeoff_account_id"
+                                   string="Account"
+                                   domain="[('deprecated','=',False),('account_type','not in',['asset_receivable','liability_payable'])]"
+                                   options="{'no_create': True}"
+                                   required="reconcile_type == 'writeoff'"/>
+                            <field name="writeoff_label" string="Label"/>
+                        </group>
+                    </group>
+
+                    <div class="alert alert-warning mt-2" role="alert"
+                         invisible="reconcile_type != 'writeoff'">
+                        <strong>When to use Write-off?</strong><br/>
+                        &#10003; Bank Charges — fee deducted directly by the bank (use an Expense account)<br/>
+                        &#10003; Bank Interest — interest credited by the bank (use an Income account)<br/>
+                        &#10007; To match an invoice or payment — use <strong>Match with Invoice / Payment</strong> instead.
+                    </div>
+
+                    <!-- How it works: invoice mode -->
+                    <div class="alert alert-light mt-2" role="alert"
+                         invisible="reconcile_type != 'invoice'">
+                        <strong>How Reconciliation Works:</strong><br/>
+                        &#10003; Same Amount  — Full reconciliation<br/>
+                        &#8505; Bank &lt; Invoice — Partial reconciliation (remaining stays open)<br/>
+                        &#9888; Bank &gt; Invoice — Write-off Account required for the difference
+                    </div>
+
+                </sheet>
+
+                <footer>
+                    <button name="action_reconcile"
+                            string="Reconcile"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bank_reconcile_wizard" model="ir.actions.act_window">
+        <field name="name">Reconcile Transaction</field>
+        <field name="res_model">bank.reconcile.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="view_id" ref="view_bank_reconcile_wizard_form"/>
+    </record>
+</odoo>

@@ -1,0 +1,36 @@
+<odoo>
+    <record id="view_houtsoort_tree" model="ir.ui.view">
+        <field name="name">houtsoort.tree</field>
+        <field name="model">houtsoort.master</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_houtsoort_form" model="ir.ui.view">
+        <field name="name">houtsoort.form</field>
+        <field name="model">houtsoort.master</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_houtsoort" model="ir.actions.act_window">
+        <field name="name">HoutSoort</field>
+        <field name="res_model">houtsoort.master</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_houtsoort"
+              name="Configuration"
+              parent="menu_machine_notes_root"
+              action="action_houtsoort"
+              sequence="20"/>
+
+</odoo>

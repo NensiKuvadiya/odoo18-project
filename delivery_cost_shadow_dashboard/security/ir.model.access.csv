@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_delivery_cost_temp_user,delivery.cost.temp.user,model_delivery_cost_temp,base.group_user,1,1,1,1
+access_delivery_cost_temp_system,delivery.cost.temp.system,model_delivery_cost_temp,base.group_system,1,1,1,1
+access_stock_return_confirm_wizard_user,stock.return.confirm.wizard.user,model_stock_return_confirm_wizard,base.group_user,1,1,1,1

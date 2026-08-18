@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!--  Tally Configuration Form View  -->
+    <record id="tally_config_form_view" model="ir.ui.view">
+        <field name="name">tally.config.form</field>
+        <field name="model">tally.config</field>
+        <field name="arch" type="xml">
+            <form string="Tally Configuration">
+                <header>
+                    <button name="test_connection" string="Test Connection" type="object" class="btn-primary"
+                            icon="fa-plug"/>
+                    <button name="sync_ledgers_to_tally" string="Sync Ledgers to Tally" type="object"
+                            class="btn-secondary" icon="fa-refresh" invisible="state != 'connected'"
+                            confirm="This will auto-create all missing ledgers (customers, vendors, sales, tax) in Tally. Continue?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,connected,error"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Configuration Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Tally Connection Settings">
+                            <field name="tally_host" placeholder="localhost or 192.168.1.x"/>
+                            <field name="tally_port" placeholder="9000"/>
+                            <field name="tally_company" placeholder="My Company (exact Tally name)"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Sync Options">
+                            <field name="sync_invoices"/>
+                            <field name="sync_vendor_bills"/>
+                            <field name="sync_customers"/>
+                            <field name="sync_products"/>
+                            <field name="auto_sync"/>
+                            <field name="sync_interval" invisible="not auto_sync"/>
+                        </group>
+                    </group>
+                    <group string="Tally Ledger Mappings">
+                        <group>
+                            <field name="sales_ledger"/>
+                            <field name="purchase_ledger"/>
+                        </group>
+                        <group>
+                            <field name="tax_ledger"/>
+                            <field name="roundoff_ledger"/>
+                        </group>
+                    </group>
+                    <group string="Last Sync Info" invisible="not last_sync_date">
+                        <field name="last_sync_date" readonly="1"/>
+                        <field name="last_sync_status" readonly="1"/>
+                    </group>
+                    <div class="alert alert-info" role="alert" style="margin-top:10px;">
+                        <strong>Setup Instructions:</strong>
+                        <br/>
+                        1. Open Tally → F12 (Configure) → Advanced Configuration
+                        <br/>
+                        2. Enable
+                        <b>Allow XML Server</b>
+                        and set port to
+                        <b>9000</b>
+                        <br/>
+                        3. Ensure Tally is running with the correct company open
+                        <br/>
+                        4. Enter the Host IP (of Tally machine) and Company Name above
+                        <br/>
+                        5. Click
+                        <b>Test Connection</b>
+                        to verify connectivity
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <!--  Tally Configuration List View  -->
+    <record id="tally_config_list_view" model="ir.ui.view">
+        <field name="name">tally.config.list</field>
+        <field name="model">tally.config</field>
+        <field name="arch" type="xml">
+            <list string="Tally Configurations">
+                <field name="name"/>
+                <field name="tally_host"/>
+                <field name="tally_port"/>
+                <field name="tally_company"/>
+                <field name="state" widget="badge" decoration-success="state == 'connected'"
+                       decoration-danger="state == 'error'" decoration-warning="state == 'draft'"/>
+                <field name="last_sync_date"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <!--  Action  -->
+    <record id="action_tally_config" model="ir.actions.act_window">
+        <field name="name">Tally Configuration</field>
+        <field name="res_model">tally.config</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Configure your Tally connection</p>
+            <p>Set up your Tally host, port, and company to start syncing invoices.</p>
+        </field>
+    </record>
+</odoo>

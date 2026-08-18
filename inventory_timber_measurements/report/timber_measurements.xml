@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="timber_measurements_report_templates">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+
+                <t t-set="o" t-value="docs[0] if docs else None"/>
+
+                <style>
+                    .timber-report-page {
+                        padding: 0px 10px;
+                        width: 100%;
+                        box-sizing: border-box;
+                    }
+                    .timber-title {
+                        text-align: center;
+                        background-color: #C6EFCE;
+                        padding: 10px;
+                        font-size: 16px;
+                        font-weight: bold;
+                        margin-bottom: 15px;
+                    }
+                    .timber-table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        table-layout: fixed;
+                        font-size: 9.5px;
+                    }
+                    .timber-table th, .timber-table td {
+                        border: 1px solid #999;
+                        text-align: center;
+                        vertical-align: middle;
+                        padding: 3px 2px;
+                        word-wrap: break-word;
+                        overflow: hidden;
+                    }
+                    .timber-table thead tr {
+                        background-color: #A9C47F;
+                    }
+                    .timber-table th {
+                        font-weight: bold;
+                    }
+                    .date-row td {
+                        background-color: #c0e3bf;
+                        font-weight: bold;
+                        text-align: left;
+                        padding-left: 6px;
+                    }
+                    .data-row td {
+                        background-color: #FFFFFF;
+                    }
+                    .total-row td {
+                        font-weight: bold;
+                    }
+                    .total-vol-cell {
+                        background-color: #D9EAD3;
+                    }
+                </style>
+
+                <div class="timber-report-page">
+                    <div class="timber-title">Timber Measurements Report</div>
+
+                    <table class="timber-table">
+                        <thead>
+                            <tr>
+                                <th style="width:6%;">DATE</th>
+                                <th style="width:5%;">TERNO</th>
+                                <th style="width:4%;">VVB</th>
+                                <th style="width:6%;">KENTE KEN</th>
+                                <th style="width:7%;">CHAUFFEUR</th>
+                                <th style="width:8%;">Label Number</th>
+                                <th style="width:8%;">Species</th>
+                                <th style="width:5%;">Voet 1</th>
+                                <th style="width:5%;">Voet 2</th>
+                                <th style="width:5%;">Top 1</th>
+                                <th style="width:5%;">Top 2</th>
+                                <th style="width:6%;">Length</th>
+                                <th style="width:8%;">Average Diameter</th>
+                                <th style="width:6%;">Volume</th>
+                                <th style="width:4%;">H</th>
+                                <th style="width:4%;">R</th>
+                                <th style="width:4%;">LC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="total_volume" t-value="0"/>
+                            <t t-set="current_date" t-value="None"/>
+
+                            <t t-foreach="docs.sorted(key=lambda x: x.date)" t-as="record">
+                                <t t-set="date_str" t-value="record.date.strftime('%d-%b-%y') if record.date else ''"/>
+
+                                <!-- Date header row -->
+                                <t t-if="current_date != date_str">
+                                    <tr class="date-row">
+                                        <td colspan="17">
+                                            <span t-esc="date_str"/>
+                                        </td>
+                                    </tr>
+                                    <t t-set="current_date" t-value="date_str"/>
+                                </t>
+
+                                <!-- Data row -->
+                                <tr class="data-row">
+                                    <td><span t-esc="date_str"/></td>
+                                    <td><span t-esc="record.terno or ''"/></td>
+                                    <td><span t-esc="record.vvb or ''"/></td>
+                                    <td><span t-esc="record.kente_ken or ''"/></td>
+                                    <td><span t-esc="record.chauffeur_id.name if record.chauffeur_id else ''"/></td>
+                                    <td><span t-esc="record.label_number or ''"/></td>
+                                    <td><span t-esc="record.species_id.name if record.species_id else ''"/></td>
+                                    <td><span t-esc="'%.2f' % record.voet_1 if record.voet_1 else ''"/></td>
+                                    <td><span t-esc="'%.2f' % record.voet_2 if record.voet_2 else ''"/></td>
+                                    <td><span t-esc="'%.2f' % record.top_1 if record.top_1 else ''"/></td>
+                                    <td><span t-esc="'%.2f' % record.top_2 if record.top_2 else ''"/></td>
+                                    <td><span t-esc="'%.2f' % record.length if record.length else ''"/></td>
+                                    <td><span t-esc="'%.2f' % record.average_diameter if record.average_diameter else ''"/></td>
+                                    <td><span t-esc="'%.3f' % record.volume if record.volume else ''"/></td>
+                                    <td><span t-esc="record.h or ''"/></td>
+                                    <td><span t-esc="record.r or ''"/></td>
+                                    <td><span t-esc="record.lc or ''"/></td>
+                                </tr>
+
+                                <t t-set="total_volume" t-value="total_volume + (record.volume or 0)"/>
+                            </t>
+
+                            <!-- Total row -->
+                            <tr class="total-row">
+                                <td colspan="13" style="text-align: right;">Total Volume:</td>
+                                <td class="total-vol-cell">
+                                    <span t-esc="'%.3f' % total_volume"/>
+                                </td>
+                                <td colspan="3"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </t>
+        </t>
+    </template>
+
+    <record id="timber_measurements_report_pdf_action" model="ir.actions.report">
+        <field name="name">Print PDF</field>
+        <field name="model">timber.measurement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">inventory_timber_measurements.timber_measurements_report_templates</field>
+        <field name="report_file">inventory_timber_measurements.timber_measurements_report_templates</field>
+        <field name="binding_model_id" ref="model_timber_measurement"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">list,form</field>
+    </record>
+
+</odoo>

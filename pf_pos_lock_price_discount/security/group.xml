@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <record id="group_pos_return_and_refunds" model="res.groups">
+            <field name="name">POS Return and Refunds</field>
+        </record>
+</odoo>

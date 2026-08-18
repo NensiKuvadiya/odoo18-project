@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Main Tally Menu under Accounting -->
+    <menuitem id="menu_tally_root"
+              name="Tally Integration"
+              parent="account.menu_finance"
+              sequence="99"
+              groups="account.group_account_manager"/>
+
+    <menuitem id="menu_tally_sync"
+              name="Sync with Tally"
+              parent="menu_tally_root"
+              action="odoo_tally_integration.action_tally_sync_wizard"
+              sequence="10"/>
+
+    <menuitem id="menu_tally_pending"
+              name="Pending Invoices"
+              parent="menu_tally_root"
+              action="odoo_tally_integration.action_invoice_not_synced_tally"
+              sequence="20"/>
+
+    <menuitem id="menu_tally_logs"
+              name="Sync Logs"
+              parent="menu_tally_root"
+              action="odoo_tally_integration.action_tally_logs"
+              sequence="30"/>
+
+    <menuitem id="menu_tally_config"
+              name="Tally Configuration"
+              parent="menu_tally_root"
+              action="odoo_tally_integration.action_tally_config"
+              sequence="40"/>
+</odoo>

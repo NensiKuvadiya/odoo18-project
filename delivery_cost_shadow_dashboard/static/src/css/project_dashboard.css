@@ -1,0 +1,28 @@
+/*
+ * Force hide left kanban panel, expand right panel full width.
+ * IMPORTANT: All rules MUST be scoped with :has(> .o_rightpanel) so they
+ * only apply on the Project Dashboard (where the right profitability panel
+ * exists). Unscoped rules like `.o_kanban_renderer { display: none }` hide
+ * EVERY kanban view in Odoo (Accounting, Inventory, etc.) — never do that.
+ */
+
+/* Hide any direct child of .o_content that is NOT .o_rightpanel,
+   ONLY when .o_rightpanel is present in that same .o_content */
+.o_content:has(> .o_rightpanel) > *:not(.o_rightpanel) {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    flex: 0 0 0 !important;
+}
+
+/* Expand the right panel to full width, same scoped condition */
+.o_content:has(> .o_rightpanel) > .o_rightpanel {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+    flex: 1 1 100% !important;
+    border-left: none !important;
+    padding-left: 0 !important;
+}

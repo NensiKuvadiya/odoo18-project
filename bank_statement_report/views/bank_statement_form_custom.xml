@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bank_statement_form_custom" model="ir.ui.view">
+        <field name="name">account.bank.statement.form.custom</field>
+        <field name="model">account.bank.statement</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <form string="Bank Statement">
+                <div class="alert alert-warning" role="alert" invisible="not problem_description">
+                    <field name="problem_description"/>
+                </div>
+                <sheet>
+                    <div name="button_box" class="oe_button_box">
+                        <!-- All Transactions list -->
+                        <button class="oe_stat_button" type="object"
+                                name="action_open_statement_lines"
+                                icon="fa-bars" string="Transactions"/>
+                        <button name="action_open_reconcile" type="object"
+                                class="oe_stat_button" icon="fa-check-circle">
+                            <field name="unreconciled_lines_count"
+                                   widget="statinfo" string="To Reconcile"/>
+                        </button>
+                    </div>
+                    <div class="oe_title oe_inline">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. BNK/2026/0001" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="journal_id"
+                                   domain="[('type', 'in', ['bank', 'cash', 'credit'])]"
+                                   options="{'no_create': True}"/>
+                            <field name="date"/>
+                            <field name="company_id" options="{'no_create': True}"
+                                   groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <label for="balance_start"/>
+                            <div>
+                                <field name="balance_start" class="oe_inline"/>
+                            </div>
+                            <label for="balance_end_real"/>
+                            <div>
+                                <field name="balance_end_real" class="oe_inline"/>
+                            </div>
+                        </group>
+                    </group>
+                    <field name="line_ids" context="{
+                        'default_journal_id': journal_id,
+                        'default_statement_id': id,
+                        'journal_id': journal_id
+                    }">
+                        <list string="Statement Lines" editable="bottom"
+                              decoration-success="is_reconciled == True"
+                              decoration-warning="is_reconciled == False">
+                            <field name="sequence" widget="handle"/>
+                            <field name="date" string="Date"/>
+                            <field name="payment_ref" string="Label / Description" required="0"/>
+                            <field name="ref" string="Ref / Cheque No" optional="show"/>
+                            <field name="partner_id" string="Partner" optional="show"/>
+                            <field name="amount" string="Amount"/>
+                            <field name="statement_id" column_invisible="True"/>
+                            <field name="foreign_currency_id" column_invisible="True"/>
+                            <field name="currency_id" column_invisible="True"/>
+
+                            <field name="amount_currency" optional="hide"
+                                   groups="base.group_multi_currency"/>
+                            <field name="is_reconciled" string="Reconciled"
+                                   widget="boolean_toggle" readonly="1"/>
+                            <field name="amount_residual" string="Remaining"
+                                   optional="show" readonly="1"/>
+
+                            <button name="action_reconcile_line"
+                                    string="Reconcile"
+                                    type="object"
+                                    icon="fa-exchange"
+                                    invisible="is_reconciled == True"
+                                    class="btn-sm btn-primary"/>
+
+                        </list>
+                    </field>
+
+                    <group class="oe_subtotal_footer oe_right" name="sale_total" col="1">
+                        <field name="balance_end" string="Computed Balance"
+                               class="oe_subtotal_footer_separator"/>
+                    </group>
+
+                    <field name="attachment_ids" widget="many2many_binary"/>
+                    <div class="oe_clear"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

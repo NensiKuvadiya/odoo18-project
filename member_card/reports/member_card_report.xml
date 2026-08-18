@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_label" model="report.paperformat">
+        <field name="name">Paper Format</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_height">86</field>
+        <field name="page_width">55</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_member_card" model="ir.actions.report">
+        <field name="name">Member Card</field>
+        <field name="model">member.card</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">member_card.report_member_card_document</field>
+        <field name="report_file">member_card.report_member_card_document</field>
+        <field name="binding_model_id" ref="model_member_card"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="member_card.paperformat_label"/>
+    </record>
+</odoo>

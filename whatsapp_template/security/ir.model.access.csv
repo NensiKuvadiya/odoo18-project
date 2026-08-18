@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_message_whatsapp_user,message.whatsapp user,model_message_whatsapp,base.group_user,1,1,1,1
+access_message_whatsapp_manager,message.whatsapp manager,model_message_whatsapp,base.group_system,1,1,1,1
+access_template_whatsapp_user,template.whatsapp user,model_template_whatsapp,base.group_user,1,1,1,1
+access_template_whatsapp_manager,template.whatsapp manager,model_template_whatsapp,base.group_system,1,1,1,1
+access_manager_configuration_fsm,access_manager_configuration_fsm,model_manager_configuration,base.group_user,1,1,1,1
+access_manager_configuration_user,access_manager_configuration_user,model_manager_configuration,base.group_user,1,1,1,1
+access_authenticate_whatsapp_user,access.authenticate.whatsapp.user,model_authenticate_whatsapp,base.group_user,1,1,1,1
+access_authenticate_whatsapp_manager,access.authenticate.whatsapp.manager,model_authenticate_whatsapp,base.group_system,1,1,1,1
+access_new_member_template_manager,access.new.member.template.manager,model_new_member_template,base.group_system,1,1,1,1
+access_new_member_template_user,access.new.member.template.user,model_new_member_template,base.group_user,1,1,1,1
+access_validity_reminder_log_user,access.validity.reminder.log.user,model_validity_reminder_log,base.group_user,1,1,1,1
+access_validity_reminder_log_manager,access.validity.reminder.log.manager,model_validity_reminder_log,base.group_system,1,1,1,1
+access_validity_reminder_template_user,access.validity.reminder.template.user,model_validity_reminder_template,base.group_user,1,1,1,1
+access_validity_reminder_template_manager,access.validity.reminder.template.manager,model_validity_reminder_template,base.group_system,1,1,1,1

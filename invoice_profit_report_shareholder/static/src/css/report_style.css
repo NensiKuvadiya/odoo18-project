@@ -1,0 +1,195 @@
+/* ===== PDF PAGE BREAK AND HEADER SPACING FIX ===== */
+
+/* Force proper page breaks and spacing */
+@page {
+    margin-top: 2.5cm;
+    margin-bottom: 2cm;
+    margin-left: 1.5cm;
+    margin-right: 1.5cm;
+}
+
+/* Header style override - critical for wkhtmltopdf */
+header {
+    margin: 0;
+    padding: 0;
+    position: running(header);
+}
+
+/* Main content wrapper */
+.report-content-wrapper {
+    position: relative;
+    margin-top: 0;
+    padding-top: 0;
+}
+
+/* Spacer to prevent header overlap - this is the key fix */
+.page-spacer {
+    display: block;
+    height: 0;
+    margin: 0;
+    padding: 0;
+}
+
+/* Force content to start below header on all pages */
+.report-content {
+    page-break-before: avoid;
+    page-break-inside: avoid;
+    position: relative;
+    margin-top: 0;
+    padding-top: 0;
+}
+
+/* Fix for page breaks - ensures content starts properly on each page */
+.report-content > * {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+/* Title section spacing */
+.report-title {
+    margin: 0 0 15px 0;
+    padding: 0;
+    line-height: 1.2;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+/* Customer info section */
+.customer-info {
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #333;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+/* Table container with proper page break handling */
+.table-container {
+    width: 100%;
+    overflow-x: visible;
+    break-inside: auto;
+    page-break-inside: auto;
+}
+
+/* Critical: Table header repeats on each page */
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    table-layout: fixed;
+}
+
+/* Force thead to repeat on every page */
+.report-table thead {
+    display: table-header-group;
+}
+
+.report-table tbody {
+    display: table-row-group;
+}
+
+/* Table header styling */
+.table-header {
+    font-weight: bold;
+    background-color: #f5f5f5;
+}
+
+.table-header th {
+    border: 1px solid #333;
+    padding: 5px 4px;
+    text-align: center;
+}
+
+/* Column widths */
+.col-date {
+    width: 6%;
+    text-align: center;
+}
+
+.col-customer {
+    width: 9%;
+    text-align: center;
+}
+
+.col-item {
+    width: 12%;
+    text-align: left;
+    word-wrap: break-word;
+    word-break: break-word;
+}
+
+.col-invoice {
+    width: 7%;
+    text-align: center;
+}
+
+.col-amount {
+    width: 7%;
+    text-align: right;
+}
+
+/* Table cells */
+.table-row td {
+    border: 1px solid #ccc;
+    padding: 4px;
+}
+
+/* Ensure proper page break within rows */
+.table-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+/* Total row styling */
+.total-row {
+    font-weight: bold;
+    background-color: #f0f0f0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.total-row td {
+    border: 1px solid #aaa;
+    padding: 5px 4px;
+}
+
+/* No data message */
+.no-data {
+    text-align: center;
+    padding: 16px;
+    color: #999;
+    border: 1px solid #ccc;
+    font-style: italic;
+}
+
+/* wkhtmltopdf specific fix for header spacing */
+@media print {
+    body {
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Ensure no content starts exactly at page top */
+    .report-content-wrapper > :first-child {
+        margin-top: 0.5cm;
+    }
+
+    /* Force header to be at top but not overlap */
+    .header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        margin: 0;
+        padding: 0.5cm;
+        background: white;
+    }
+
+    /* Add space after header on every page */
+    @page {
+        @top-center {
+            content: "";
+            margin-bottom: 1cm;
+        }
+    }
+}
